@@ -6,10 +6,10 @@ import { t } from '../i18n'
  * The main-lift slots of a program, each an exercise from the catalog and its 1RM. `rows` is
  * [{ id, rm }] in slot order; id '' = empty slot (its sets are left out of the cycle). An
  * exercise can only be in one slot: options taken by another slot are disabled. `prefill(id)`
- * gives the 1RM suggested when a slot switches exercise. When the program works from part of
- * the 1RM (`factor` below 1) each row also shows the resulting training max.
+ * gives the 1RM suggested when a slot switches exercise. `factor` (the share of the 1RM the program
+ * works from; null for programs without a training max) adds the resulting training max to each row.
  */
-export default function MainLiftFields({ rows, catalog, onChange, prefill = () => null, factor = 1 }) {
+export default function MainLiftFields({ rows, catalog, onChange, prefill = () => null, factor = null }) {
   const setRow = (i, patch) => onChange(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)))
   const taken = (id, i) => rows.some((r, j) => j !== i && r.id === id)
 
@@ -39,9 +39,9 @@ export default function MainLiftFields({ rows, catalog, onChange, prefill = () =
             />
             {unit()}
           </span>
-          {factor !== 1 && (
+          {factor != null && (
             <span className="training-max" aria-label={t('settings.trainingMax')}>
-              → {r.rm ? fmt(r.rm * factor) : '–'}
+              → {fmt((r.rm ?? 0) * factor)} {unit()}
             </span>
           )}
         </div>
