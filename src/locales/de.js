@@ -55,8 +55,7 @@ export default {
     mainLiftN: 'Main Lift {n}',
     rmPlaceholder: '1RM',
     rmForLift: '1RM für Main Lift {n}',
-    tmPlaceholder: 'TM',
-    tmForLift: 'Trainingsmaximum für Main Lift {n}',
+    trainingMax: 'Trainingsmaximum',
     title: 'Einstellungen',
     back: 'Zurück zu den Einstellungen',
     version: 'Version {version}',
@@ -210,7 +209,6 @@ export default {
     openWarning: '{session} ist noch offen. Sie wird so beendet, wie sie ist, und gespeichert.',
     startDate: 'Startdatum',
     lifts_rm: 'Main Lifts und 1RM',
-    lifts_tm: 'Main Lifts und Trainingsmaximum',
     start: 'Zyklus starten',
   },
   update: {
@@ -280,19 +278,19 @@ export default {
     'wendler-531': {
       name: '5/3/1',
       description: 'Ein 4-Wochen-Programm, bekannt geworden durch Jim Wendler. Du trainierst 3 oder 4 Einheiten pro Woche und konzentrierst dich auf vier Main Lifts (meist Kniebeuge, Bankdrücken, Schulterdrücken und Kreuzheben). Jeder Block legt in jeder Einheit den Schwerpunkt auf eine Übung; von Woche zu Woche steigt die Last bei sinkendem Volumen, bis eine Entlastungswoche den Block abschließt. Langsamer, aber stetiger Fortschritt.',
-      intro: '{weeks} Wochen, {perWeek} Einheiten pro Woche. Deine Zahlen bleiben für den ganzen Zyklus fest; am Ende schlägt die App die üblichen Steigerungen für den nächsten vor. Wendler empfiehlt, die Gewichte auf 90 % deines echten 1RM statt auf den 1RM selbst aufzubauen: So bleibt die Arbeit submaximal, und es bleibt Luft für Fortschritt über viele Zyklen. Gib deinen 1RM ein, und die App nimmt die 90 %, oder gib die 90 % selbst ein.',
+      intro: '{weeks} Wochen, {perWeek} Einheiten pro Woche. Deine Zahlen bleiben für den ganzen Zyklus fest; am Ende schlägt die App die üblichen Steigerungen für den nächsten vor. Wendler empfiehlt, die Gewichte auf 90 % deines echten 1RM statt auf den 1RM selbst aufzubauen: So bleibt die Arbeit submaximal, und es bleibt Luft für Fortschritt über viele Zyklen.',
       options: {
         days: 'Trainingstage pro Woche',
-        tmInput: 'Eingegebene Zahl',
+        trainingMax: 'Gewichte basieren auf',
       },
       optionValues: {
         days: {
           3: '3 Tage',
           4: '4 Tage',
         },
-        tmInput: {
-          'false': '1RM',
+        trainingMax: {
           'true': '90 % des 1RM',
+          'false': '1RM',
         },
       },
     },
@@ -377,7 +375,6 @@ export default {
     complete: 'Zyklus abgeschlossen',
     newRms: 'Neue 1RMs aus dem Test in Woche {week}:',
     suggested: 'Vorgeschlagene 1RMs für den nächsten Zyklus:',
-    suggested_tm: 'Vorgeschlagene Trainingsmaxima für den nächsten Zyklus:',
     kept: 'beibehalten, Test nicht abgehakt',
     change: 'Du kannst sie im nächsten Schritt ändern.',
     start: 'Nächsten Zyklus starten',
@@ -427,7 +424,6 @@ export default {
     mainLifts: 'Main Lifts',
     editMainLifts: 'Main Lifts bearbeiten',
     liftsWarning: 'Main Lifts und 1RMs bleiben für den ganzen Zyklus fest. Beim Speichern einer Änderung werden alle Gewichte in noch nicht beendeten Einheiten neu berechnet. Beendete Einheiten behalten, was du gemacht hast.',
-    liftsWarning_tm: 'Main Lifts und Trainingsmaxima bleiben für den ganzen Zyklus fest. Beim Speichern einer Änderung werden alle Gewichte in noch nicht beendeten Einheiten neu berechnet. Beendete Einheiten behalten, was du gemacht hast.',
     prefillHint: 'Wenn du eine andere Übung wählst, wird das schwerste Gewicht aus ihrem Verlauf eingetragen.',
     startNew: 'Neuen Zyklus starten',
     abort: 'Zyklus abbrechen',

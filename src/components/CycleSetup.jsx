@@ -3,7 +3,7 @@ import MainLiftFields from './MainLiftFields'
 import ProgramPicker from './ProgramPicker'
 import ScreenHeader from './ScreenHeader'
 import Segmented from './Segmented'
-import { basisOf, mainLiftsError, programById, programName, sessionName, sessionsPerWeekText, todayIso } from '../program'
+import { mainLiftsError, programById, programName, sessionName, sessionsPerWeekText, todayIso } from '../program'
 import { t } from '../i18n'
 
 /**
@@ -89,9 +89,9 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
       </label>
 
       <div className="field">
-        <span>{t(`newCycle.lifts_${basisOf(program)}`)}</span>
+        <span>{t('newCycle.lifts_rm')}</span>
         <MainLiftFields
-          basis={basisOf(program)}
+          factor={program.maxFactor}
           rows={lifts}
           catalog={catalog}
           prefill={prefill}

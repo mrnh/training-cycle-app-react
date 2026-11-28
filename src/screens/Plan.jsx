@@ -85,12 +85,11 @@ function NextCycle({ state, onStart }) {
   const cycle = currentCycle(state)
   const program = programOf(cycle)
   const numbers = nextCycleNumbers(cycle)
-  const basis = program.chosen.tmInput ? '_tm' : ''
 
   return (
     <div className="card highlight">
       <strong>{t('nextCycle.complete')}</strong>
-      <p className="muted small">{program.increase ? t(`nextCycle.suggested${basis}`) : t('nextCycle.newRms', { week: program.weekCount })}</p>
+      <p className="muted small">{program.increase ? t('nextCycle.suggested') : t('nextCycle.newRms', { week: program.weekCount })}</p>
       {Object.entries(numbers).map(([id, n]) => (
         <div className="row small" key={id}>
           <span>{exerciseName(state, id)}</span>

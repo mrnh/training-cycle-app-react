@@ -28,8 +28,6 @@ export const programOf = (cycle) => programById(cycle.program).variant(cycle.opt
 export const sessionsOf = (cycle) => programOf(cycle).sessions
 // The main-lift slots a new cycle of the default program starts with (stored per cycle)
 export const DEFAULT_PRIMARIES = DEFAULT_PROGRAM.defaultLifts
-/** What a program's main-lift numbers are: 'rm' (a 1RM) or 'tm' (a training max, entered directly). */
-export const basisOf = (program) => (program.chosen.tmInput ? 'tm' : 'rm')
 /** Name of a program, from the language file. */
 export const programName = (program) => t(`programs.${program.id}.name`)
 /** Sessions per week of a program as text: "3", or "2–4" when the weeks differ. */

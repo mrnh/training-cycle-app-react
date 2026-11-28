@@ -125,8 +125,8 @@ export const RUSSIAN_SQUAT_1 = defineProgram({
 
 /*
  * 5/3/1 (Jim Wendler): four lifts, each trained once per 4-week block with a different scheme each
- * week (5s, 3s, 5/3/1, deload). The percentages are of the training max, which is 90% of the
- * 1RM; with the option tmInput the user enters the training max directly. The last set of the
+ * week (5s, 3s, 5/3/1, deload). The user enters a 1RM; the percentages are of the training max,
+ * which is 90% of it (option trainingMax, the default) or the 1RM itself. The last set of the
  * three working weeks is a "plus" set. Lifts, in session order: overhead press, deadlift, bench
  * press, squat; each lift has its own accessory group (A to D).
  * Option days: 4 sessions a week, one lift each (4 weeks), or 3 sessions a week with the lifts
@@ -141,11 +141,11 @@ const SCHEMES_531 = [
 export const WENDLER_531 = defineProgram({
   id: 'wendler-531',
   defaultLifts: ['overhead-press', 'deadlift', 'bench', 'squat'],
-  options: { days: { values: [4, 3], default: 4 }, tmInput: { values: [false, true], default: false } },
+  options: { days: { values: [4, 3], default: 4 }, trainingMax: { values: [true, false], default: true } },
   increase: [2.5, 5, 2.5, 5],
-  maxFactor: ({ tmInput }) => (tmInput ? 1 : 0.9), // the training max is 90% of a 1RM
-  build: ({ days, tmInput }) => {
-    const factor = tmInput ? 1 : 0.9
+  maxFactor: ({ trainingMax }) => (trainingMax ? 0.9 : 1), // the training max is 90% of a 1RM
+  build: ({ days, trainingMax }) => {
+    const factor = trainingMax ? 0.9 : 1
     const session = (slot, week) => {
       const setPlan = SCHEMES_531[week].map((x) => ({ ...x, pct: Math.round(x.pct * factor * 100) / 100 }))
       const top = setPlan.at(-1)

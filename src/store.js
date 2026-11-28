@@ -9,7 +9,7 @@ import { get, set, del } from 'idb-keyval'
 const KEY = 'training-plan'
 // Before v8 there was one program and its three groups, stored directly in data.groups
 const LEGACY_GROUPS = ['A', 'B', 'C']
-export const DATA_VERSION = 9
+export const DATA_VERSION = 10
 // Untouched copy of the data from before an upgrade, kept in case a conversion goes wrong
 const BACKUP_KEY = (v) => `training-plan-before-v${v}`
 
@@ -200,6 +200,16 @@ export function migrate(data) {
       groups: Object.fromEntries(Object.entries(data.groups).map(([id, lists]) => [rename(id), lists])),
       cycles: data.cycles.map((c) => (c.program ? { ...c, program: rename(c.program) } : c)),
     }
+  }
+  if (data.version === 9) {
+    // v10: 5/3/1 always takes a 1RM; the option trainingMax says whether the weights use 90% of it.
+    // The old option tmInput meant a training max was entered, which is the same as using 100% of it.
+    const convert = (c) => {
+      if (!c.options || !('tmInput' in c.options)) return c
+      const { tmInput, ...rest } = c.options
+      return { ...c, options: { ...rest, trainingMax: !tmInput } }
+    }
+    data = { ...data, version: 10, cycles: data.cycles.map(convert) }
   }
   return data.version === DATA_VERSION ? data : null
 }

@@ -55,8 +55,7 @@ export default {
     mainLiftN: 'Main lift {n}',
     rmPlaceholder: '1RM',
     rmForLift: '1RM for main lift {n}',
-    tmPlaceholder: 'TM',
-    tmForLift: 'Training max for main lift {n}',
+    trainingMax: 'Training max',
     title: 'Settings',
     back: 'Back to settings',
     version: 'Version {version}',
@@ -210,7 +209,6 @@ export default {
     openWarning: '{session} is still open. It\'s finished as it is and saved.',
     startDate: 'Start date',
     lifts_rm: 'Main lifts and 1RM',
-    lifts_tm: 'Main lifts and training max',
     start: 'Start cycle',
   },
   update: {
@@ -280,19 +278,19 @@ export default {
     'wendler-531': {
       name: '5/3/1',
       description: 'A 4-week program made popular by Jim Wendler. You\'ll train 3 or 4 sessions a week while focusing on four main lifts (usually squat, bench press, overhead press and deadlift). Each block puts an emphasis on one lift per session, increasing load while decreasing volume each week before finishing in a deload week. Slow but steady progress.',
-      intro: '{weeks} weeks, {perWeek} sessions a week. Your numbers stay fixed for the cycle; at the end, the app suggests the usual increases for the next one. Wendler recommends basing the weights on 90% of your real 1RM instead of the 1RM itself, which keeps the work submaximal and leaves room to progress for many cycles. Enter your 1RM and the app takes the 90%, or enter the 90% yourself.',
+      intro: '{weeks} weeks, {perWeek} sessions a week. Your numbers stay fixed for the cycle; at the end, the app suggests the usual increases for the next one. Wendler recommends basing the weights on 90% of your real 1RM instead of the 1RM itself, which keeps the work submaximal and leaves room to progress for many cycles.',
       options: {
         days: 'Training days per week',
-        tmInput: 'Number you enter',
+        trainingMax: 'Weights are based on',
       },
       optionValues: {
         days: {
           3: '3 days',
           4: '4 days',
         },
-        tmInput: {
-          'false': '1RM',
+        trainingMax: {
           'true': '90% of 1RM',
+          'false': '1RM',
         },
       },
     },
@@ -377,7 +375,6 @@ export default {
     complete: 'Cycle complete',
     newRms: 'New 1RMs from the week-{week} re-test:',
     suggested: 'Suggested 1RMs for the next cycle:',
-    suggested_tm: 'Suggested training maxes for the next cycle:',
     kept: 'kept, re-test not ticked',
     change: 'You can change them in the next step.',
     start: 'Start next cycle',
@@ -427,7 +424,6 @@ export default {
     mainLifts: 'Main lifts',
     editMainLifts: 'Edit main lifts',
     liftsWarning: 'Main lifts and 1RMs are fixed for the whole cycle. Saving a change recalculates every weight in sessions you haven\'t finished yet. Finished sessions keep what you did.',
-    liftsWarning_tm: 'Main lifts and training maxes are fixed for the whole cycle. Saving a change recalculates every weight in sessions you haven\'t finished yet. Finished sessions keep what you did.',
     prefillHint: 'Picking another exercise fills in the heaviest weight from its history.',
     startNew: 'Start a new cycle',
     abort: 'Abort cycle',

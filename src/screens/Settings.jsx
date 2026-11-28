@@ -6,7 +6,7 @@ import StartCycle from '../components/StartCycle'
 import useConfirm from '../components/useConfirm'
 import Chevron from '../components/Chevron'
 import Exercises from './Exercises'
-import { DATE_FORMATS, ROUNDINGS, ROUNDING_MODES, UNITS, dateFormat, rounding, roundingMode, exerciseName, fmt, basisOf, programName, sessionsPerWeekText, abortCycle, cycleAborted, cycleEnd, cycleRange, cycleStarted, fmtDate, goalWeight, heaviestWeight, mainLiftsError, isFinished, programOf, todayIso, unit, activeSession, sessionName } from '../program'
+import { DATE_FORMATS, ROUNDINGS, ROUNDING_MODES, UNITS, dateFormat, rounding, roundingMode, exerciseName, fmt, programName, sessionsPerWeekText, abortCycle, cycleAborted, cycleEnd, cycleRange, cycleStarted, fmtDate, goalWeight, heaviestWeight, mainLiftsError, isFinished, programOf, todayIso, unit, activeSession, sessionName } from '../program'
 import { currentCycle, migrate, replaceState, update, updateCycle } from '../store'
 import { sampleState } from '../sampleData'
 import ScreenHeader from '../components/ScreenHeader'
@@ -465,9 +465,9 @@ export default function Settings({ state }) {
 
           {draft ? (
             <>
-              <p className="warning small">{t(`cycle.liftsWarning${basisOf(program) === 'tm' ? '_tm' : ''}`)}</p>
+              <p className="warning small">{t('cycle.liftsWarning')}</p>
               <MainLiftFields
-                basis={basisOf(program)}
+                factor={program.maxFactor}
                 rows={draft}
                 catalog={state.catalog}
                 prefill={(id) => heaviestWeight(state, id)}
