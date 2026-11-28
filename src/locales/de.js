@@ -279,7 +279,7 @@ export default {
   programs: {
     'wendler-531': {
       name: '5/3/1',
-      description: 'Ein sehr beliebtes Programm, bekannt geworden durch Jim Wendler. Du trainierst 3 oder 4 Einheiten pro Woche und konzentrierst dich auf vier Main Lifts (meist Kniebeuge, Bankdrücken, Schulterdrücken und Kreuzheben). In jedem vierwöchigen Block liegt der Schwerpunkt jeder Einheit auf einer Übung; von Woche zu Woche steigt die Last bei sinkendem Volumen, bis eine Entlastungswoche den Block abschließt. Langsamer, aber stetiger Fortschritt.',
+      description: 'Ein 4-Wochen-Programm, bekannt geworden durch Jim Wendler. Du trainierst 3 oder 4 Einheiten pro Woche und konzentrierst dich auf vier Main Lifts (meist Kniebeuge, Bankdrücken, Schulterdrücken und Kreuzheben). Jeder Block legt in jeder Einheit den Schwerpunkt auf eine Übung; von Woche zu Woche steigt die Last bei sinkendem Volumen, bis eine Entlastungswoche den Block abschließt. Langsamer, aber stetiger Fortschritt.',
       intro: '{weeks} Wochen, {perWeek} Einheiten pro Woche. Deine Zahlen bleiben für den ganzen Zyklus fest; am Ende schlägt die App die üblichen Steigerungen für den nächsten vor.',
       options: {
         days: 'Trainingstage pro Woche',
