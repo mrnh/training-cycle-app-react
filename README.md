@@ -95,7 +95,7 @@ the changelog notes, the default exercise names and the app name in `index.html`
 The training programs (weeks, sessions, sets and percentages, and their options) are plain data in
 `src/programs.js`; the rules that work on them live in `src/program.js`, storage in `src/store.js` (with the data versions and their migrations in `src/migrations.js`, and the shape of new
 data in `src/newData.js`),
-screens in `src/screens/`. Each cycle stores the id of its program and the options chosen
+screens in `src/screens/` (the Settings subscreens in `src/screens/settings/`). Each cycle stores the id of its program and the options chosen
 (`cycle.program`, `cycle.options`; cycles from before programs existed use the default program).
 
 ## License
