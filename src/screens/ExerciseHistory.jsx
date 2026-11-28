@@ -5,6 +5,7 @@ import useConfirm from '../components/useConfirm'
 import { bestByReps, exerciseHistory, fmt, fmtDate, fmtDateShort, groupList, programOf, sessionName, setsSummary } from '../program'
 import { currentCycle, update } from '../store'
 import ScreenHeader from '../components/ScreenHeader'
+import ProgressChart from '../components/ProgressChart'
 import { t } from '../i18n'
 
 /** One exercise: name and best weights, every finished session it was done in (newest first), delete. */
@@ -72,6 +73,11 @@ export default function ExerciseHistory({ state, ex, onBack, backLabel = t('comm
             </tr>
           </tbody>
         </table>
+      </section>
+
+      <section className="card">
+        <h2>{t('exerciseHistory.progress')}</h2>
+        <ProgressChart rows={rows} />
       </section>
 
       <section className="card">

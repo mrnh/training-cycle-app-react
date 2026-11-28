@@ -345,6 +345,15 @@ export default {
     name: 'Exercise name',
   },
   exerciseHistory: {
+    progress: 'Progress',
+    metric: {
+      weight: 'Weight',
+      reps: 'Reps',
+      volume: 'Volume',
+    },
+    progressValue: 'Value shown',
+    progressEmpty: 'Do this exercise in at least two sessions to see its progress.',
+    progressChart: 'Progress from {from} to {to}',
     title: 'Exercise history',
     deleteTitle: 'Delete {name}?',
     deleteMessage: 'It disappears from your exercise catalog. Sessions you already finished keep their record of it.',

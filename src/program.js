@@ -451,6 +451,23 @@ export function heaviestWeight(state, exId) {
 }
 
 /**
+ * The best value of each finished session for the progress chart, oldest first: the heaviest
+ * weight, the most reps in one set, or the most volume (weight × reps) of one set. `rows` come
+ * from exerciseHistory. Main-lift and accessory entries of the same session count together.
+ */
+export function progressSeries(rows, metric) {
+  const value = { weight: (s) => s.w ?? 0, reps: (s) => s.r ?? 0, volume: (s) => (s.w ?? 0) * (s.r ?? 0) }[metric]
+  const bySession = new Map()
+  for (const h of rows) {
+    const best = Math.max(...h.sets.map(value))
+    const key = `${h.cycle}:${h.order}`
+    const old = bySession.get(key)
+    if (!old || best > old.value) bySession.set(key, { key, date: h.date ?? null, value: best })
+  }
+  return [...bySession.values()]
+}
+
+/**
  * Heaviest ticked set for exactly 1, 2, … `maxReps` reps, from exerciseHistory rows (oldest
  * first). Index 0 is 1 RM: { w, date } with the date it was first lifted (null if unknown), or
  * null = never done for that many reps. w = 0 means done at bodyweight.

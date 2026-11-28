@@ -345,6 +345,15 @@ export default {
     name: 'Name der Übung',
   },
   exerciseHistory: {
+    progress: 'Fortschritt',
+    metric: {
+      weight: 'Gewicht',
+      reps: 'Wdh.',
+      volume: 'Volumen',
+    },
+    progressValue: 'Angezeigter Wert',
+    progressEmpty: 'Mach diese Übung in mindestens zwei Einheiten, um ihren Fortschritt zu sehen.',
+    progressChart: 'Fortschritt von {from} auf {to}',
     title: 'Übungsverlauf',
     deleteTitle: '{name} löschen?',
     deleteMessage: 'Die Übung verschwindet aus deinem Übungskatalog. Bereits beendete Einheiten behalten ihren Eintrag dazu.',
