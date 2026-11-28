@@ -99,7 +99,8 @@ finishing, cancelling), `src/exercises.js` (the catalog and accessory work), `sr
 sessions, personal bests, the progress chart's values) and `src/format.js` (units, rounding, dates).
 Storage is in `src/store.js` (with the data versions and their migrations in `src/migrations.js`, and
 the shape of new data in `src/newData.js`), screens in `src/screens/` (the Settings subscreens in
-`src/screens/settings/`). Settings kept on the device only (color mode, accent, app icon) are in
+`src/screens/settings/`). Screens opened on top of each other inside a tab (History) use the small stack in
+`src/useScreenStack.js`, which returns to the same scroll position. Settings kept on the device only (color mode, accent, app icon) are in
 `src/theme.js` and `src/appIcon.js`, on top of `src/deviceStorage.js`. Each cycle stores the id of its program and the options chosen
 (`cycle.program`, `cycle.options`; cycles from before programs existed use the default program).
 

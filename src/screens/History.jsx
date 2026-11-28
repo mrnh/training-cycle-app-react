@@ -11,6 +11,7 @@ import Chevron from '../components/Chevron'
 import ExerciseHistory from './ExerciseHistory'
 import Exercises from './Exercises'
 import ScreenHeader from '../components/ScreenHeader'
+import useScreenStack from '../useScreenStack'
 import { t } from '../i18n'
 
 const RECENT = 4 // workouts on the History tab itself; "Show all" opens the full list
@@ -39,60 +40,38 @@ export default function History({ state }) {
   }
   const newestFirst = finishedWorkouts(state)
   const current = state.cycles.length - 1
-  const [showAll, setShowAll] = useState(null) // { scrollY } of the History tab while All workouts is open
-  const [detail, setDetail] = useState(null) // { cycle, plan, record, scrollY } while one is open
-  const [exercise, setExercise] = useState(null) // { id, scrollY } while an exercise history is open
-  const [allExercises, setAllExercises] = useState(null) // { scrollY } while All exercises is open
+  // The screens opened from here, on top of each other: { screen: 'workouts' | 'workout' | 'exercise' | 'exercises', ... }
+  const { top, below, open, back } = useScreenStack()
+  const openWorkout = (w) => open({ screen: 'workout', ...w })
 
-  const open = (w) => {
-    setDetail({ ...w, scrollY: window.scrollY })
-    window.scrollTo(0, 0)
-  }
-  // Back to the list, at the scroll position it was left at
-  const backTo = (y, close) => {
-    close()
-    requestAnimationFrame(() => window.scrollTo(0, y))
-  }
+  const ex = top?.screen === 'exercise' && state.catalog.find((e) => e.id === top.id)
+  if (ex) return <ExerciseHistory state={state} ex={ex} backLabel={t('history.backToHistory')} onBack={back} />
+  if (top?.screen === 'exercises')
+    return <Exercises state={state} title={t('exercises.all')} backLabel={t('history.backToHistory')} canAdd={false} onBack={back} />
 
-  const ex = exercise && state.catalog.find((e) => e.id === exercise.id)
-  if (ex)
-    return (
-      <ExerciseHistory state={state} ex={ex} backLabel={t('history.backToHistory')} onBack={() => backTo(exercise.scrollY, () => setExercise(null))} />
-    )
-  if (allExercises)
-    return (
-      <Exercises
-        state={state}
-        title={t('exercises.all')}
-        backLabel={t('history.backToHistory')}
-        canAdd={false}
-        onBack={() => backTo(allExercises.scrollY, () => setAllExercises(null))}
-      />
-    )
-
-  if (detail) {
+  if (top?.screen === 'workout') {
     return (
       <div className="screen">
         <ScreenHeader
-          title={sessionName(detail.plan)}
-          subtitle={finishedDate(state.cycles[detail.cycle].finished[detail.plan.key])}
-          backLabel={showAll ? t('history.backToAll') : t('history.backToHistory')}
-          onBack={() => backTo(detail.scrollY, () => setDetail(null))}
+          title={sessionName(top.plan)}
+          subtitle={finishedDate(state.cycles[top.cycle].finished[top.plan.key])}
+          backLabel={below?.screen === 'workouts' ? t('history.backToAll') : t('history.backToHistory')}
+          onBack={back}
         />
-        <FinishedWorkout state={state} cycleIndex={detail.cycle} planKey={detail.plan.key} />
+        <FinishedWorkout state={state} cycleIndex={top.cycle} planKey={top.plan.key} />
       </div>
     )
   }
 
-  if (showAll) {
+  if (top?.screen === 'workouts') {
     return (
       <div className="screen">
-        <ScreenHeader title={t('history.allWorkouts')} backLabel={t('history.backToHistory')} onBack={() => backTo(showAll.scrollY, () => setShowAll(null))} />
+        <ScreenHeader title={t('history.allWorkouts')} backLabel={t('history.backToHistory')} onBack={back} />
         <div className="card history-card">
           <WorkoutTable
             workouts={oldestFirst ? [...newestFirst].reverse() : newestFirst}
             current={current}
-            onOpen={open}
+            onOpen={openWorkout}
             sort={
               <button
                 className="sort-btn"
@@ -115,29 +94,13 @@ export default function History({ state }) {
         <p className="muted small center">{t('history.none')}</p>
       ) : (
         <div className="card history-card">
-          <WorkoutTable workouts={newestFirst.slice(0, RECENT)} current={current} onOpen={open} />
-          <button
-            className="link show-all"
-            onClick={() => {
-              setShowAll({ scrollY: window.scrollY })
-              window.scrollTo(0, 0)
-            }}
-          >
+          <WorkoutTable workouts={newestFirst.slice(0, RECENT)} current={current} onOpen={openWorkout} />
+          <button className="link show-all" onClick={() => open({ screen: 'workouts' })}>
             {t('history.showAll')}
           </button>
         </div>
       )}
-      <ExerciseCard
-        state={state}
-        onOpen={(id) => {
-          setExercise({ id, scrollY: window.scrollY })
-          window.scrollTo(0, 0)
-        }}
-        onShowAll={() => {
-          setAllExercises({ scrollY: window.scrollY })
-          window.scrollTo(0, 0)
-        }}
-      />
+      <ExerciseCard state={state} onOpen={(id) => open({ screen: 'exercise', id })} onShowAll={() => open({ screen: 'exercises' })} />
     </div>
   )
 }
