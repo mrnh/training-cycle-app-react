@@ -63,16 +63,19 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
       </div>
     )
 
+  // Same look as Settings > Preferences: the name on the left, the choice on the right
   const optionField = ([name, o]) => (
-    <div className="field" key={name}>
-      {o.below && <p className="muted">{t(`programs.${program.id}.optionHints.${name}`)}</p>}
-      {!o.below && <span>{t(`programs.${program.id}.options.${name}`)}</span>}
-      <Segmented
-        label={t(`programs.${program.id}.options.${name}`)}
-        options={o.values.map((v) => ({ id: String(v), label: t(`programs.${program.id}.optionValues.${name}.${v}`) }))}
-        value={String(options[name])}
-        onChange={(v) => setOptions({ ...options, [name]: o.values.find((x) => String(x) === v) })}
-      />
+    <div className={o.below ? undefined : 'pref'} key={name}>
+      {o.below && <p className="muted small">{t(`programs.${program.id}.optionHints.${name}`)}</p>}
+      <div className="row unit-row">
+        {!o.below && <h3>{t(`programs.${program.id}.options.${name}`)}</h3>}
+        <Segmented
+          label={t(`programs.${program.id}.options.${name}`)}
+          options={o.values.map((v) => ({ id: String(v), label: t(`programs.${program.id}.optionValues.${name}.${v}`) }))}
+          value={String(options[name])}
+          onChange={(v) => setOptions({ ...options, [name]: o.values.find((x) => String(x) === v) })}
+        />
+      </div>
     </div>
   )
 
@@ -84,15 +87,18 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
       </p>
       {openSession && <p className="warning small">{t('newCycle.openWarning', { session: sessionName(openSession) })}</p>}
 
-      {Object.entries(chosen.options).filter(([, o]) => !o.below).map(optionField)}
+      <section className="card">
+        {Object.entries(chosen.options).filter(([, o]) => !o.below).map(optionField)}
+        <div className="pref">
+          <label className="row unit-row inline-field">
+            <h3>{t('newCycle.startDate')}</h3>
+            <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
+          </label>
+        </div>
+      </section>
 
-      <label className="field">
-        <span>{t('newCycle.startDate')}</span>
-        <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-      </label>
-
-      <div className="field">
-        <span>{t('newCycle.lifts_rm')}</span>
+      <section className="card">
+        <h3>{t('newCycle.lifts_rm')}</h3>
         <MainLiftFields
           factor={usesTrainingMax(program) ? program.maxFactor : null}
           rows={lifts}
@@ -103,9 +109,11 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
             setLifts(rows)
           }}
         />
-      </div>
+      </section>
 
-      {Object.entries(chosen.options).filter(([, o]) => o.below).map(optionField)}
+      {Object.entries(chosen.options).some(([, o]) => o.below) && (
+        <section className="card">{Object.entries(chosen.options).filter(([, o]) => o.below).map(optionField)}</section>
+      )}
 
       {error && <p className="error">{error}</p>}
       <button className="primary" type="submit">
