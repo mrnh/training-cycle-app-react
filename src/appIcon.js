@@ -17,7 +17,7 @@ const ICON_KEY = 'app-icon'
 const ICON_COLOR_KEY = 'app-icon-color' // background of the custom icon as #rrggbb
 const ICON_SYMBOL_KEY = 'app-icon-symbol'
 const SYMBOL_COLOR_KEY = 'app-icon-symbol-color' // symbol colour of the custom icon; none = black or white by contrast
-export const DEFAULT_ICON_COLOR = '#6e56cf'
+export const DEFAULT_ICON_COLOR = '#0b7285' // teal, like the default accent
 const symbolById = (id) => SYMBOLS.find((x) => x.id === id) ?? SYMBOLS[0]
 
 export const getAppIcon = () => readChoice(ICON_KEY, ICONS.map((x) => x.id), 'light')

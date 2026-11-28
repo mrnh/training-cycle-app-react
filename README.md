@@ -19,14 +19,18 @@ Programs are plain data (see Development), so more can be added.
   workout permanently. One session is open at a time; starting another finishes it, and "Cancel session" discards the open one without a trace. Each exercise has a rest timer, and exercises can be added for the
   session
 - **History:** every finished workout, newest first, with a check per exercise for done as
-  prescribed; tap one for its sets and weights, and "Edit" to correct what was logged wrong
+  prescribed; tap one for its sets and weights, and "Edit" to correct what was logged wrong. Each
+  exercise has a progress chart: its best weight, reps or volume (weight × reps) of a set in
+  every session, over time
 - **Settings:** the current cycle (its program, dates, main lifts and numbers, and the accessory
   work of each group, which belongs to the program), aborting a cycle, the exercise catalog (each
   exercise with its history and personal bests for 1 to 5 reps), kg/lbs, date format and rounding
   of planned weights, language, appearance and app icon, backup export/import and sample data
 
 Programs with a re-test (the two Russian ones) end with a single at 105%, which becomes the 1RM
-for the next cycle. 5/3/1 suggests the usual increases for the next cycle instead.
+for the next cycle. 5/3/1 suggests the usual increases for the next cycle instead; it works from a
+training max, by default 90% of the 1RM you enter (as Wendler recommends), and shows it next to each
+1RM.
 
 **Use it:** [mrnh.github.io/training-cycle-app-react](https://mrnh.github.io/training-cycle-app-react/)
 (published from `main` on every push).
@@ -47,13 +51,14 @@ Move your data once: in Safari, Settings → *Export backup*; in the installed a
 *Reload*; it never switches in the middle of a workout on its own.
 
 <p>
-  <img src="docs/screenshots/v0.32.0/program-picker.jpg" width="200" alt="Choosing a program">
-  <img src="docs/screenshots/v0.31.0/session-531.jpg" width="200" alt="A 5/3/1 session">
-  <img src="docs/screenshots/v0.18.0/history.jpg" width="200" alt="History screen">
-  <img src="docs/screenshots/v0.29.0/cycle-progress.jpg" width="200" alt="Current cycle screen">
+  <img src="docs/screenshots/readme/program-picker.jpg" width="200" alt="Choosing a program">
+  <img src="docs/screenshots/readme/session-531.jpg" width="200" alt="A 5/3/1 session">
+  <img src="docs/screenshots/readme/exercise-progress.jpg" width="200" alt="An exercise's progress chart">
+  <img src="docs/screenshots/readme/current-cycle.jpg" width="200" alt="Current cycle screen with 5/3/1 training maxes">
 </p>
 
 See the [changelog](CHANGELOG.md) for how the app has developed, with screenshots of each version.
+(The pictures above live in `docs/screenshots/readme/`; retake them when the look of the app changes.)
 
 ## Versions
 

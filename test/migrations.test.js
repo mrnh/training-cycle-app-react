@@ -84,3 +84,54 @@ describe('migrate', () => {
     }
   })
 })
+
+describe('old backups (v1 to v6) are read too', () => {
+  // Session 1.1 of the Russian Masters Program: 6 sets of squat and 6 of deadlift, all ticked
+  const ticked = (id) => Object.fromEntries(Array.from({ length: 6 }, (_, i) => [`w1s1:${id}:${i}`, { w: 100, r: 3, done: true }]))
+  const v1 = () => ({
+    version: 1,
+    secondary: [
+      { id: 'dips', name: 'Dips', group: 'A' },
+      { id: 'squat', name: 'Squat', group: 'B' }, // main lifts were built in; not an accessory
+    ],
+    cycles: [
+      {
+        id: 'c1',
+        startDate: '2026-09-07',
+        oneRM: { squat: 125, bench: 90, deadlift: 150 },
+        logs: { ...ticked('squat'), ...ticked('deadlift'), 'w1s2:bench:0': { w: 70, r: 3, done: true } },
+        notes: { 'w1s1:squat': 'felt heavy' },
+        setCounts: {},
+      },
+    ],
+  })
+
+  it('brings a v1 backup to the current version', () => {
+    const out = migrate(v1())
+    expect(out.version).toBe(DATA_VERSION)
+    expect(out.cycles).toHaveLength(1)
+    expect(out.cycles[0].oneRM).toEqual({ squat: 125, bench: 90, deadlift: 150 })
+    expect(out.cycles[0].primaries).toEqual(['squat', 'bench', 'deadlift'])
+  })
+  it('keeps a fully ticked session as a finished record, and drops half-done drafts', () => {
+    const out = migrate(v1())
+    const c = out.cycles[0]
+    expect(Object.keys(c.finished)).toEqual(['w1s1'])
+    expect(c.logs).toEqual({})
+    expect(c.active).toBeNull()
+  })
+  it('keeps the exercises and their accessory groups under the Russian Masters Program', () => {
+    const out = migrate(v1())
+    expect(out.catalog.some((e) => e.id === 'dips')).toBe(true)
+    expect(out.catalog.some((e) => e.id === 'overhead-press')).toBe(true) // added by the v5 step
+    expect(out.groups['russian-masters'].A.map((e) => e.id)).toEqual(['dips'])
+    expect(out.groups['russian-masters'].A[0]).toMatchObject({ sets: 3, reps: 10 })
+  })
+  it('stores the finished main lifts with every set, like newer records', () => {
+    const rec = migrate(v1()).cycles[0].finished.w1s1
+    const squat = rec.entries.find((e) => e.exerciseId === 'squat')
+    expect(squat.kind).toBe('main')
+    expect(squat.sets).toHaveLength(6)
+    expect(squat.sets.every((s) => s.done)).toBe(true)
+  })
+})
