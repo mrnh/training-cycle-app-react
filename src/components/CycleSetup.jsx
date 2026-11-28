@@ -66,7 +66,7 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
   const optionField = ([name, o]) => (
     <div className="field" key={name}>
       {o.below && <p className="muted">{t(`programs.${program.id}.optionHints.${name}`)}</p>}
-      <span>{t(`programs.${program.id}.options.${name}`)}</span>
+      {!o.below && <span>{t(`programs.${program.id}.options.${name}`)}</span>}
       <Segmented
         label={t(`programs.${program.id}.options.${name}`)}
         options={o.values.map((v) => ({ id: String(v), label: t(`programs.${program.id}.optionValues.${name}.${v}`) }))}
