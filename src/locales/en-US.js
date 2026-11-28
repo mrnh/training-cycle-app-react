@@ -279,7 +279,7 @@ export default {
   programs: {
     'wendler-531': {
       name: '5/3/1',
-      description: 'A very popular program made popular by Jim Wendler. Training 3 or 4 sessions a week and focusing on four main lifts (usually squat, bench press, overhead press and deadlift), each four-week block puts an emphasis on one lift per session, increasing load while decreasing volume each week before finishing in a deload week. Slow but steady progress.',
+      description: 'A 4-week program made popular by Jim Wendler. You'll train 3 or 4 sessions a week while focusing on four main lifts (usually squat, bench press, overhead press and deadlift). Each block puts an emphasis on one lift per session, increasing load while decreasing volume each week before finishing in a deload week. Slow but steady progress.',
       intro: '{weeks} weeks, {perWeek} sessions a week. Your numbers stay fixed for the cycle; at the end, the app suggests the usual increases for the next one.',
       options: {
         days: 'Training days per week',
