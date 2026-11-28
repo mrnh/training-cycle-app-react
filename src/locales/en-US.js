@@ -280,7 +280,7 @@ export default {
     'wendler-531': {
       name: '5/3/1',
       description: 'A 4-week program made popular by Jim Wendler. You\'ll train 3 or 4 sessions a week while focusing on four main lifts (usually squat, bench press, overhead press and deadlift). Each block puts an emphasis on one lift per session, increasing load while decreasing volume each week before finishing in a deload week. Slow but steady progress.',
-      intro: '{weeks} weeks, {perWeek} sessions a week. Your numbers stay fixed for the cycle; at the end, the app suggests the usual increases for the next one.',
+      intro: '{weeks} weeks, {perWeek} sessions a week. Your numbers stay fixed for the cycle; at the end, the app suggests the usual increases for the next one. Wendler recommends basing the weights on 90% of your real 1RM instead of the 1RM itself, which keeps the work submaximal and leaves room to progress for many cycles. Enter your 1RM and the app takes the 90%, or enter the 90% yourself.',
       options: {
         days: 'Training days per week',
         tmInput: 'Number you enter',
@@ -292,7 +292,7 @@ export default {
         },
         tmInput: {
           'false': '1RM',
-          'true': 'Training max',
+          'true': '90% of 1RM',
         },
       },
     },

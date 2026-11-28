@@ -280,7 +280,7 @@ export default {
     'wendler-531': {
       name: '5/3/1',
       description: 'Ein 4-Wochen-Programm, bekannt geworden durch Jim Wendler. Du trainierst 3 oder 4 Einheiten pro Woche und konzentrierst dich auf vier Main Lifts (meist Kniebeuge, Bankdrücken, Schulterdrücken und Kreuzheben). Jeder Block legt in jeder Einheit den Schwerpunkt auf eine Übung; von Woche zu Woche steigt die Last bei sinkendem Volumen, bis eine Entlastungswoche den Block abschließt. Langsamer, aber stetiger Fortschritt.',
-      intro: '{weeks} Wochen, {perWeek} Einheiten pro Woche. Deine Zahlen bleiben für den ganzen Zyklus fest; am Ende schlägt die App die üblichen Steigerungen für den nächsten vor.',
+      intro: '{weeks} Wochen, {perWeek} Einheiten pro Woche. Deine Zahlen bleiben für den ganzen Zyklus fest; am Ende schlägt die App die üblichen Steigerungen für den nächsten vor. Wendler empfiehlt, die Gewichte auf 90 % deines echten 1RM statt auf den 1RM selbst aufzubauen: So bleibt die Arbeit submaximal, und es bleibt Luft für Fortschritt über viele Zyklen. Gib deinen 1RM ein, und die App nimmt die 90 %, oder gib die 90 % selbst ein.',
       options: {
         days: 'Trainingstage pro Woche',
         tmInput: 'Eingegebene Zahl',
@@ -292,7 +292,7 @@ export default {
         },
         tmInput: {
           'false': '1RM',
-          'true': 'Trainingsmaximum',
+          'true': '90 % des 1RM',
         },
       },
     },
