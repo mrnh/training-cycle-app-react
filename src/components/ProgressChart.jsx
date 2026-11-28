@@ -10,7 +10,7 @@ const METRICS = ['weight', 'reps', 'volume']
 
 /**
  * The best value of each session of an exercise over time, as a line (rows from exerciseHistory,
- * oldest first). A radio selector picks the value: heaviest weight, most reps or most volume of
+ * oldest first). A radio selector below it picks the value: heaviest weight, most reps or most volume of
  * a set. Tap a point to read its value; the latest one is shown first. Plain SVG, drawn in the
  * theme's colours.
  */
@@ -22,6 +22,11 @@ export default function ProgressChart({ rows }) {
 
   return (
     <>
+      {points.length < 2 ? (
+        <p className="muted small">{t('exerciseHistory.progressEmpty')}</p>
+      ) : (
+        <Chart points={points} metric={metric} text={text} picked={picked} onPick={setPicked} />
+      )}
       <Segmented
         label={t('exerciseHistory.progressValue')}
         options={METRICS.map((m) => ({ id: m, label: t(`exerciseHistory.metric.${m}`) }))}
@@ -31,11 +36,6 @@ export default function ProgressChart({ rows }) {
           setPicked(null)
         }}
       />
-      {points.length < 2 ? (
-        <p className="muted small">{t('exerciseHistory.progressEmpty')}</p>
-      ) : (
-        <Chart points={points} metric={metric} text={text} picked={picked} onPick={setPicked} />
-      )}
     </>
   )
 }
