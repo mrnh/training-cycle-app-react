@@ -279,7 +279,7 @@ export default {
   programs: {
     'wendler-531': {
       name: '5/3/1',
-      description: 'A 4-week block of Jim Wendler\'s 5/3/1 for squat, bench press, overhead press and deadlift: a week of fives, a week of threes, a 5/3/1 week and a light deload week. Weights are percentages of your training max (90% of your 1RM), and the last set of each working week is as many reps as you can. Slow, steady progress for lifters who prefer submaximal training; train four days a week, or three with the lifts rotating.',
+      description: 'A very popular program made popular by Jim Wendler. Training 3 or 4 sessions a week and focusing on four main lifts (usually squat, bench press, overhead press and deadlift), each four-week block puts an emphasis on one lift per session, increasing load while decreasing volume each week before finishing in a deload week. Slow but steady progress.',
       intro: '{weeks} weeks, {perWeek} sessions a week. Your numbers stay fixed for the cycle; at the end, the app suggests the usual increases for the next one.',
       options: {
         days: 'Training days per week',
