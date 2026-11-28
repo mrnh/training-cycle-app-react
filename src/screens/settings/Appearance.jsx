@@ -4,7 +4,8 @@ import ScreenHeader from '../../components/ScreenHeader'
 import { SYMBOLS } from '../../iconSymbols'
 import { update } from '../../store'
 import { useStored } from '../../useStored'
-import { ACCENTS, ICONS, THEMES, customIconUrl, isIconCustomised, placeholderIconUrl, getAccent, getAppIcon, getIconColor, getIconSymbol, getIconSymbolColor, setIconSymbolColor, symbolColorFor, setAppIcon, setIconColor, setIconSymbol, getCustomAccent, getTheme, setAccent, setCustomAccent, setTheme } from '../../theme'
+import { ICONS, customIconUrl, isIconCustomised, placeholderIconUrl, getAppIcon, getIconColor, getIconSymbol, getIconSymbolColor, setIconSymbolColor, symbolColorFor, setAppIcon, setIconColor, setIconSymbol } from '../../appIcon'
+import { ACCENTS, THEMES, getAccent, getCustomAccent, getTheme, setAccent, setCustomAccent, setTheme } from '../../theme'
 import { t } from '../../i18n'
 
 /** Settings → Appearance & behavior: mode, accent color, keep screen on, and the app icon. */

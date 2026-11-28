@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import FinishedWorkout from '../components/FinishedSession'
 import Sheet from '../components/Sheet'
+import { readItem, writeItem } from '../deviceStorage'
 import { exerciseName, groupList } from '../exercises'
 import { finishedDate, fmtDateShort } from '../format'
 import { entryAsPrescribed, entryNotDone, finishedWorkouts } from '../history'
@@ -28,23 +29,13 @@ const RECENT = 4 // workouts on the History tab itself; "Show all" opens the ful
  * its exercise history; "Show all" lists every exercise.
  */
 const SORT_KEY = 'history-oldest-first'
-const readOldestFirst = () => {
-  try {
-    return localStorage.getItem(SORT_KEY) === '1'
-  } catch {
-    return false
-  }
-}
+const readOldestFirst = () => readItem(SORT_KEY) === '1'
 
 export default function History({ state }) {
   const [oldestFirst, setOldestFirst] = useState(readOldestFirst)
   const toggleOrder = () => {
     setOldestFirst(!oldestFirst)
-    try {
-      localStorage.setItem(SORT_KEY, oldestFirst ? '0' : '1')
-    } catch {
-      // Storage blocked: the order just isn't remembered
-    }
+    writeItem(SORT_KEY, oldestFirst ? '0' : '1')
   }
   const newestFirst = finishedWorkouts(state)
   const current = state.cycles.length - 1
