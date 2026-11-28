@@ -462,7 +462,7 @@ export function progressSeries(rows, metric) {
     const best = Math.max(...h.sets.map(value))
     const key = `${h.cycle}:${h.order}`
     const old = bySession.get(key)
-    if (!old || best > old.value) bySession.set(key, { key, date: h.date ?? null, value: best })
+    if (!old || best > old.value) bySession.set(key, { key, date: h.date ?? null, value: best, sets: h.sets })
   }
   return [...bySession.values()]
 }
