@@ -63,6 +63,19 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
       </div>
     )
 
+  const optionField = ([name, o]) => (
+    <div className="field" key={name}>
+      {o.below && <p className="muted">{t(`programs.${program.id}.optionHints.${name}`)}</p>}
+      <span>{t(`programs.${program.id}.options.${name}`)}</span>
+      <Segmented
+        label={t(`programs.${program.id}.options.${name}`)}
+        options={o.values.map((v) => ({ id: String(v), label: t(`programs.${program.id}.optionValues.${name}.${v}`) }))}
+        value={String(options[name])}
+        onChange={(v) => setOptions({ ...options, [name]: o.values.find((x) => String(x) === v) })}
+      />
+    </div>
+  )
+
   return (
     <form className="screen setup" onSubmit={start}>
       <ScreenHeader title={programName(program)} onBack={() => setStep('program')} backLabel={t('setup.backToPrograms')} />
@@ -71,17 +84,7 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
       </p>
       {openSession && <p className="warning small">{t('newCycle.openWarning', { session: sessionName(openSession) })}</p>}
 
-      {Object.entries(chosen.options).map(([name, o]) => (
-        <div className="field" key={name}>
-          <span>{t(`programs.${program.id}.options.${name}`)}</span>
-          <Segmented
-            label={t(`programs.${program.id}.options.${name}`)}
-            options={o.values.map((v) => ({ id: String(v), label: t(`programs.${program.id}.optionValues.${name}.${v}`) }))}
-            value={String(options[name])}
-            onChange={(v) => setOptions({ ...options, [name]: o.values.find((x) => String(x) === v) })}
-          />
-        </div>
-      ))}
+      {Object.entries(chosen.options).filter(([, o]) => !o.below).map(optionField)}
 
       <label className="field">
         <span>{t('newCycle.startDate')}</span>
@@ -101,6 +104,8 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
           }}
         />
       </div>
+
+      {Object.entries(chosen.options).filter(([, o]) => o.below).map(optionField)}
 
       {error && <p className="error">{error}</p>}
       <button className="primary" type="submit">

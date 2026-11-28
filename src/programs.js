@@ -15,10 +15,11 @@
  *                 setPlan: [{ reps, pct, plus? }], one entry per set; plus = "as many reps as
  *                 possible, at least these"; sets/reps/pct then describe the last (top) set.
  *   options       choices made when a cycle is started, stored in cycle.options:
- *                 { name: { values: [...], default } }. With options, `build(options)` returns the
+ *                 { name: { values: [...], default, below? } }; `below` puts the option under the
+ *                 main lifts, after the text programs.<id>.optionHints.<name>. With options, `build(options)` returns the
  *                 weeks instead of `weeks`; each combination is a variant of the program.
  *   maxFactor     (options) => number: how much of the entered number the percentages apply to
- *                 (5/3/1: 0.9 when a 1RM is entered, 1 for a training max); default 1
+ *                 (5/3/1: 0.9 for the training max, 1 for the 1RM itself); default 1
  *   increase      what the next cycle suggests per main-lift slot (kg), for programs without a
  *                 re-test: the maximum goes up by that much (doubled when the unit is lbs)
  *
@@ -141,7 +142,7 @@ const SCHEMES_531 = [
 export const WENDLER_531 = defineProgram({
   id: 'wendler-531',
   defaultLifts: ['overhead-press', 'deadlift', 'bench', 'squat'],
-  options: { days: { values: [4, 3], default: 4 }, trainingMax: { values: [true, false], default: true } },
+  options: { days: { values: [4, 3], default: 4 }, trainingMax: { values: [true, false], default: true, below: true } },
   increase: [2.5, 5, 2.5, 5],
   maxFactor: ({ trainingMax }) => (trainingMax ? 0.9 : 1), // the training max is 90% of a 1RM
   build: ({ days, trainingMax }) => {
