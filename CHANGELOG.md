@@ -9,6 +9,22 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.35.0 — 2026-11-28 · Training max at a glance
+
+| Current cycle |
+|---|
+| ![The lift table with each 1RM and its training max](docs/screenshots/v0.35.0/current-cycle.jpg) |
+
+### Added
+- **Training max in the lift table**: for 5/3/1, Settings and the Current cycle screen show each
+  1RM and the training max the weights are built on (140 kg → 126 kg), like the setup does.
+
+### Changed
+- **Teal app icon**: the custom app icon starts from teal, matching the default accent color.
+- **Behind the scenes**: the code is organised by topic (plan, session, exercises, history, device
+  settings) and covered by an automated test suite, so changes to programs, weights and data
+  conversions are checked before every release.
+
 ## 0.34.0 — 2026-11-28 · Progress chart
 
 | Weight | Volume |
