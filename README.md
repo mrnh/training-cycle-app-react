@@ -5,8 +5,8 @@ and numbers, and log every session. It comes with three programs, each with its 
 
 - **Russian Masters Program:** 9 weeks, three sessions a week, squat, bench press and deadlift
 - **Russian Squat Program:** the same idea for a single lift, 18 sessions in 6 to 9 weeks
-- **5/3/1** (Jim Wendler): 4-week blocks for squat, bench press, overhead press and deadlift, on
-  three or four days a week
+- **5/3/1** (Jim Wendler): 4-week blocks for four main lifts (usually squat, bench press, overhead
+  press and deadlift), on three or four days a week
 
 Programs are plain data (see Development), so more can be added.
 
