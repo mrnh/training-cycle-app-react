@@ -47,7 +47,7 @@ Move your data once: in Safari, Settings → *Export backup*; in the installed a
 *Reload*; it never switches in the middle of a workout on its own.
 
 <p>
-  <img src="docs/screenshots/v0.31.0/program-picker.jpg" width="200" alt="Choosing a program">
+  <img src="docs/screenshots/v0.32.0/program-picker.jpg" width="200" alt="Choosing a program">
   <img src="docs/screenshots/v0.31.0/session-531.jpg" width="200" alt="A 5/3/1 session">
   <img src="docs/screenshots/v0.18.0/history.jpg" width="200" alt="History screen">
   <img src="docs/screenshots/v0.29.0/cycle-progress.jpg" width="200" alt="Current cycle screen">
