@@ -9,6 +9,20 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.34.0 — 2026-11-28 · Progress chart
+
+| Weight | Volume |
+|---|---|
+| ![The heaviest weight of each session as a line](docs/screenshots/v0.34.0/progress-weight.jpg) | ![The most volume of one set in each session](docs/screenshots/v0.34.0/progress-volume.jpg) |
+
+### Added
+- **Progress chart**: every exercise's history now starts with a line chart of its finished
+  sessions, one point per session, spaced by date. Choose what it shows with the selector under
+  the graph: the heaviest weight, the most reps in one set, or the most volume (weight × reps) of
+  one set. The lowest and highest values and the first and last date are marked.
+- **Sets of a session**: the value, date and sets of the latest session show above the chart
+  ("6×2 @ 80 kg"); tap any point to see another session.
+
 ## 0.33.0 — 2026-11-28 · Teal and a clearer setup
 
 | Programs | 5/3/1 setup | Appearance |
