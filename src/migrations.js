@@ -1,4 +1,6 @@
-import { DEFAULT_CATALOG, DEFAULT_PRESCRIPTION, DEFAULT_PRIMARIES, finishSession, secondaryKey, sessionProgress, sessionsOf } from './program'
+import { DEFAULT_CATALOG, DEFAULT_PRESCRIPTION } from './exercises'
+import { DEFAULT_PRIMARIES, sessionsOf } from './plan'
+import { finishSession, secondaryKey, sessionProgress } from './session'
 
 // Stored data and backups carry a version; migrate() brings older ones up to this one, step by step.
 export const DATA_VERSION = 10

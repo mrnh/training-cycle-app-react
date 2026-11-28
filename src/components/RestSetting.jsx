@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Sheet from './Sheet'
-import { REST_MAX, REST_MIN, REST_STEP, minSec } from '../program'
+import { REST_MAX, REST_MIN, REST_STEP } from '../exercises'
+import { minSec } from '../format'
 import { t } from '../i18n'
 
 /**

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bestByReps, progressSeries, setsSummary } from '../src/program'
+import { bestByReps, progressSeries, setsSummary } from '../src/history'
 
 const row = (cycle, order, date, sets, kind = 'main') => ({ cycle, order, date, kind, sets: sets.map(([w, r]) => ({ w, r, done: true })) })
 const rows = [

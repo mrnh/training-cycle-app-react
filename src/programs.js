@@ -1,6 +1,6 @@
 /*
  * Training programs, as plain data. A program is a table of weeks, each with its sessions; the
- * rest of the app reads the plan only through the helpers in program.js (sessionsOf, sessionPlan,
+ * rest of the app reads the plan only through the helpers in plan.js (sessionsOf, sessionPlan,
  * ...), so it never assumes a number of weeks, sessions per week or main lifts.
  *
  * Definition (see defineProgram):

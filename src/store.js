@@ -1,4 +1,4 @@
-import { setDateFormat, setRounding, setRoundingMode, setUnit } from './program'
+import { setDateFormat, setRounding, setRoundingMode, setUnit } from './format'
 import { useSyncExternalStore } from 'react'
 import { setLanguage } from './i18n'
 import { get, set, del } from 'idb-keyval'

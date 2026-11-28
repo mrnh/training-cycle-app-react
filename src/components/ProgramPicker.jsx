@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import Sheet from './Sheet'
-import { PROGRAMS, programFacts, programName } from '../program'
+import { PROGRAMS, programFacts, programName } from '../plan'
 import { t } from '../i18n'
 
 /**

@@ -1,5 +1,7 @@
 import { DATA_VERSION } from './store'
-import { DEFAULT_CATALOG, DEFAULT_PROGRAM, isoDay, newId } from './program'
+import { DEFAULT_CATALOG } from './exercises'
+import { isoDay, newId } from './format'
+import { DEFAULT_PROGRAM } from './plan'
 
 /*
  * Sample data for trying the app out (Settings → Use sample data): a cycle in its second week

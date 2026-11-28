@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Segmented from './Segmented'
-import { fmt, fmtDateShort, progressSeries, setsSummary, unit } from '../program'
+import { fmt, fmtDateShort, unit } from '../format'
+import { progressSeries, setsSummary } from '../history'
 import { t } from '../i18n'
 
 const W = 320

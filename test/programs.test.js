@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PROGRAMS, RUSSIAN_MASTERS, RUSSIAN_SQUAT_1, WENDLER_531, allVariants, groupSession } from '../src/programs'
-import { programFacts, sessionsPerWeekText } from '../src/program'
+import { programFacts, sessionsPerWeekText } from '../src/plan'
 
 const retests = (program) => program.sessions.flatMap((s) => s.primaries.filter((p) => p.retest).map((p) => [s.key, p.slot]))
 

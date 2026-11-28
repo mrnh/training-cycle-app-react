@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import {
-  cycleEnd, cycleStarted, fmt, goalWeight, mainPrescription, nextCycleNumbers, plannedSets, retestResults, roundToStep,
-  setRounding, setRoundingMode, setUnit, sessionPlan, suggestedIncrease, targetWeight, untickedSets, usesTrainingMax, programOf,
-} from '../src/program'
+import { fmt, roundToStep, setRounding, setRoundingMode, setUnit } from '../src/format'
+import { cycleEnd, cycleStarted, goalWeight, mainPrescription, nextCycleNumbers, plannedSets, retestResults, sessionPlan, suggestedIncrease, targetWeight, usesTrainingMax, programOf } from '../src/plan'
+import { untickedSets } from '../src/session'
 import { WENDLER_531 } from '../src/programs'
 import { newCycle } from '../src/newData'
 

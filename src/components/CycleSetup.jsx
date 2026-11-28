@@ -3,7 +3,8 @@ import MainLiftFields from './MainLiftFields'
 import ProgramPicker from './ProgramPicker'
 import ScreenHeader from './ScreenHeader'
 import Segmented from './Segmented'
-import { mainLiftsError, usesTrainingMax, programById, programName, sessionName, sessionsPerWeekText, todayIso } from '../program'
+import { todayIso } from '../format'
+import { mainLiftsError, usesTrainingMax, programById, programName, sessionName, sessionsPerWeekText } from '../plan'
 import { t } from '../i18n'
 
 /**

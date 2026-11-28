@@ -4,7 +4,8 @@ import CommentIcon from './CommentIcon'
 import Planned from './Planned'
 import RestSetting from './RestSetting'
 import SetsDialog from './SetsDialog'
-import { meetsPlan, prescriptionText, setText } from '../program'
+import { prescriptionText } from '../exercises'
+import { meetsPlan, setText } from '../history'
 import { t } from '../i18n'
 
 /**

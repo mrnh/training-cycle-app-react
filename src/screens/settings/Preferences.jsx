@@ -1,6 +1,6 @@
 import Segmented from '../../components/Segmented'
 import ScreenHeader from '../../components/ScreenHeader'
-import { DATE_FORMATS, ROUNDINGS, ROUNDING_MODES, UNITS, dateFormat, rounding, roundingMode, unit } from '../../program'
+import { DATE_FORMATS, ROUNDINGS, ROUNDING_MODES, UNITS, dateFormat, rounding, roundingMode, unit } from '../../format'
 import { update } from '../../store'
 import { LANGUAGE_OPTIONS, getLanguage, t } from '../../i18n'
 

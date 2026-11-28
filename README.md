@@ -93,9 +93,13 @@ Preferences; the app starts in American English and does not follow the device. 
 the changelog notes, the default exercise names and the app name in `index.html` and the manifest.
 
 The training programs (weeks, sessions, sets and percentages, and their options) are plain data in
-`src/programs.js`; the rules that work on them live in `src/program.js`, storage in `src/store.js` (with the data versions and their migrations in `src/migrations.js`, and the shape of new
-data in `src/newData.js`),
-screens in `src/screens/` (the Settings subscreens in `src/screens/settings/`). Each cycle stores the id of its program and the options chosen
+`src/programs.js`. The rules that work on them are split by topic: `src/plan.js` (a cycle's plan: planned
+weights, goals, what the next cycle starts from, dates), `src/session.js` (the open session: starting,
+finishing, cancelling), `src/exercises.js` (the catalog and accessory work), `src/history.js` (finished
+sessions, personal bests, the progress chart's values) and `src/format.js` (units, rounding, dates).
+Storage is in `src/store.js` (with the data versions and their migrations in `src/migrations.js`, and
+the shape of new data in `src/newData.js`), screens in `src/screens/` (the Settings subscreens in
+`src/screens/settings/`). Each cycle stores the id of its program and the options chosen
 (`cycle.program`, `cycle.options`; cycles from before programs existed use the default program).
 
 ## License

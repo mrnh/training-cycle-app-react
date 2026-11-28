@@ -1,4 +1,6 @@
-import { exerciseName, fmt, goalWeight, unit } from '../../program'
+import { exerciseName } from '../../exercises'
+import { fmt, unit } from '../../format'
+import { goalWeight } from '../../plan'
 import { t } from '../../i18n'
 
 /** Main lifts, start 1RM → goal (empty slots left out): on the Settings card and the Current cycle screen. */

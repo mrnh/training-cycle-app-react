@@ -1,5 +1,6 @@
 import CycleSetup from '../components/CycleSetup'
-import { DEFAULT_CATALOG, DEFAULT_PROGRAM, emptyLifts } from '../program'
+import { DEFAULT_CATALOG } from '../exercises'
+import { DEFAULT_PROGRAM, emptyLifts } from '../plan'
 import { initialState, replaceState } from '../store'
 import { t } from '../i18n'
 

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import ScreenHeader from '../../components/ScreenHeader'
 import useConfirm from '../../components/useConfirm'
-import { todayIso } from '../../program'
+import { todayIso } from '../../format'
 import { migrate, replaceState } from '../../store'
 import { sampleState } from '../../sampleData'
 import { t } from '../../i18n'

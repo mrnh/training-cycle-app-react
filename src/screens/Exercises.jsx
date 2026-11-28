@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { newId } from '../program'
+import { newId } from '../format'
 import { update } from '../store'
 import ExerciseHistory from './ExerciseHistory'
 import ScreenHeader from '../components/ScreenHeader'

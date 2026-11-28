@@ -1,5 +1,8 @@
 import CycleSetup from './CycleSetup'
-import { activeSession, emptyLifts, finishSession, heaviestWeight, isoDay, programOf } from '../program'
+import { isoDay } from '../format'
+import { heaviestWeight } from '../history'
+import { emptyLifts, programOf } from '../plan'
+import { activeSession, finishSession } from '../session'
 import { currentCycle, newCycle, update } from '../store'
 import { t } from '../i18n'
 

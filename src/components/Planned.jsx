@@ -1,4 +1,4 @@
-import { fmt, unit } from '../program'
+import { fmt, unit } from '../format'
 
 /**
  * The planned work of an exercise card: "6×4 @ 80 kg", the weight in bold. Sets that differ

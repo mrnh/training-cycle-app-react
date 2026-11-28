@@ -1,5 +1,5 @@
 import NumInput from './NumInput'
-import { fmt, unit } from '../program'
+import { fmt, unit } from '../format'
 import { t } from '../i18n'
 
 /**

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import NumInput from './NumInput'
 import Sheet from './Sheet'
-import { MAX_SETS, unit } from '../program'
+import { MAX_SETS } from '../exercises'
+import { unit } from '../format'
 import { t } from '../i18n'
 
 /**

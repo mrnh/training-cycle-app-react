@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import {
-  activeSession, sessionName, cycleComplete, exerciseName, fmt, isFinished, liftOf, mainLifts, nextCycleNumbers, nextSession, programOf,
-  mainPrescription, prescriptionText, unit, weekRange,
-} from '../program'
+import { exerciseName, prescriptionText } from '../exercises'
+import { fmt, unit } from '../format'
+import { sessionName, cycleComplete, isFinished, liftOf, mainLifts, nextCycleNumbers, programOf, mainPrescription, weekRange } from '../plan'
+import { activeSession, nextSession } from '../session'
 import { currentCycle } from '../store'
 import StartCycle from '../components/StartCycle'
 import { t } from '../i18n'

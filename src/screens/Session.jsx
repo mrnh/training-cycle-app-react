@@ -6,11 +6,11 @@ import Note from '../components/Note'
 import RestTimer from '../components/RestTimer'
 import SetsCard from '../components/SetsCard'
 import useConfirm from '../components/useConfirm'
-import {
-  activeSession, cancelSession, isExtra, removeExtra, restOf, sessionEntry, sessionName, clockTime, draftSecondaries, exerciseHistory, exerciseName, finishSession, finishedDate,
-  liftOf, mainLifts, parseKey, secondaryKey, sessionPlan, sessionsOf, setKey, setsSummary, startSession, mainPrescription, unfinishedBefore,
-  todayIso, untickedSets, weekRange,
-} from '../program'
+import { isExtra, restOf, sessionEntry, exerciseName } from '../exercises'
+import { clockTime, finishedDate, todayIso } from '../format'
+import { exerciseHistory, setsSummary } from '../history'
+import { sessionName, liftOf, mainLifts, parseKey, sessionPlan, sessionsOf, mainPrescription, weekRange } from '../plan'
+import { activeSession, cancelSession, removeExtra, draftSecondaries, finishSession, secondaryKey, setKey, startSession, unfinishedBefore, untickedSets } from '../session'
 import { currentCycle, update, updateCycle } from '../store'
 import ScreenHeader from '../components/ScreenHeader'
 import { t } from '../i18n'

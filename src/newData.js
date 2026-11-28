@@ -1,4 +1,6 @@
-import { DEFAULT_CATALOG, DEFAULT_PROGRAM, newId, programById } from './program'
+import { DEFAULT_CATALOG } from './exercises'
+import { newId } from './format'
+import { DEFAULT_PROGRAM, programById } from './plan'
 import { DATA_VERSION } from './migrations'
 
 // What a new cycle and a first-start app state look like (the shape the migrations end at).
@@ -13,7 +15,7 @@ export function newCycle(startDate, oneRM, primaries = DEFAULT_PROGRAM.defaultLi
     logs: {}, // setKey -> { w, r, done }
     notes: {}, // sessionKey, sessionKey:liftId or sessionKey:+exerciseId -> text
     setCounts: {}, // sessionKey:exerciseId (main) or sessionKey:+exerciseId -> number of sets, when changed
-    finished: {}, // sessionKey -> permanent record (see buildRecord in program.js)
+    finished: {}, // sessionKey -> permanent record (see buildRecord in session.js)
     active: null, // the one open session: { key, startedAt }
     rest: {}, // card key (as in notes) -> rest interval in seconds
     timer: null, // the one running rest timer: { card, startedAt }

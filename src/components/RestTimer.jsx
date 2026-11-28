@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { minSec, restOf } from '../program'
+import { restOf } from '../exercises'
+import { minSec } from '../format'
 
 const EXTRA_REST = 15 // seconds the "+15s Rest" button gives
 import { updateCycle } from '../store'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import StartCycle from './StartCycle'
-import { fmtDate } from '../program'
+import { fmtDate } from '../format'
 import { currentCycle } from '../store'
 import { t } from '../i18n'
 

@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import {
-  DEFAULT_PRESCRIPTION, MAX_SETS, REST_MAX, REST_MIN, REST_STEP, exerciseName, fmt, groupDraft, groupList, minSec, prescriptionText, programOf, unit,
-} from '../program'
+import { DEFAULT_PRESCRIPTION, MAX_SETS, REST_MAX, REST_MIN, REST_STEP, exerciseName, groupDraft, groupList, prescriptionText } from '../exercises'
+import { fmt, minSec, unit } from '../format'
+import { programOf } from '../plan'
 import { groupSession } from '../programs'
 import { currentCycle, update } from '../store'
 import NumInput from './NumInput'
