@@ -109,11 +109,8 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
             setLifts(rows)
           }}
         />
+        {Object.entries(chosen.options).filter(([, o]) => o.below).map(optionField)}
       </section>
-
-      {Object.entries(chosen.options).some(([, o]) => o.below) && (
-        <section className="card">{Object.entries(chosen.options).filter(([, o]) => o.below).map(optionField)}</section>
-      )}
 
       {error && <p className="error">{error}</p>}
       <button className="primary" type="submit">
