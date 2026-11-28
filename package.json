@@ -1,7 +1,7 @@
 {
   "name": "training-cycle-app-react",
   "private": true,
-  "version": "0.34.0",
+  "version": "0.34.1",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "scripts": {
@@ -10,7 +10,9 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "icons": "node scripts/make-icons.mjs",
-    "check-texts": "node scripts/check-texts.mjs"
+    "check-texts": "node scripts/check-texts.mjs",
+    "test": "vitest run",
+    "check": "oxlint && npm run check-texts && npm test"
   },
   "dependencies": {
     "idb-keyval": "^6.3.0",
@@ -25,6 +27,7 @@
     "sharp": "^0.35.5",
     "vite": "^8.3.6",
     "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
     "workbox-build": "^7.4.1",
     "workbox-window": "^7.4.1"
   }

@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest'
+import { bestByReps, progressSeries, setsSummary } from '../src/program'
+
+const row = (cycle, order, date, sets, kind = 'main') => ({ cycle, order, date, kind, sets: sets.map(([w, r]) => ({ w, r, done: true })) })
+const rows = [
+  row(0, 0, '2026-09-14', [[35, 5], [41, 5], [46, 8]]),
+  row(0, 4, '2026-10-05', [[80, 2], [80, 2]]),
+  row(0, 8, '2026-10-26', [[42, 5], [48, 3], [54, 3]]),
+]
+
+describe('progressSeries', () => {
+  it('takes the heaviest weight of each session', () => {
+    expect(progressSeries(rows, 'weight').map((p) => p.value)).toEqual([46, 80, 54])
+  })
+  it('takes the most reps in one set', () => {
+    expect(progressSeries(rows, 'reps').map((p) => p.value)).toEqual([8, 2, 5])
+  })
+  it('takes the most volume (weight × reps) of one set', () => {
+    expect(progressSeries(rows, 'volume').map((p) => p.value)).toEqual([368, 160, 210])
+  })
+  it('carries the date and the sets of the session', () => {
+    const [first] = progressSeries(rows, 'weight')
+    expect(first.date).toBe('2026-09-14')
+    expect(setsSummary(first.sets)).toBe('5 @ 35 kg, 5 @ 41 kg, 8 @ 46 kg')
+  })
+  it('counts main-lift and accessory entries of the same session once, with the better value', () => {
+    const both = [row(0, 3, '2026-10-01', [[100, 3]], 'main'), row(0, 3, '2026-10-01', [[120, 1]], 'secondary')]
+    const series = progressSeries(both, 'weight')
+    expect(series).toHaveLength(1)
+    expect(series[0].value).toBe(120)
+  })
+  it('keeps the order of the sessions, across cycles', () => {
+    const out = progressSeries([row(0, 5, '2026-01-05', [[50, 5]]), row(1, 0, '2026-03-02', [[55, 5]])], 'weight')
+    expect(out.map((p) => p.value)).toEqual([50, 55])
+  })
+  it('treats bodyweight (no weight) as 0', () => {
+    expect(progressSeries([row(0, 0, '2026-01-01', [[null, 12]])], 'weight')[0].value).toBe(0)
+    expect(progressSeries([row(0, 0, '2026-01-01', [[null, 12]])], 'reps')[0].value).toBe(12)
+  })
+  it('has no points without sessions', () => {
+    expect(progressSeries([], 'weight')).toEqual([])
+  })
+})
+
+describe('personal bests and set summaries', () => {
+  it('finds the heaviest set for exactly that many reps, with its first date', () => {
+    const best = bestByReps([
+      row(0, 0, '2026-01-01', [[100, 3]]),
+      row(0, 1, '2026-02-01', [[100, 3], [105, 3]]),
+      row(0, 2, '2026-03-01', [[105, 3]]),
+    ])
+    expect(best[2]).toEqual({ w: 105, date: '2026-02-01' })
+    expect(best[0]).toBeNull()
+  })
+  it('groups equal sets', () => {
+    expect(setsSummary([{ w: 80, r: 2 }, { w: 80, r: 2 }, { w: 80, r: 2 }])).toBe('3×2 @ 80 kg')
+    expect(setsSummary([{ w: 80, r: 5 }, { w: 80, r: 4 }])).toBe('5-4 @ 80 kg')
+    expect(setsSummary([])).toBe('')
+  })
+})

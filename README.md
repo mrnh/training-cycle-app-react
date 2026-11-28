@@ -80,6 +80,11 @@ npm install
 npm run dev
 ```
 
+`npm test` runs the tests (Vitest, in `test/`) on the plain logic: the programs and their plans, planned
+weights and rounding, what the next cycle suggests, the data migrations, the progress chart's
+values and the texts. `npm run check` runs the linter, `check-texts` and the tests together; run it
+before a push.
+
 All texts shown in the app are in `src/locales/en-US.js`, grouped by screen, and used in the code as
 `t('settings.cycle.abort')` (`src/i18n.js`: variables like `{name}`, plural forms by `count`). To add a
 language, add a file with the same keys next to it (as `de.js` does for German; `en-GB.js` only lists what differs from American English) and register it in
@@ -88,7 +93,8 @@ Preferences; the app starts in American English and does not follow the device. 
 the changelog notes, the default exercise names and the app name in `index.html` and the manifest.
 
 The training programs (weeks, sessions, sets and percentages, and their options) are plain data in
-`src/programs.js`; the rules that work on them live in `src/program.js`, storage in `src/store.js`,
+`src/programs.js`; the rules that work on them live in `src/program.js`, storage in `src/store.js` (with the data versions and their migrations in `src/migrations.js`, and the shape of new
+data in `src/newData.js`),
 screens in `src/screens/`. Each cycle stores the id of its program and the options chosen
 (`cycle.program`, `cycle.options`; cycles from before programs existed use the default program).
 
