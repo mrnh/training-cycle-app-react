@@ -249,7 +249,7 @@ export default function Settings({ state }) {
                 <input
                   type="color"
                   aria-label={accent === 'custom' ? t('settings.customColorSelected') : t('settings.customColor')}
-                  value={custom ?? '#6e56cf'}
+                  value={custom ?? '#0b7285'}
                   onClick={() => custom && changeAccent('custom')}
                   onChange={(e) => pickCustom(e.target.value)}
                 />

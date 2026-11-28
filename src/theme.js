@@ -30,9 +30,9 @@ const resolve = (theme) => (theme === 'dark' || (theme === 'auto' && systemDark(
 // Accent colours; the colours themselves are in index.css. The first is the default. The sixth
 // choice, 'custom', is any colour the user picks.
 export const ACCENTS = [
-  { id: 'purple' },
-  { id: 'blue' },
   { id: 'teal' },
+  { id: 'blue' },
+  { id: 'purple' },
   { id: 'pink' },
   { id: 'graphite' },
 ]

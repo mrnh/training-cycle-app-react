@@ -77,7 +77,7 @@
 /*
  * Accent colours, picked under Settings → Appearance (theme.js puts the choice on <html> as
  * data-accent). Selectors without :root also apply to the swatches in the picker, which carry
- * their own data-accent. Purple is the default. Green and red are left out on purpose: they mean
+ * their own data-accent. Teal is the default. Green and red are left out on purpose: they mean
  * done and danger. --on-accent is the text on a filled accent button (dark where the dark-mode
  * accent is light).
  */
@@ -99,18 +99,18 @@
  * mode filled buttons get dark text.
  */
 [data-accent='custom'] {
-  --accent: oklch(from var(--custom, #6e56cf) min(l, 0.55) c h);
+  --accent: oklch(from var(--custom, #0b7285) min(l, 0.55) c h);
   --accent-soft: color-mix(in oklab, var(--accent) 12%, var(--card));
 }
 [data-theme='dark'] [data-accent='custom'], [data-theme='dark'][data-accent='custom'] {
-  --accent: oklch(from var(--custom, #9b87f5) max(l, 0.68) c h);
+  --accent: oklch(from var(--custom, #3cc3d6) max(l, 0.68) c h);
   --accent-soft: color-mix(in oklab, var(--accent) 20%, var(--card));
   --on-accent: #121217;
 }
-/* Browsers without relative colours: custom looks like the default purple */
+/* Browsers without relative colours: custom looks like the default teal */
 @supports not (color: oklch(from red l c h)) {
-  [data-accent='custom'] { --accent: #6e56cf; --accent-soft: #eeeafd; }
-  [data-theme='dark'] [data-accent='custom'], [data-theme='dark'][data-accent='custom'] { --accent: #9b87f5; --accent-soft: #2a2443; --on-accent: #ffffff; }
+  [data-accent='custom'] { --accent: #0b7285; --accent-soft: #e0f3f6; }
+  [data-theme='dark'] [data-accent='custom'], [data-theme='dark'][data-accent='custom'] { --accent: #3cc3d6; --accent-soft: #10303a; --on-accent: #121217; }
 }
 
 * { box-sizing: border-box; }
