@@ -9,6 +9,25 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.32.0 — 2026-11-28 · A program for every cycle
+
+| Next cycle | 5/3/1 info |
+|---|---|
+| ![The program choice when starting a new cycle](docs/screenshots/v0.32.0/next-cycle-picker.jpg) | ![The new description of 5/3/1 in the overlay](docs/screenshots/v0.32.0/program-info-531.jpg) |
+
+### Added
+- **Program choice for every cycle**: starting a later cycle uses the same two steps as the first
+  one. The current program and its options are preselected, and another program starts with
+  empty main lifts.
+
+### Changed
+- **Program facts**: each program shows its sessions and the range of weeks it can take
+  ("18 sessions (6 to 9 weeks)"), since the weeks depend on the training days you pick.
+- **5/3/1 description**: rewritten, in English and German.
+- **No longer a Russian Masters app**: the README, store descriptions and in-app texts now
+  describe a cycle app with several programs. The lift warning for training-max programs
+  speaks of training maxes.
+
 ## 0.31.0 — 2026-11-28 · Choose your program
 
 | Programs | Program info | 5/3/1 options | 5/3/1 session |
