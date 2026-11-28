@@ -9,6 +9,27 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.33.0 — 2026-11-28 · Teal and a clearer setup
+
+| Programs | 5/3/1 setup | Appearance |
+|---|---|---|
+| ![The program choice in the new default color](docs/screenshots/v0.33.0/program-picker.jpg) | ![The setup of 5/3/1 with the training maxes next to the 1RMs](docs/screenshots/v0.33.0/setup-531.jpg) | ![Teal first in the accent colors](docs/screenshots/v0.33.0/appearance.jpg) |
+
+### Added
+- **Training max next to each 1RM**: the 5/3/1 setup and the main-lift editor show what each 1RM
+  becomes (→ 54 kg), changing live with the choice below it.
+
+### Changed
+- **Setup in the style of the preferences**: the second step of the setup uses the same cards as
+  Settings → Preferences, with each name on the left and its choice on the right. The main lifts,
+  their training maxes and the 5/3/1 choice sit together on one card.
+- **5/3/1 always takes a 1RM**: the choice "Weights are based on" is now "90% of 1RM" (the
+  default, as Wendler recommends, with the reasoning next to it) or "1RM". Existing 5/3/1 cycles
+  are converted and keep their weights.
+- **Teal is the default accent color** and comes first in Settings → Appearance & behavior,
+  ahead of blue and purple.
+- **Texts**: the 5/3/1 description is rewritten, in English and German.
+
 ## 0.32.0 — 2026-11-28 · A program for every cycle
 
 | Next cycle | 5/3/1 info |
