@@ -205,10 +205,11 @@ dialog.sheet form { display: flex; flex-direction: column; gap: var(--space-3); 
 .main-lift-row { display: flex; align-items: center; gap: var(--space-3); }
 .main-lift-row select { flex: 1; min-width: 0; }
 .main-lift-row input.num { width: 84px; text-align: center; }
-.main-lift-row:has(.training-max) { gap: var(--space-2); }
-.main-lift-row:has(.training-max) input.num { width: 64px; }
+.main-lifts:has(.training-max) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-2); }
+.main-lifts:has(.training-max) .main-lift-row { display: contents; }
+.main-lifts:has(.training-max) input.num { width: 64px; }
 .main-lift-row input.num:disabled { opacity: 0.4; }
-.main-lift-row .training-max { flex: none; width: 5.4em; font-size: var(--text-sm); white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+.main-lift-row .training-max { font-size: var(--text-sm); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--muted); }
 .weight-input { display: flex; align-items: center; gap: var(--space-2); font-size: var(--text-md); }
 
 /* Set toggles (one per set, on every exercise card) */
