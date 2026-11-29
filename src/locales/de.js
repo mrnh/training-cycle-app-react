@@ -176,7 +176,6 @@ export default {
   sets: {
     repsCount: { one: '{count} Wdh.', other: '{count} Wdh.' },
     repsPlus: '{count}+ Wdh.',
-    setOf: 'Satz {n} von {total}',
     set: 'Satz',
     reps: 'Wdh.',
     weightOf: 'Gewicht Satz {n}',

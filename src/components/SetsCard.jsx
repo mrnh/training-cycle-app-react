@@ -116,7 +116,7 @@ export default function SetsCard({
         />
       )}
       {nextReps ? (
-        <CurrentSetBar set={next + 1} total={sets.length} reps={nextReps} plus={!!hints[next].plus} weight={shown(next).w} onSlot={setBarTimer}
+        <CurrentSetBar set={next + 1} reps={nextReps} plus={!!hints[next].plus} weight={shown(next).w} onSlot={setBarTimer}
           label={t('sets.toggle', { n: next + 1, text: setText(shown(next)) })} onTick={() => onToggle(next, shown(next))} />
       ) : null}
       <TimerSlot.Provider value={nextReps ? barTimer : null}>{children}</TimerSlot.Provider>

@@ -606,7 +606,7 @@ button.link.inline { display: inline; padding: 0; min-height: 0; font-size: inhe
 .current-set-bar {
   position: fixed; left: 0; right: 0; z-index: 5;
   bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-  display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: var(--space-2) var(--space-3);
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3);
   padding: var(--space-2) var(--space-4);
   /* Tinted and lined in the accent color: the card color of the tab bar below would melt into it, above all in dark mode */
   background: var(--accent-soft); border-top: 2px solid var(--accent);
@@ -619,8 +619,6 @@ button.link.inline { display: inline; padding: 0; min-height: 0; font-size: inhe
 .current-set-bar .bar-set { justify-self: center; }
 /* A long value (10 @ 142.5 kg) makes all the numbers smaller, together, so everything still fits a phone */
 .current-set-bar.is-long .bar-number, .current-set-bar.is-long .rest-countdown { font-size: var(--text-lg); }
-.current-set-bar .bar-check { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
-.current-set-bar .bar-check .set-toggle { flex: none; width: 48px; }
-.current-set-bar .bar-caption { font-size: var(--text-xs); white-space: nowrap; }
+.current-set-bar .bar-check { flex: none; width: 48px; }
 /* Room below the page so the bar doesn't cover its last line */
-body.has-set-bar main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--space-4) + 96px); }
+body.has-set-bar main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--space-4) + 72px); }

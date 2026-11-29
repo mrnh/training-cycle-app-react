@@ -176,7 +176,6 @@ export default {
   sets: {
     repsCount: { one: '{count} rep', other: '{count} reps' },
     repsPlus: '{count}+ reps',
-    setOf: 'Set {n} of {total}',
     set: 'Set',
     reps: 'Reps',
     weightOf: 'Set {n} weight',
