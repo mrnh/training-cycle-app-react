@@ -9,6 +9,16 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.37.0 — 2026-11-29 · Built in Hamburg
+
+| Settings |
+|---|
+| ![Built in Hamburg with an anchor under the version](docs/screenshots/v0.37.0/settings.jpg) |
+
+### Added
+- **Built in Hamburg.**: a line with a small anchor under the version number on the Settings tab,
+  in English and German.
+
 ## 0.36.0 — 2026-11-29 · Follow your workout
 
 | Session | Dark mode | Main lifts setup | Current cycle |
