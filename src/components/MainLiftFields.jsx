@@ -15,6 +15,15 @@ export default function MainLiftFields({ rows, catalog, onChange, prefill = () =
 
   return (
     <div className="main-lifts">
+      {/* A label above the numbers; a hidden unit and, with a training max, an empty cell keep it in line with the rows */}
+      <div className="main-lift-row main-lift-head" aria-hidden="true">
+        <span />
+        <span className="weight-input">
+          <span className="num-label">{t('settings.rm')}</span>
+          <span className="ghost">{unit()}</span>
+        </span>
+        {factor != null && <span />}
+      </div>
       {rows.map((r, i) => (
         <div className="main-lift-row" key={i}>
           <select
@@ -32,7 +41,7 @@ export default function MainLiftFields({ rows, catalog, onChange, prefill = () =
           <span className="weight-input">
             <NumInput
               value={r.rm}
-              placeholder={r.id ? t('settings.rmPlaceholder') : ''}
+              placeholder={r.id ? '0' : ''}
               label={t('settings.rmForLift', { n: i + 1 })}
               disabled={!r.id}
               onChange={(rm) => setRow(i, { rm })}

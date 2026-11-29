@@ -53,7 +53,7 @@ export default {
   },
   settings: {
     mainLiftN: 'Main lift {n}',
-    rmPlaceholder: '1RM',
+    rm: '1RM',
     rmForLift: '1RM for main lift {n}',
     trainingMax: 'Training max',
     title: 'Settings',
@@ -208,7 +208,7 @@ export default {
     title: 'Start a new cycle',
     openWarning: '{session} is still open. It\'s finished as it is and saved.',
     startDate: 'Start date',
-    lifts_rm: 'Main lifts and 1RM',
+    lifts_rm: 'Main Lifts',
     start: 'Start cycle',
   },
   update: {

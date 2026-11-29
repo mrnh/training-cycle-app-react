@@ -24,7 +24,7 @@ export default function LiftTable({ state, cycle }) {
               <span className="lift-only">{fmt(rm)} {unit()}</span>
             ) : (
               <>
-                <span><span className="sr-only">{t(trainingMax ? 'settings.rmPlaceholder' : 'cycle.start')} </span>{fmt(rm)} {unit()}</span>
+                <span><span className="sr-only">{t(trainingMax ? 'settings.rm' : 'cycle.start')} </span>{fmt(rm)} {unit()}</span>
                 <span className="muted" aria-hidden="true">→</span>
                 <strong>
                   <span className="sr-only">{t(trainingMax ? 'settings.trainingMax' : 'cycle.goal')} </span>
