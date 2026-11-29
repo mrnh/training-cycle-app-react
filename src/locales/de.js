@@ -349,6 +349,8 @@ export default {
     name: 'Name der Übung',
   },
   exerciseHistory: {
+    openWorkout: 'Einheit {when} öffnen',
+    backToExercise: 'Zurück zur Übung',
     progress: 'Fortschritt',
     metric: {
       weight: 'Gewicht',

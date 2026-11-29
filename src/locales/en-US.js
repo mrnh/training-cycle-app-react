@@ -349,6 +349,8 @@ export default {
     name: 'Exercise name',
   },
   exerciseHistory: {
+    openWorkout: 'Open workout {when}',
+    backToExercise: 'Back to the exercise',
     progress: 'Progress',
     metric: {
       weight: 'Weight',

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Chevron from './Chevron'
 import Segmented from './Segmented'
 import { fmt, fmtDateShort, unit } from '../format'
 import { progressSeries, setsSummary } from '../history'
@@ -13,9 +14,9 @@ const METRICS = ['weight', 'reps', 'volume']
  * The best value of each session of an exercise over time, as a line (rows from exerciseHistory,
  * oldest first). A radio selector below it picks the value: heaviest weight, most reps or most volume of
  * a set. Tap a point to read its value; the latest one is shown first. Plain SVG, drawn in the
- * theme's colours.
+ * theme's colours. The tag with the selected session is a button: `onOpen(point)` shows that workout.
  */
-export default function ProgressChart({ rows }) {
+export default function ProgressChart({ rows, onOpen }) {
   const [metric, setMetric] = useState('weight')
   const [picked, setPicked] = useState(null) // index of the tapped point; null = the latest
   const points = progressSeries(rows, metric)
@@ -29,15 +30,16 @@ export default function ProgressChart({ rows }) {
       <div className="progress-head">
         <h2>{t('exerciseHistory.progress')}</h2>
         {sel && (
-          <div className="progress-info">
+          <button className="progress-info" aria-label={t('exerciseHistory.openWorkout', { when: sel.date ? fmtDateShort(sel.date) : '' })} onClick={() => onOpen(sel)}>
             {/* Weight and reps are in the sets below; only a volume is a number of its own */}
-            <p className="progress-read">
+            <span className="progress-read">
               {metric === 'volume' && <strong>{text(sel.value)}</strong>}
               {sel.date && <span className="muted small">{metric === 'volume' ? ' · ' : ''}{fmtDateShort(sel.date)}</span>}
-            </p>
+              <Chevron size={14} />
+            </span>
             {/* The sets of that session, as in the history below */}
-            <p className="muted small progress-sets">{setsSummary(sel.sets)}</p>
-          </div>
+            <span className="muted small progress-sets">{setsSummary(sel.sets)}</span>
+          </button>
         )}
       </div>
       {points.length < 2 ? (

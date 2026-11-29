@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import FinishedWorkout from '../components/FinishedSession'
+import WorkoutScreen from '../components/WorkoutScreen'
 import Sheet from '../components/Sheet'
 import { readItem, writeItem } from '../deviceStorage'
 import { exerciseName, groupList } from '../exercises'
-import { finishedDate, fmtDateShort } from '../format'
+import { fmtDateShort } from '../format'
 import { entryAsPrescribed, entryNotDone, finishedWorkouts } from '../history'
-import { programOf, sessionName } from '../plan'
+import { programOf } from '../plan'
 import { currentCycle, update } from '../store'
 import Chevron from '../components/Chevron'
 import ExerciseHistory from './ExerciseHistory'
@@ -50,17 +50,7 @@ export default function History({ state }) {
     return <Exercises state={state} title={t('exercises.all')} backLabel={t('history.backToHistory')} canAdd={false} onBack={back} />
 
   if (top?.screen === 'workout') {
-    return (
-      <div className="screen">
-        <ScreenHeader
-          title={sessionName(top.plan)}
-          subtitle={finishedDate(state.cycles[top.cycle].finished[top.plan.key])}
-          backLabel={below?.screen === 'workouts' ? t('history.backToAll') : t('history.backToHistory')}
-          onBack={back}
-        />
-        <FinishedWorkout state={state} cycleIndex={top.cycle} planKey={top.plan.key} />
-      </div>
-    )
+    return <WorkoutScreen state={state} workout={top} backLabel={below?.screen === 'workouts' ? t('history.backToAll') : t('history.backToHistory')} onBack={back} />
   }
 
   if (top?.screen === 'workouts') {

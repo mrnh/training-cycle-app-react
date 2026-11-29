@@ -5,10 +5,12 @@ import useConfirm from '../components/useConfirm'
 import { groupList } from '../exercises'
 import { fmt, fmtDate, fmtDateShort } from '../format'
 import { bestByReps, exerciseHistory, setsSummary } from '../history'
-import { programOf, sessionName } from '../plan'
+import { programOf, sessionName, sessionsOf } from '../plan'
 import { currentCycle, update } from '../store'
 import ScreenHeader from '../components/ScreenHeader'
 import ProgressChart from '../components/ProgressChart'
+import WorkoutScreen from '../components/WorkoutScreen'
+import useScreenStack from '../useScreenStack'
 import { t } from '../i18n'
 
 /** One exercise: name and best weights, every finished session it was done in (newest first), delete. */
@@ -22,6 +24,12 @@ export default function ExerciseHistory({ state, ex, onBack, backLabel = t('comm
   const best = bestByReps(rows)
   const history = [...rows].reverse() // newest first
   const [comment, setComment] = useState(null) // history row whose comment is shown
+  // The workout a tap on the progress chart opens, on top of this screen
+  const { top, open, back } = useScreenStack()
+  const openWorkout = (p) => {
+    const plan = sessionsOf(state.cycles[p.cycle])[p.order]
+    open({ screen: 'workout', cycle: p.cycle, plan })
+  }
   const [renaming, setRenaming] = useState(false)
 
   const rename = (name) => update((d) => void (d.catalog.find((e) => e.id === ex.id).name = name))
@@ -43,6 +51,10 @@ export default function ExerciseHistory({ state, ex, onBack, backLabel = t('comm
   }
   // Sessions finished before dates were recorded fall back to their name
   const when = (h) => (h.date ? fmtDate(h.date) : sessionName(h))
+
+  if (top?.screen === 'workout') {
+    return <WorkoutScreen state={state} workout={top} backLabel={t('exerciseHistory.backToExercise')} onBack={back} />
+  }
 
   return (
     <div className="screen">
@@ -79,7 +91,7 @@ export default function ExerciseHistory({ state, ex, onBack, backLabel = t('comm
       </section>
 
       <section className="card">
-        <ProgressChart rows={rows} />
+        <ProgressChart rows={rows} onOpen={openWorkout} />
       </section>
 
       <section className="card">
