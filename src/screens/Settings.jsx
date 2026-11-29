@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { GroupsEditor } from '../components/Groups'
+import AnchorIcon from '../components/AnchorIcon'
 import Chevron from '../components/Chevron'
 import Exercises from './Exercises'
 import Appearance from './settings/Appearance'
@@ -66,6 +67,10 @@ export default function Settings({ state }) {
       <NavCard title={t('settings.preferences')} onClick={() => show('preferences')} />
 
       <p className="muted small center">{t('settings.version', { version: __APP_VERSION__ })}</p>
+      <p className="muted small built-in">
+        <AnchorIcon />
+        {t('settings.builtIn')}
+      </p>
     </div>
   )
 }

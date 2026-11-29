@@ -59,6 +59,7 @@ export default {
     title: 'Einstellungen',
     back: 'Zurück zu den Einstellungen',
     version: 'Version {version}',
+    builtIn: 'Gebaut in Hamburg',
     catalog: 'Übungskatalog',
     data: 'Daten & Backup',
     appearance: 'Darstellung & Verhalten',
