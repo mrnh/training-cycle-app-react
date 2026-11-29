@@ -68,8 +68,8 @@ export default function Settings({ state }) {
 
       <p className="muted small center">{t('settings.version', { version: __APP_VERSION__ })}</p>
       <p className="muted small built-in">
-        <AnchorIcon />
         {t('settings.builtIn')}
+        <AnchorIcon />
       </p>
     </div>
   )
