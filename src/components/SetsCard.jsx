@@ -15,7 +15,7 @@ import { t } from '../i18n'
  * correcting a finished one: prescription (and last time) with rest, comment and pen on the
  * right, a toggle per set with its reps@weight underneath, then `children` (the rest timer).
  * `focus` marks the exercise the workout is at ('current') or one that is not ('dimmed': greyed out, and
- * tapping it calls `onFocus`); without it the card looks as usual. `locked` disables the set toggles (a session not started yet). `sets` are the logged values ({ w, r, done }, null = not entered), one per set; `hints` what an
+ * tapping it calls `onFocus`; when all its sets are ticked it shrinks to name, sets and comment); without it the card looks as usual. `locked` disables the set toggles (a session not started yet). `sets` are the logged values ({ w, r, done }, null = not entered), one per set; `hints` what an
  * empty value stands for. Where the data lives is up to the callbacks.
  */
 export default function SetsCard({
@@ -35,6 +35,8 @@ export default function SetsCard({
   const next = focus === 'current' ? sets.findIndex((s) => !s.done) : -1
   const nextReps = next >= 0 ? shown(next).r : null
   const [barTimer, setBarTimer] = useState(null) // the bar's spot for the rest timer's countdown
+  // A finished exercise the workout has moved on from is cut down to its name, its sets and a comment, if any
+  const finished = focus === 'dimmed' && sets.length > 0 && sets.every((s) => s.done)
 
   return (
     <section
@@ -44,9 +46,9 @@ export default function SetsCard({
       {/* Name on the left; comment (filled when one is saved) and the pen for all sets on the right */}
       <div className="card-head">
         <h2>{name}</h2>
-        {editable && (
+        {editable && (!finished || comment) && (
           <span className="card-actions">
-            <RestSetting rest={rest} onSave={onRest} label={name} />
+            {!finished && <RestSetting rest={rest} onSave={onRest} label={name} />}
             <button
               className="icon-action"
               aria-label={comment ? t('sets.commentOf', { name, comment }) : t('sets.addCommentTo', { name })}
@@ -54,13 +56,15 @@ export default function SetsCard({
             >
               <CommentIcon filled={!!comment} />
             </button>
-            <button className="sec-pen" aria-label={t('sets.editSets', { name })} onClick={() => setEditing(true)}>
-              ✎
-            </button>
+            {!finished && (
+              <button className="sec-pen" aria-label={t('sets.editSets', { name })} onClick={() => setEditing(true)}>
+                ✎
+              </button>
+            )}
           </span>
         )}
       </div>
-      {(pres || lastLine) && (
+      {!finished && (pres || lastLine) && (
         <div className="card-plan">
           {pres && <Planned sets={pres.sets} reps={pres.reps} weight={pres.weight} perSet={pres.perSet} />}
           {lastLine && <p className="muted small">{lastLine}</p>}
@@ -119,7 +123,7 @@ export default function SetsCard({
         <CurrentSetBar set={next + 1} reps={nextReps} plus={!!hints[next].plus} weight={shown(next).w} onSlot={setBarTimer}
           label={t('sets.toggle', { n: next + 1, text: setText(shown(next)) })} onTick={() => onToggle(next, shown(next))} />
       ) : null}
-      <TimerSlot.Provider value={nextReps ? barTimer : null}>{children}</TimerSlot.Provider>
+      <TimerSlot.Provider value={nextReps ? barTimer : null}>{!finished && children}</TimerSlot.Provider>
     </section>
   )
 }
