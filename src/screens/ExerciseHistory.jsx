@@ -79,7 +79,6 @@ export default function ExerciseHistory({ state, ex, onBack, backLabel = t('comm
       </section>
 
       <section className="card">
-        <h2>{t('exerciseHistory.progress')}</h2>
         <ProgressChart rows={rows} />
       </section>
 

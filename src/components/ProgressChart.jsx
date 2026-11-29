@@ -20,13 +20,29 @@ export default function ProgressChart({ rows }) {
   const [picked, setPicked] = useState(null) // index of the tapped point; null = the latest
   const points = progressSeries(rows, metric)
   const text = (v) => (metric === 'reps' ? `${v}` : `${fmt(v)} ${unit()}`)
+  const shown = picked ?? points.length - 1
+  const sel = points.length >= 2 ? points[shown] : null
 
   return (
     <>
+      {/* The title, with the selected session as a tinted tag next to it on the right */}
+      <div className="progress-head">
+        <h2>{t('exerciseHistory.progress')}</h2>
+        {sel && (
+          <div className="progress-info">
+            <p className="progress-read">
+              <strong>{text(sel.value)}</strong>
+              {sel.date && <span className="muted small"> · {fmtDateShort(sel.date)}</span>}
+            </p>
+            {/* The sets of that session, as in the history below */}
+            <p className="muted small progress-sets">{setsSummary(sel.sets)}</p>
+          </div>
+        )}
+      </div>
       {points.length < 2 ? (
         <p className="muted small">{t('exerciseHistory.progressEmpty')}</p>
       ) : (
-        <Chart points={points} metric={metric} text={text} picked={picked} onPick={setPicked} />
+        <Chart points={points} metric={metric} text={text} shown={shown} onPick={setPicked} />
       )}
       <Segmented
         label={t('exerciseHistory.progressValue')}
@@ -41,7 +57,7 @@ export default function ProgressChart({ rows }) {
   )
 }
 
-function Chart({ points, text, picked, onPick, metric }) {
+function Chart({ points, text, shown, onPick, metric }) {
   // Spread by date when every session has one (and they differ), else evenly
   const times = points.map((p) => (p.date ? Date.parse(p.date) : NaN))
   const byDate = times.every((x) => !Number.isNaN(x)) && times[0] !== times.at(-1)
@@ -52,21 +68,10 @@ function Chart({ points, text, picked, onPick, metric }) {
   // A flat line sits in the middle
   const y = (v) => (hi === lo ? (PAD.top + H - PAD.bottom) / 2 : H - PAD.bottom - ((v - lo) / (hi - lo)) * (H - PAD.bottom - PAD.top))
   const x = (f) => PAD.left + f * (W - PAD.left - PAD.right)
-  const shown = picked ?? points.length - 1
-  const sel = points[shown]
   const label = (v) => (metric === 'reps' ? `${v}` : fmt(v))
 
   return (
     <figure className="progress">
-      {/* The selected session, as a tinted tag on the right, over the end of the line where the latest point sits */}
-      <div className="progress-info">
-        <p className="progress-read">
-          <strong>{text(sel.value)}</strong>
-          {sel.date && <span className="muted small"> · {fmtDateShort(sel.date)}</span>}
-        </p>
-        {/* The sets of that session, as in the history below */}
-        <p className="muted small progress-sets">{setsSummary(sel.sets)}</p>
-      </div>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('exerciseHistory.progressChart', { from: text(values[0]), to: text(values.at(-1)) })}>
         {[hi, lo].filter((v, i, a) => a.indexOf(v) === i).map((v) => (
           <g key={v}>
