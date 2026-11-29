@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bestByReps, progressSeries, setsSummary } from '../src/history'
+import { bestByReps, progressSeries, setText, setsSummary } from '../src/history'
 
 const row = (cycle, order, date, sets, kind = 'main') => ({ cycle, order, date, kind, sets: sets.map(([w, r]) => ({ w, r, done: true })) })
 const rows = [
@@ -56,5 +56,21 @@ describe('personal bests and set summaries', () => {
     expect(setsSummary([{ w: 80, r: 2 }, { w: 80, r: 2 }, { w: 80, r: 2 }])).toBe('3×2 @ 80 kg')
     expect(setsSummary([{ w: 80, r: 5 }, { w: 80, r: 4 }])).toBe('5-4 @ 80 kg')
     expect(setsSummary([])).toBe('')
+  })
+})
+
+describe('how a set is written', () => {
+  it('always as reps @ weight unit, with spaces, like the plans and summaries', () => {
+    expect(setText({ w: 20, r: 8 })).toBe('8 @ 20 kg')
+    expect(setText({ w: 142.5, r: 10 })).toBe('10 @ 142.5 kg')
+    expect(setText({ w: 46, r: '5+' })).toBe('5+ @ 46 kg')
+    expect(setsSummary([{ w: 80, r: 2 }, { w: 80, r: 2 }])).toBe('2×2 @ 80 kg')
+  })
+  it('can leave out the unit where space is tight', () => {
+    expect(setText({ w: 15, r: 8 }, false)).toBe('8 @ 15')
+  })
+  it('without a weight (bodyweight) it is just the reps', () => {
+    expect(setText({ w: 0, r: 12 })).toBe('12 reps')
+    expect(setText({ w: null, r: 1 })).toBe('1 reps')
   })
 })

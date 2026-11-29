@@ -73,7 +73,7 @@ export function bestByReps(history, maxReps = 5) {
  * narrow spot under a set toggle). Without external weight (0 or empty) it's just the reps: "10 reps".
  */
 export const setText = (s, withUnit = true) =>
-  s.w ? `${s.r ?? '–'}@${fmt(s.w)}${withUnit ? unit() : ''}` : t('format.reps', { value: s.r ?? '–' })
+  s.w ? `${s.r ?? '–'} @ ${fmt(s.w)}${withUnit ? ` ${unit()}` : ''}` : t('format.reps', { value: s.r ?? '–' })
 /**
  * Compact summary of done sets for "Last time". Consecutive sets with the same weight form a
  * group (order is kept, so 40, 45, 40 kg are three groups). A group with equal reps is "3×10",

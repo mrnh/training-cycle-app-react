@@ -88,8 +88,8 @@ export default function SetsCard({
             </button>,
             deviates(i) && (
               <span key={`v${i}`} className="sec-value" style={{ gridRow: line * 2 + 2, gridColumn: col }}>
-                {/* May break before "@" when the column is narrow (5–6 sets) */}
-                {setText(shown(i), false).replace('@', '​@')}
+                {/* May break at the spaces when the column is narrow (5–6 sets) */}
+                {setText(shown(i), false)}
               </span>
             ),
           ]
