@@ -19,7 +19,8 @@ Programs are plain data (see Development), so more can be added.
   workout permanently. One session is open at a time; starting another finishes it, and "Cancel session" discards the open one without a trace. Each exercise has a rest timer, and exercises can be added for the
   session. In an open session the current exercise stands out and the others are greyed out; "Next
   exercise" appears once its sets are ticked or its timer has run out and moves on to the next one
-  (tapping a greyed-out exercise makes it the current one)
+  (tapping a greyed-out exercise makes it the current one). A bar above the tab bar shows the reps of
+  the set to do next ("8 reps", "5+ reps" for a plus set)
 - **History:** every finished workout, newest first, with a check per exercise for done as
   prescribed; tap one for its sets and weights, and "Edit" to correct what was logged wrong. Each
   exercise has a progress chart: its best weight, reps or volume (weight × reps) of a set in

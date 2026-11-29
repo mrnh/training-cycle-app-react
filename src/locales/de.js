@@ -174,6 +174,9 @@ export default {
     retestNote: 'Das 1RM für den nächsten Zyklus wurde beim Beenden dieses Trainings festgelegt. Änderungen hier wirken sich nicht darauf aus.',
   },
   sets: {
+    repsCount: { one: '{count} Wdh.', other: '{count} Wdh.' },
+    repsPlus: '{count}+ Wdh.',
+    setOf: 'Satz {n} von {total}',
     set: 'Satz',
     reps: 'Wdh.',
     weightOf: 'Gewicht Satz {n}',

@@ -601,3 +601,15 @@ button.link.inline { display: inline; padding: 0; min-height: 0; font-size: inhe
 .progress .hit { fill: transparent; cursor: pointer; }
 .progress .grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
 .progress .axis { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
+
+/* The set to do next: a full-width bar above the tab bar while an exercise is current (CurrentSetBar) */
+.current-set-bar {
+  position: fixed; left: 0; right: 0; z-index: 5;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center; gap: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  background: var(--card); border-top: 1px solid var(--border); box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08);
+}
+.current-set-bar .reps { font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1; font-variant-numeric: tabular-nums; }
+/* Room below the page so the bar doesn't cover its last line */
+body.has-set-bar main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + var(--space-4) + 76px); }

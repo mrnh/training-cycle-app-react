@@ -116,10 +116,10 @@ function Draft({ state, cycle, plan, open, onFinish, onCancel }) {
       c.extras[plan.key] = [...(c.extras[plan.key] ?? []), { id, ...pres }]
     })
   // In an open session one exercise is the current one (kept in the draft; the first until moved on),
-  // the others are greyed out. Tapping a greyed card, or "Next exercise", moves it.
+  // the others are greyed out, and it shows the reps of the set to do next. Tapping a greyed card, or "Next exercise", moves it.
   const mains = mainLifts(cycle, plan)
   const cardKeys = [...mains.map((p) => `${plan.key}:${liftOf(cycle, p)}`), ...secondaries.map((id) => `${plan.key}:${secondaryKey(id)}`)]
-  const current = open && cardKeys.length > 1 ? (cardKeys.includes(cycle.active.current) ? cycle.active.current : cardKeys[0]) : null
+  const current = open && cardKeys.length > 0 ? (cardKeys.includes(cycle.active.current) ? cycle.active.current : cardKeys[0]) : null
   const track = (key) =>
     current && {
       focus: key === current ? 'current' : 'dimmed',

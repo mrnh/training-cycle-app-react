@@ -174,6 +174,9 @@ export default {
     retestNote: 'The next cycle\'s 1RM was set when this workout was finished. Changes here don\'t affect it.',
   },
   sets: {
+    repsCount: { one: '{count} rep', other: '{count} reps' },
+    repsPlus: '{count}+ reps',
+    setOf: 'Set {n} of {total}',
     set: 'Set',
     reps: 'Reps',
     weightOf: 'Set {n} weight',
