@@ -126,24 +126,24 @@ export default function CurrentCycle({ state, onBack, onEditGroups }) {
         )}
 
         <GroupsSummary state={state} onEdit={onEditGroups} />
-
-        {!draft &&
-          (cycleAborted(cycle) ? (
-            <button
-              className="new-cycle"
-              onClick={() => {
-                setNewCycleOpen(true)
-                window.scrollTo(0, 0)
-              }}
-            >
-              {t('cycle.startNew')}
-            </button>
-          ) : (
-            <button className="new-cycle danger" onClick={abort}>
-              {t('cycle.abort')}
-            </button>
-          ))}
       </section>
+
+      {!draft &&
+        (cycleAborted(cycle) ? (
+          <button
+            className="new-cycle"
+            onClick={() => {
+              setNewCycleOpen(true)
+              window.scrollTo(0, 0)
+            }}
+          >
+            {t('cycle.startNew')}
+          </button>
+        ) : (
+          <button className="new-cycle danger" onClick={abort}>
+            {t('cycle.abort')}
+          </button>
+        ))}
       {confirmDialog}
     </div>
   )
