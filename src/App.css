@@ -606,16 +606,19 @@ button.link.inline { display: inline; padding: 0; min-height: 0; font-size: inhe
 .current-set-bar {
   position: fixed; left: 0; right: 0; z-index: 5;
   bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
-  display: grid; grid-template-columns: auto 1fr auto auto; align-items: start; gap: var(--space-2) var(--space-3);
+  display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: var(--space-2) var(--space-3);
   padding: var(--space-2) var(--space-4);
-  background: var(--card); border-top: 1px solid var(--border); box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08);
+  /* Tinted and lined in the accent color: the card color of the tab bar below would melt into it, above all in dark mode */
+  background: var(--accent-soft); border-top: 2px solid var(--accent);
 }
 /* The numbers: one size, all centred on the height of the circle */
 .current-set-bar .bar-number, .current-set-bar .rest-countdown {
   height: 48px; display: flex; align-items: center; white-space: nowrap;
-  font-size: var(--text-lg); font-weight: var(--weight-bold); line-height: 1; font-variant-numeric: tabular-nums;
+  font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1; font-variant-numeric: tabular-nums;
 }
-.current-set-bar .bar-number:nth-child(2) { justify-self: center; }
+.current-set-bar .bar-set { justify-self: center; }
+/* Long values (10@142.5 kg) take the smaller size so everything still fits a phone */
+.current-set-bar .bar-set.is-long { font-size: var(--text-lg); }
 .current-set-bar .bar-check { display: flex; flex-direction: column; align-items: center; gap: var(--space-1); }
 .current-set-bar .bar-check .set-toggle { flex: none; width: 48px; }
 .current-set-bar .bar-caption { font-size: var(--text-xs); white-space: nowrap; }
