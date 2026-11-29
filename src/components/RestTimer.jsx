@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { TimerSlot } from './TimerSlot'
 import { restOf } from '../exercises'
 import { minSec } from '../format'
 
@@ -35,6 +37,7 @@ export default function RestTimer({ cycle, card, sets, defaultRest, allDone, onN
   const mine = cycle.timer?.card === card
   const paused = mine && !!cycle.timer.pausedAt
   const now = useNow(mine && !paused)
+  const barSlot = useContext(TimerSlot) // the bottom bar, when this is the current exercise
 
   // A paused timer stands still at the moment it was paused
   const until = paused ? Date.parse(cycle.timer.pausedAt) : now
@@ -73,8 +76,19 @@ export default function RestTimer({ cycle, card, sets, defaultRest, allDone, onN
       c.timer = null
     })
 
+  // The countdown of a running timer; in the bottom bar the exercise's rest time stands there, greyed, until one runs
+  const running = mine && !done
+  const countdown = running ? (
+    <span className={`rest-countdown ${paused ? 'is-paused' : restLevel(left)}`} aria-live="off" aria-label={paused ? t('timer.paused') : undefined}>
+      {minSec(left)}
+    </span>
+  ) : barSlot ? (
+    <span className="rest-countdown is-paused">{minSec(rest)}</span>
+  ) : null
+
   return (
     <>
+      {barSlot && createPortal(countdown, barSlot)}
       <div className={`rest-bar ${done ? 'is-done' : ''}`} role="progressbar" aria-label={t('timer.aria')}
         aria-valuemin={0} aria-valuemax={total} aria-valuenow={elapsed == null ? 0 : Math.min(total, Math.floor(elapsed))}>
         {Array.from({ length: sets }, (_, i) => (
@@ -103,11 +117,7 @@ export default function RestTimer({ cycle, card, sets, defaultRest, allDone, onN
       <div className="timer-row">
         {/* Rest left for the current set, big enough to read from a distance. Its colour shows
             how much is left (green, yellow, orange, red); grey while paused */}
-        {mine && !done && (
-          <span className={`rest-countdown ${paused ? 'is-paused' : restLevel(left)}`} aria-live="off" aria-label={paused ? t('timer.paused') : undefined}>
-            {minSec(left)}
-          </span>
-        )}
+        {!barSlot && countdown}
         <span className="timer-actions">
           {!mine ? (
             <button className="small-btn timer-btn" onClick={start}>{t('timer.start')}</button>

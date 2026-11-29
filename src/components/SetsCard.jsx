@@ -2,6 +2,7 @@ import { useState } from 'react'
 import CommentDialog from './CommentDialog'
 import CommentIcon from './CommentIcon'
 import CurrentSetBar from './CurrentSetBar'
+import { TimerSlot } from './TimerSlot'
 import Planned from './Planned'
 import RestSetting from './RestSetting'
 import SetsDialog from './SetsDialog'
@@ -33,6 +34,7 @@ export default function SetsCard({
   // The current exercise shows the set to do next (the first one not ticked) in a bar at the bottom of the screen
   const next = focus === 'current' ? sets.findIndex((s) => !s.done) : -1
   const nextReps = next >= 0 ? shown(next).r : null
+  const [barTimer, setBarTimer] = useState(null) // the bar's spot for the rest timer's countdown
 
   return (
     <section
@@ -113,8 +115,10 @@ export default function SetsCard({
           onClose={() => setEditing(false)}
         />
       )}
-      {nextReps ? <CurrentSetBar name={name} set={next + 1} total={sets.length} reps={nextReps} plus={!!hints[next].plus} /> : null}
-      {children}
+      {nextReps ? (
+        <CurrentSetBar set={next + 1} total={sets.length} reps={nextReps} plus={!!hints[next].plus} weight={shown(next).w} onSlot={setBarTimer} />
+      ) : null}
+      <TimerSlot.Provider value={nextReps ? barTimer : null}>{children}</TimerSlot.Provider>
     </section>
   )
 }
