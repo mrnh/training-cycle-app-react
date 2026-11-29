@@ -9,6 +9,35 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.36.0 — 2026-11-29 · Follow your workout
+
+| Session | Dark mode | Main lifts setup | Current cycle |
+|---|---|---|---|
+| ![The current exercise stands out, the finished one is cut down, the bar at the bottom shows the next set](docs/screenshots/v0.36.0/session-focus.jpg) | ![The same in dark mode, the bar clearly set apart from the tab bar](docs/screenshots/v0.36.0/session-dark.jpg) | ![The Main Lifts card of the setup, with a 1RM label above the numbers](docs/screenshots/v0.36.0/setup-lifts.jpg) | ![The Abort cycle button below the card](docs/screenshots/v0.36.0/current-cycle.jpg) |
+
+### Added
+- **The current exercise**: in an open session one exercise stands out and the others are greyed
+  out (still fully usable). It starts with the first; tap a greyed-out exercise to make it the
+  current one.
+- **Next exercise**: once the sets of the current exercise are all ticked, or its rest timer has run
+  out, a "Next exercise" button moves on to the next one. It is stored with the open session, so a
+  reload keeps your place.
+- **A bar at the bottom**: while an exercise is current, a bar above the tab bar shows what is next
+  at a glance: the rest timer on the left (a running countdown, the exercise's rest time while
+  none runs), the set as "8 @ 20 kg" in the middle ("5+" for a plus set) and a circle on the right
+  to tick the set off. It is tinted with an accent line on top, so it stands apart from the tab
+  bar in dark mode too.
+- **A cut-down finished exercise**: once an exercise is finished and you have moved on, it shrinks
+  to its name, its sets and a comment, if there is one. Tap it and everything is back.
+
+### Changed
+- **One way to write a set**: "8 @ 15 kg", with spaces, in the finished workouts, under the set
+  circles and everywhere else, like the plans.
+- **Main Lifts on the setup**: the heading is "Main Lifts", a small "1RM" label sits above the
+  numbers, and the empty fields show 0.
+- **Abort cycle** (and "Start a new cycle" afterwards) sits below the white card on the Current
+  cycle screen.
+
 ## 0.35.0 — 2026-11-28 · Training max at a glance
 
 | Current cycle |
