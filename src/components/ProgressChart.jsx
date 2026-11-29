@@ -44,15 +44,18 @@ export default function ProgressChart({ rows }) {
       ) : (
         <Chart points={points} metric={metric} text={text} shown={shown} onPick={setPicked} />
       )}
-      <Segmented
-        label={t('exerciseHistory.progressValue')}
-        options={METRICS.map((m) => ({ id: m, label: t(`exerciseHistory.metric.${m}`) }))}
-        value={metric}
-        onChange={(m) => {
-          setMetric(m)
-          setPicked(null)
-        }}
-      />
+      {/* As wide as its buttons, like every selector in the app (a card stretches its children otherwise) */}
+      <div className="progress-select">
+        <Segmented
+          label={t('exerciseHistory.progressValue')}
+          options={METRICS.map((m) => ({ id: m, label: t(`exerciseHistory.metric.${m}`) }))}
+          value={metric}
+          onChange={(m) => {
+            setMetric(m)
+            setPicked(null)
+          }}
+        />
+      </div>
     </>
   )
 }
