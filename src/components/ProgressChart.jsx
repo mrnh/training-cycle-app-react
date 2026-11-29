@@ -30,9 +30,10 @@ export default function ProgressChart({ rows }) {
         <h2>{t('exerciseHistory.progress')}</h2>
         {sel && (
           <div className="progress-info">
+            {/* Weight and reps are in the sets below; only a volume is a number of its own */}
             <p className="progress-read">
-              <strong>{text(sel.value)}</strong>
-              {sel.date && <span className="muted small"> · {fmtDateShort(sel.date)}</span>}
+              {metric === 'volume' && <strong>{text(sel.value)}</strong>}
+              {sel.date && <span className="muted small">{metric === 'volume' ? ' · ' : ''}{fmtDateShort(sel.date)}</span>}
             </p>
             {/* The sets of that session, as in the history below */}
             <p className="muted small progress-sets">{setsSummary(sel.sets)}</p>
