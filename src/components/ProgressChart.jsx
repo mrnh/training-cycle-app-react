@@ -58,12 +58,15 @@ function Chart({ points, text, picked, onPick, metric }) {
 
   return (
     <figure className="progress">
-      <p className="progress-read">
-        <strong>{text(sel.value)}</strong>
-        {sel.date && <span className="muted small"> · {fmtDateShort(sel.date)}</span>}
-      </p>
-      {/* The sets of that session, as in the history below */}
-      <p className="muted small progress-sets">{setsSummary(sel.sets)}</p>
+      {/* The selected session, as a tinted tag on the right, over the end of the line where the latest point sits */}
+      <div className="progress-info">
+        <p className="progress-read">
+          <strong>{text(sel.value)}</strong>
+          {sel.date && <span className="muted small"> · {fmtDateShort(sel.date)}</span>}
+        </p>
+        {/* The sets of that session, as in the history below */}
+        <p className="muted small progress-sets">{setsSummary(sel.sets)}</p>
+      </div>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('exerciseHistory.progressChart', { from: text(values[0]), to: text(values.at(-1)) })}>
         {[hi, lo].filter((v, i, a) => a.indexOf(v) === i).map((v) => (
           <g key={v}>
