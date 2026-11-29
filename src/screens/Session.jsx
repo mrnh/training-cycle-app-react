@@ -19,6 +19,11 @@ const setLog = (key, patch) =>
   updateCycle((c) => {
     c.logs[key] = { ...c.logs[key], ...patch }
   })
+/** The exercise the open session is at (its card key). */
+const setCurrent = (card) =>
+  updateCycle((c) => {
+    if (c.active) c.active.current = card
+  })
 const setNote = (key, text) =>
   updateCycle((c) => {
     c.notes[key] = text
@@ -110,15 +115,26 @@ function Draft({ state, cycle, plan, open, onFinish, onCancel }) {
       c.extras ??= {}
       c.extras[plan.key] = [...(c.extras[plan.key] ?? []), { id, ...pres }]
     })
+  // In an open session one exercise is the current one (kept in the draft; the first until moved on),
+  // the others are greyed out. Tapping a greyed card, or "Next exercise", moves it.
+  const mains = mainLifts(cycle, plan)
+  const cardKeys = [...mains.map((p) => `${plan.key}:${liftOf(cycle, p)}`), ...secondaries.map((id) => `${plan.key}:${secondaryKey(id)}`)]
+  const current = open && cardKeys.length > 1 ? (cardKeys.includes(cycle.active.current) ? cycle.active.current : cardKeys[0]) : null
+  const track = (key) =>
+    current && {
+      focus: key === current ? 'current' : 'dimmed',
+      onFocus: () => setCurrent(key),
+      onNext: key === current && cardKeys[cardKeys.indexOf(key) + 1] ? () => setCurrent(cardKeys[cardKeys.indexOf(key) + 1]) : undefined,
+    }
   return (
     <>
       <fieldset className="draft">
-        {mainLifts(cycle, plan).map((p) => (
-          <PrimaryBlock key={p.slot} state={state} cycle={cycle} plan={plan} p={p} open={open} />
+        {mains.map((p) => (
+          <PrimaryBlock key={p.slot} state={state} cycle={cycle} plan={plan} p={p} open={open} track={track(`${plan.key}:${liftOf(cycle, p)}`)} />
         ))}
 
         {secondaries.map((id) => (
-          <SecondaryBlock key={id} state={state} cycle={cycle} plan={plan} id={id} open={open} />
+          <SecondaryBlock key={id} state={state} cycle={cycle} plan={plan} id={id} open={open} track={track(`${plan.key}:${secondaryKey(id)}`)} />
         ))}
         {secondaries.length === 0 && (
           <p className="muted small center">{t('session.noAccessory', { group: plan.group })}</p>
@@ -161,7 +177,7 @@ function Draft({ state, cycle, plan, open, onFinish, onCancel }) {
 }
 
 /** A main lift: prescribed by the program (sets × reps at a % of the 1RM). */
-function PrimaryBlock({ state, cycle, plan, p, open }) {
+function PrimaryBlock({ state, cycle, plan, p, open, track }) {
   const lift = liftOf(cycle, p)
   return (
     <ExerciseCard
@@ -171,6 +187,7 @@ function PrimaryBlock({ state, cycle, plan, p, open }) {
       name={exerciseName(state, lift)}
       pres={mainPrescription(cycle, p)}
       open={open}
+      track={track}
       highlight={p.retest}
       hint={p.retest && t('session.retestHint')}
     />
@@ -178,7 +195,7 @@ function PrimaryBlock({ state, cycle, plan, p, open }) {
 }
 
 /** Accessory work: prescribed by the group (or when added), with last time for reference. */
-function SecondaryBlock({ state, cycle, plan, id, open }) {
+function SecondaryBlock({ state, cycle, plan, id, open, track }) {
   const cycleIdx = state.cycles.length - 1
   const order = sessionsOf(cycle).findIndex((s) => s.key === plan.key)
   const last = exerciseHistory(state, id, 'secondary')
@@ -208,6 +225,7 @@ function SecondaryBlock({ state, cycle, plan, id, open }) {
         last={last}
         lastLine={last ? t('session.lastTime', { session: sessionName(last), summary: setsSummary(last.sets) }) : t('session.firstTime')}
         open={open}
+        track={track}
         onRemove={isExtra(cycle, plan, id) ? remove : undefined}
       />
       {confirmDialog}
@@ -219,7 +237,7 @@ function SecondaryBlock({ state, cycle, plan, id, open }) {
  * One exercise card of the session (see SetsCard), backed by the draft: every change is saved
  * to the device straight away. `entry` is the exercise's part of the log keys (liftId or +id).
  */
-function ExerciseCard({ cycle, plan, entry, name, pres, last, lastLine, open, highlight, hint, onRemove }) {
+function ExerciseCard({ cycle, plan, entry, name, pres, last, lastLine, open, track, highlight, hint, onRemove }) {
   const countKey = `${plan.key}:${entry}`
   const count = cycle.setCounts[countKey] ?? pres?.sets ?? Math.max(last?.sets.length ?? 3, 1)
   const keys = Array.from({ length: count }, (_, i) => setKey(plan.key, entry, i))
@@ -247,6 +265,8 @@ function ExerciseCard({ cycle, plan, entry, name, pres, last, lastLine, open, hi
       lastLine={lastLine}
       highlight={highlight}
       hint={hint}
+      focus={track?.focus}
+      onFocus={track?.onFocus}
       sets={sets}
       hints={hints}
       editable={open || !!onRemove}
@@ -264,7 +284,7 @@ function ExerciseCard({ cycle, plan, entry, name, pres, last, lastLine, open, hi
       onSaveSets={saveSets}
       onRemove={onRemove}
     >
-      {open && <RestTimer cycle={cycle} card={countKey} sets={count} defaultRest={pres?.rest} />}
+      {open && <RestTimer cycle={cycle} card={countKey} sets={count} defaultRest={pres?.rest} allDone={sets.every((s) => s.done)} onNext={track?.onNext} />}
     </SetsCard>
   )
 }

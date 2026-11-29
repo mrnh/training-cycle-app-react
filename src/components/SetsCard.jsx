@@ -12,11 +12,12 @@ import { t } from '../i18n'
  * One exercise card, the same for main lifts and accessory work, in an open session and when
  * correcting a finished one: prescription (and last time) with rest, comment and pen on the
  * right, a toggle per set with its reps@weight underneath, then `children` (the rest timer).
- * `locked` disables the set toggles (a session not started yet). `sets` are the logged values ({ w, r, done }, null = not entered), one per set; `hints` what an
+ * `focus` marks the exercise the workout is at ('current') or one that is not ('dimmed': greyed out, and
+ * tapping it calls `onFocus`); without it the card looks as usual. `locked` disables the set toggles (a session not started yet). `sets` are the logged values ({ w, r, done }, null = not entered), one per set; `hints` what an
  * empty value stands for. Where the data lives is up to the callbacks.
  */
 export default function SetsCard({
-  name, pres, lastLine, highlight, hint, sets, hints, editable, locked,
+  name, pres, lastLine, highlight, hint, focus, onFocus, sets, hints, editable, locked,
   comment, onComment, rest, onRest, onToggle, onSaveSets, onRemove, children,
 }) {
   const [commenting, setCommenting] = useState(false)
@@ -30,7 +31,10 @@ export default function SetsCard({
   const cols = Math.min(sets.length, 6)
 
   return (
-    <section className={`card ${highlight ? 'highlight' : ''}`}>
+    <section
+      className={`card ${highlight ? 'highlight' : ''} ${focus ? `is-${focus}` : ''}`}
+      onClick={focus === 'dimmed' ? onFocus : undefined}
+    >
       {/* Name on the left; comment (filled when one is saved) and the pen for all sets on the right */}
       <div className="card-head">
         <h2>{name}</h2>

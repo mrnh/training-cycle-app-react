@@ -29,7 +29,7 @@ const restLevel = (secondsLeft) =>
  * "+15s Rest" (in place of the interval on the right) gives 15 s more rest; while paused, a reset
  * icon next to Resume clears it.
  */
-export default function RestTimer({ cycle, card, sets, defaultRest }) {
+export default function RestTimer({ cycle, card, sets, defaultRest, allDone, onNext }) {
   const rest = restOf(cycle, card, defaultRest)
   const total = rest * sets
   const mine = cycle.timer?.card === card
@@ -42,6 +42,9 @@ export default function RestTimer({ cycle, card, sets, defaultRest }) {
   const done = elapsed != null && elapsed >= total
   const idx = elapsed == null ? -1 : Math.min(sets - 1, Math.floor(elapsed / rest))
   const left = elapsed == null ? 0 : Math.ceil(rest - (elapsed - idx * rest)) // seconds left in the current set
+  // "Next exercise" once every set is ticked or the timer has run out; it sits in the right slot unless "+15s Rest" is there
+  const canNext = !!onNext && (allDone || done)
+  const extraShown = mine && !paused && !done
   const fill = (i) => (elapsed == null ? 0 : done || i < idx ? 1 : i === idx ? (elapsed - idx * rest) / rest : 0)
 
   // Starting a timer replaces any other one
@@ -125,9 +128,14 @@ export default function RestTimer({ cycle, card, sets, defaultRest }) {
           )}
         </span>
         {/* While the timer runs: 15 s more rest (the interval itself is set in the card header) */}
-        {mine && !paused && !done && (
+        {extraShown && (
           <button className="small-btn rest-extra" onClick={addRest}>
             {t('timer.extra', { seconds: EXTRA_REST })}
+          </button>
+        )}
+        {canNext && (
+          <button className={`small-btn next-exercise ${extraShown ? 'below' : ''}`} onClick={onNext}>
+            {t('timer.next')}
           </button>
         )}
       </div>

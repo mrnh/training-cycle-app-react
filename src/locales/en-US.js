@@ -202,6 +202,7 @@ export default {
     pause: '❚❚ Pause',
     reset: 'Reset timer',
     extra: '+{seconds}s Rest',
+    next: 'Next exercise',
   },
   newCycle: {
     pickDate: 'Pick a start date.',
