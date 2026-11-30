@@ -41,7 +41,11 @@ export const INTERVAL_DAYS = { daily: 1, weekly: 7, monthly: 30 }
 /** All finished sessions of all cycles. */
 export const finishedSessionCount = (state) => state.cycles.reduce((n, c) => n + Object.keys(c.finished).length, 0)
 
-/** { at: ISO time, sessions: finished count then } of the last backup or skip, or null. */
+/**
+ * { at, sessions, exportedAt } or null: when the reminder counts from (the last backup or the last
+ * skip) and how many sessions were finished then, and, apart from that, when a backup was last
+ * really exported (ISO times; exportedAt is missing until one was).
+ */
 export function getBaseline() {
   try {
     const b = JSON.parse(readItem(BASELINE_KEY))
@@ -51,9 +55,15 @@ export function getBaseline() {
   }
 }
 
-/** A backup was exported (or the reminder was skipped): count from now. */
+/** The reminder was skipped: count from now. The date of the last real backup stays. */
 export function setBaseline(state, now = new Date()) {
-  writeItem(BASELINE_KEY, JSON.stringify({ at: now.toISOString(), sessions: finishedSessionCount(state) }))
+  const exportedAt = getBaseline()?.exportedAt
+  writeItem(BASELINE_KEY, JSON.stringify({ at: now.toISOString(), sessions: finishedSessionCount(state), ...(exportedAt && { exportedAt }) }))
+}
+
+/** A backup was exported: count from now, and remember the date. */
+export function markExported(state, now = new Date()) {
+  writeItem(BASELINE_KEY, JSON.stringify({ at: now.toISOString(), sessions: finishedSessionCount(state), exportedAt: now.toISOString() }))
 }
 
 /** Pure: whether a reminder is due, for the mode, interval, baseline, finished sessions and time. */
@@ -64,9 +74,6 @@ export function reminderDue({ mode, every, baseline, finished, now = new Date() 
   if (!baseline) return true
   return now.getTime() - Date.parse(baseline.at) >= INTERVAL_DAYS[every] * DAY
 }
-
-/** Whole days since the baseline (0 = today), or null when there is none. */
-export const daysSince = (baseline, now = new Date()) => (baseline ? Math.max(0, Math.floor((now.getTime() - Date.parse(baseline.at)) / DAY)) : null)
 
 /** The reminder is due now, with this device's settings. */
 export const reminderDueNow = (state, now = new Date()) =>

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  PUSH_AVAILABLE, REMINDER_EVERY, REMINDER_MODES, daysSince, finishedSessionCount, getBaseline, getReminderEvery, getReminderMode, reminderDue, reminderDueNow,
-  remindLater, resetLater, isLaterThisVisit, setBaseline, setReminderEvery, setReminderMode,
+  PUSH_AVAILABLE, REMINDER_EVERY, REMINDER_MODES, finishedSessionCount, getBaseline, getReminderEvery, getReminderMode, reminderDue, reminderDueNow,
+  markExported, remindLater, resetLater, isLaterThisVisit, setBaseline, setReminderEvery, setReminderMode,
 } from '../src/backupReminder'
 import { readItem, writeItem } from '../src/deviceStorage'
 
@@ -93,10 +93,18 @@ describe('baseline and snoozing on this device', () => {
   })
   it('remembers when a backup was made and how many sessions were finished then', () => {
     expect(getBaseline()).toBeNull()
-    setBaseline(state(4), NOW)
-    expect(getBaseline()).toEqual({ at: NOW.toISOString(), sessions: 4 })
-    expect(daysSince(getBaseline(), new Date(NOW.getTime() + 3.5 * DAY))).toBe(3)
-    expect(daysSince(null)).toBeNull()
+    markExported(state(4), NOW)
+    expect(getBaseline()).toEqual({ at: NOW.toISOString(), sessions: 4, exportedAt: NOW.toISOString() })
+  })
+  it('keeps the date of the last export when the reminder is skipped later', () => {
+    markExported(state(4), NOW)
+    const later = new Date(NOW.getTime() + 10 * DAY)
+    setBaseline(state(6), later)
+    expect(getBaseline()).toEqual({ at: later.toISOString(), sessions: 6, exportedAt: NOW.toISOString() })
+  })
+  it('has no export date when the reminder was only ever skipped', () => {
+    setBaseline(state(3), NOW)
+    expect(getBaseline().exportedAt).toBeUndefined()
   })
   it('is due with this device\'s settings, and a backup silences it', () => {
     setReminderMode('in-app')

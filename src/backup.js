@@ -1,5 +1,5 @@
 import { isoDay } from './format'
-import { setBaseline } from './backupReminder'
+import { markExported } from './backupReminder'
 
 const two = (n) => String(n).padStart(2, '0')
 
@@ -7,7 +7,7 @@ const two = (n) => String(n).padStart(2, '0')
 export const backupFileName = (now = new Date()) =>
   `${isoDay(now).replaceAll('-', '')}_${two(now.getHours())}${two(now.getMinutes())}_training-data.json`
 
-/** Download all data as a JSON file, and count the reminder from now. */
+/** Download all data as a JSON file, and note the export for the reminder. */
 export function exportBackup(state) {
   const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
   const a = document.createElement('a')
@@ -15,5 +15,5 @@ export function exportBackup(state) {
   a.download = backupFileName()
   a.click()
   URL.revokeObjectURL(a.href)
-  setBaseline(state)
+  markExported(state)
 }

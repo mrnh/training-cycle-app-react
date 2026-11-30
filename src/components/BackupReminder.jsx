@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { exportBackup } from '../backup'
-import { daysSince, getBaseline, reminderDueNow, remindLater, isLaterThisVisit, setBaseline } from '../backupReminder'
+import { fmtDateShort, isoDay } from '../format'
+import { getBaseline, reminderDueNow, remindLater, isLaterThisVisit, setBaseline } from '../backupReminder'
 import { t } from '../i18n'
 
 /**
@@ -12,12 +13,12 @@ export default function BackupReminder({ state }) {
   const [, update] = useState(0)
   const refresh = () => update((n) => n + 1)
   if (isLaterThisVisit() || !reminderDueNow(state)) return null
-  const days = daysSince(getBaseline())
+  const exportedAt = getBaseline()?.exportedAt // when a backup was last exported, if ever
 
   return (
     <section className="card highlight reminder-card" role="status">
       <strong>{t('reminder.title')}</strong>
-      <p className="muted small">{days == null ? t('reminder.never') : days === 0 ? t('reminder.today') : t('reminder.lastBackup', { count: days })}</p>
+      <p className="muted small">{exportedAt ? t('reminder.lastBackup', { date: fmtDateShort(isoDay(new Date(exportedAt))) }) : t('reminder.never')}</p>
       <div className="button-row">
         <button
           className="primary"

@@ -54,11 +54,7 @@ export default {
   reminder: {
     title: 'Zeit für ein Backup',
     never: 'Du hast noch kein Backup exportiert.',
-    today: 'Dein letztes Backup war heute, vor deinem letzten Training.',
-    lastBackup: {
-      one: 'Dein letztes Backup war vor {count} Tag.',
-      other: 'Dein letztes Backup war vor {count} Tagen.',
-    },
+    lastBackup: 'Dein letztes Backup wurde am {date} exportiert.',
     later: 'Später fragen',
     skip: 'Backup überspringen',
   },
