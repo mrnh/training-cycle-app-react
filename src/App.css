@@ -429,7 +429,7 @@ button.link.inline { display: inline; min-height: 0; padding: 0; font-size: inhe
 .rest-countdown.level-orange { color: var(--timer-orange); }
 .rest-countdown.level-red { color: var(--danger); }
 /* The rest left in the current set, along the bottom edge of the set bar: full at the start, draining */
-.bar-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--border); color: var(--accent); }
+.bar-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: var(--border); color: var(--accent); }
 .bar-progress i { display: block; height: 100%; background: currentColor; transition: width 0.25s linear; }
 .bar-progress.is-paused { color: var(--muted); }
 .bar-progress.level-green { color: var(--success); }
