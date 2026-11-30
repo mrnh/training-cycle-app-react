@@ -208,6 +208,7 @@ export default {
     removeSet: '− Satz entfernen',
     addSet: '+ Satz hinzufügen',
     planned: 'Geplant: {text}',
+    plannedLabel: 'Geplant:',
     commentOf: 'Kommentar zu {name}: {comment}',
     addCommentTo: 'Kommentar zu {name} hinzufügen',
     editSets: 'Sätze von {name} bearbeiten',

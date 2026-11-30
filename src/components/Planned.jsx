@@ -2,19 +2,19 @@ import { fmt, unit } from '../format'
 
 /**
  * The planned work of an exercise card: "6×4 @ 80 kg", the weight in bold. Sets that differ
- * (perSet: [{ w, r, plus }]) read "5 / 5 / 5+ @ 82 / 95 / 107 kg".
+ * (perSet: [{ w, r, plus }]) read "5 / 5 / 5+ @ 82 / 95 / 107 kg". An optional `label` goes in front.
  */
-export default function Planned({ sets, reps, weight, perSet }) {
+export default function Planned({ sets, reps, weight, perSet, label }) {
   if (perSet)
     return (
       <p className="muted small">
-        {perSet.map((s) => `${s.r}${s.plus ? '+' : ''}`).join(' / ')} @{' '}
+        {label && `${label} `}{perSet.map((s) => `${s.r}${s.plus ? '+' : ''}`).join(' / ')} @{' '}
         <strong className="planned">{perSet.map((s) => fmt(s.w)).join(' / ')} {unit()}</strong>
       </p>
     )
   return (
     <p className="muted small">
-      {sets}×{reps} @ <strong className="planned">{fmt(weight)} {unit()}</strong>
+      {label && `${label} `}{sets}×{reps} @ <strong className="planned">{fmt(weight)} {unit()}</strong>
     </p>
   )
 }

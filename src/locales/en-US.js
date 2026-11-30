@@ -208,6 +208,7 @@ export default {
     removeSet: '− Remove set',
     addSet: '+ Add set',
     planned: 'Planned: {text}',
+    plannedLabel: 'Planned:',
     commentOf: '{name} comment: {comment}',
     addCommentTo: 'Add a comment to {name}',
     editSets: 'Edit {name} sets',
