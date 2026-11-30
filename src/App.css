@@ -169,8 +169,9 @@ main.swiping { background: var(--bg); box-shadow: -8px 0 24px rgb(0 0 0 / 0.18);
 main.fit { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-pad)); }
 .screen.plan { height: calc(100dvh - var(--tabbar-h) - var(--tabbar-pad)); }
 .plan .weeks { flex: 1; min-height: 0; overflow-y: auto; }
-/* The rows share the height, but never get closer than a little space between the circles; the list scrolls instead */
-.plan .week { flex: 1; padding: var(--space-1) 0; }
+/* The rows keep a fixed spacing, however many weeks the cycle has; a long list scrolls */
+.plan .weeks { gap: var(--space-2); }
+.plan .week { flex: none; padding: var(--space-1) 0; }
 .week-label { display: flex; gap: var(--space-3); align-items: baseline; font-weight: var(--weight-bold); white-space: nowrap; }
 .week-label .muted { font-weight: var(--weight-normal); }
 .dots { display: flex; gap: var(--space-2); }
