@@ -9,6 +9,25 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.42.0 — 2026-11-30 · A tidier Overview and a smoother icon change
+
+| Overview | Appearance & behavior |
+|---|---|
+| ![The Overview with more space after the week names, regular-weight dates and larger numbers in the circles](docs/screenshots/v0.42.0/overview.jpg) | ![The app icon hint with its link to the app page](docs/screenshots/v0.42.0/appearance.jpg) |
+
+### Added
+- **Your icon travels with the link**: the "visit this page" link in the app icon hint carries the icon
+  you picked (light, dark or your custom one). When the page opens in Safari it takes the choice
+  over, so you can add it to the home screen with that icon straight away.
+
+### Changed
+- **Opens in Safari**: in an installed iPhone app the link now opens in Safari, not inside the app.
+- **New app icon hint**: it now explains moving to a new home-screen copy (add the page, migrate your
+  data, delete the old version).
+- **Quieter settings texts**: the "Kept on this device only" notes under Mode and Accent color are gone.
+- **Overview**: more space between a week's name and its dates, the dates in regular weight, and
+  larger, slightly heavier session numbers in the circles (the circles keep their size).
+
 ## 0.41.0 — 2026-11-30 · A calmer tab bar and a clearer set bar
 
 | Overview | Session | Dark mode |
