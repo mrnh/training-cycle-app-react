@@ -47,6 +47,8 @@
   --tap-sm: 36px; /* small buttons and links */
   --content-width: 520px;
   --tabbar-h: 76px;
+  /* Below the tab bar's labels: only a part of the phone's home-indicator area, the labels sit well above the indicator */
+  --tabbar-pad: calc(env(safe-area-inset-bottom) * 0.3);
 
   font-family: var(--font);
   font-weight: var(--weight-normal);
