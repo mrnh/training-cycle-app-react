@@ -14,6 +14,8 @@ import { sessionName, liftOf, mainLifts, parseKey, sessionPlan, sessionsOf, main
 import { activeSession, cancelSession, removeExtra, draftSecondaries, finishSession, secondaryKey, setKey, startSession, unfinishedBefore, untickedSets } from '../session'
 import { currentCycle, update, updateCycle } from '../store'
 import ScreenHeader from '../components/ScreenHeader'
+import ExerciseHistory from './ExerciseHistory'
+import useScreenStack from '../useScreenStack'
 import { t } from '../i18n'
 
 const setLog = (key, patch) =>
@@ -40,6 +42,8 @@ export default function Session({ state, sessionKey, onBack }) {
   const canStart = !record && !isOpen
   const skipped = canStart && unfinishedBefore(cycle, plan).length > 0
   const [dialog, setDialog] = useState(null) // 'finish' | 'start'
+  // A finished workout's exercise name opens that exercise's history on top
+  const { top: exerciseOpen, open: openExercise, back: closeExercise } = useScreenStack()
   const unticked = (p) => untickedSets(cycle, p).map((u) => ({ ...u, name: exerciseName(state, u.id) }))
   const finish = () =>
     update((d) => {
@@ -63,6 +67,9 @@ export default function Session({ state, sessionKey, onBack }) {
   // Starting finishes an open session first, so that needs a confirmation
   const onStart = () => (active ? setDialog('start') : start())
 
+  const shownExercise = record && exerciseOpen && state.catalog.find((x) => x.id === exerciseOpen.exerciseId)
+  if (shownExercise) return <ExerciseHistory state={state} ex={shownExercise} backLabel={t('history.backToWorkout')} onBack={closeExercise} />
+
   return (
     <div className="screen">
       {/* Back to the screen this session was opened from (none when opened from the tab bar) */}
@@ -72,7 +79,7 @@ export default function Session({ state, sessionKey, onBack }) {
         <>
           {/* Right after finishing: a reminder, when the setting is "after every session" or one is due */}
           <BackupReminder state={state} />
-          <FinishedWorkout state={state} cycleIndex={state.cycles.length - 1} planKey={plan.key} />
+          <FinishedWorkout state={state} cycleIndex={state.cycles.length - 1} planKey={plan.key} onOpenExercise={(exerciseId) => openExercise({ screen: 'exercise', exerciseId })} />
         </>
       ) : (
         <>
