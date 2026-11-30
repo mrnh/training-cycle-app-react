@@ -350,6 +350,7 @@ export default {
     session: 'Session',
     history: 'History',
     settings: 'Settings',
+    sessionOpen: 'Session in progress',
   },
   setup: {
     choose: 'Choose your program.',

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import TabIcon from './components/TabIcon'
 import UpdatePrompt from './components/UpdatePrompt'
 import useEdgeSwipeBack from './useEdgeSwipeBack'
 import AbortedCycle from './components/AbortedCycle'
@@ -14,10 +15,10 @@ import { currentCycle, useStore } from './store'
 import { t } from './i18n'
 
 const TABS = [
-  { id: 'overview', icon: '▦' },
-  { id: 'session', icon: '◉' },
-  { id: 'history', icon: '☰' },
-  { id: 'settings', icon: '⚙' },
+  { id: 'overview' },
+  { id: 'session' },
+  { id: 'history' },
+  { id: 'settings' },
 ]
 
 /**
@@ -120,7 +121,11 @@ export default function App() {
       <nav className="tabbar">
         {TABS.map((tb) => (
           <button key={tb.id} className={tab === tb.id ? 'active' : ''} onClick={() => switchTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined}>
-            <span aria-hidden="true">{tb.icon}</span>
+            <span className="tab-icon">
+              <TabIcon id={tb.id} active={tab === tb.id} />
+              {/* A green dot on Session while a workout is open */}
+              {tb.id === 'session' && cycle.active && <i className="tab-live" role="img" aria-label={t('tabs.sessionOpen')} />}
+            </span>
             {t(`tabs.${tb.id}`)}
           </button>
         ))}

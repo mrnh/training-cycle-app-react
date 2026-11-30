@@ -350,6 +350,7 @@ export default {
     session: 'Einheit',
     history: 'Verlauf',
     settings: 'Einstellungen',
+    sessionOpen: 'Training läuft',
   },
   setup: {
     choose: 'Wähle dein Programm.',

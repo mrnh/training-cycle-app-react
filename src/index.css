@@ -46,7 +46,7 @@
   --tap: 44px; /* minimum touch target */
   --tap-sm: 36px; /* small buttons and links */
   --content-width: 520px;
-  --tabbar-h: 64px;
+  --tabbar-h: 76px;
 
   font-family: var(--font);
   font-weight: var(--weight-normal);
