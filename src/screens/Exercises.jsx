@@ -4,7 +4,7 @@ import { update } from '../store'
 import ExerciseHistory from './ExerciseHistory'
 import ScreenHeader from '../components/ScreenHeader'
 import Chevron from '../components/Chevron'
-import { t } from '../i18n'
+import { getLanguage, t } from '../i18n'
 
 /**
  * The exercise catalog, a sub-screen of Settings (with a field to add exercises). Main lifts and
@@ -22,12 +22,15 @@ export default function Exercises({ state, onBack, title = t('exercises.catalog'
   const ex = state.catalog.find((e) => e.id === detail)
   if (ex) return <ExerciseHistory state={state} ex={ex} backLabel={canAdd ? t('exercises.backToCatalog') : t('exercises.backToAll')} onBack={() => show(null)} />
 
+  // A to Z, ignoring case and accents; numbers in names count by value
+  const sorted = [...state.catalog].sort((x, y) => x.name.localeCompare(y.name, getLanguage(), { sensitivity: 'base', numeric: true }))
+
   return (
     <div className="screen">
       <ScreenHeader title={title} backLabel={backLabel} onBack={onBack} />
       {canAdd && <AddExercise />}
       <div className="card list">
-        {state.catalog.map((e) => (
+        {sorted.map((e) => (
           <div key={e.id}>
             <button className="list-row" onClick={() => show(e.id)}>
               <span>{e.name}</span>
