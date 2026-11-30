@@ -636,6 +636,7 @@ button.link.inline { display: inline; padding: 0; min-height: 0; font-size: inhe
   padding: var(--space-4);
   /* Outlined in the accent color on all sides, so the tab bar below doesn't melt into it, above all in dark mode */
   background: var(--card); border: 2px solid var(--accent);
+  border-radius: var(--radius-md) var(--radius-md) 0 0; /* rounded on top, flush with the tab bar below */
 }
 /* The numbers: one size, all centred on the height of the circle */
 .current-set-bar .bar-number, .current-set-bar .rest-countdown {
