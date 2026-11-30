@@ -1,9 +1,9 @@
 import { t } from '../i18n'
 /**
  * Title bar of a screen below a tab: ‹ back (when `onBack` is given) on the left, the title (and
- * an optional subtitle) centred. The back button is marked `data-back` for the edge swipe.
+ * an optional subtitle) centred, and `right` (anything small) on the right. The back button is marked `data-back` for the edge swipe.
  */
-export default function ScreenHeader({ title, subtitle, onBack, backLabel = t('common.back') }) {
+export default function ScreenHeader({ title, subtitle, right, onBack, backLabel = t('common.back') }) {
   return (
     <header className="screen-head">
       {onBack ? (
@@ -21,7 +21,7 @@ export default function ScreenHeader({ title, subtitle, onBack, backLabel = t('c
       ) : (
         <h1>{title}</h1>
       )}
-      <span className="icon-spacer" />
+      {right ? <div className="head-right">{right}</div> : <span className="icon-spacer" />}
     </header>
   )
 }

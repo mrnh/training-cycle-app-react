@@ -28,7 +28,7 @@ export default {
       button: 'Einheit beenden',
     },
     subtitle: '{weeks} · Gruppe {group}',
-    inProgressSince: '● Läuft seit {time}',
+    elapsed: 'Dauer des Trainings',
     unfinishedBefore: 'Es gibt unbeendete frühere Trainings.',
     openWarning: '{session} ist noch offen. Wenn du diese Einheit startest, wird sie beendet.',
     start: 'Einheit starten',

@@ -313,7 +313,9 @@ button.comment-btn {
 .tabbar button.active { color: var(--accent); font-weight: var(--weight-bold); }
 
 /* Title bar of a screen below a tab (ScreenHeader) */
-.screen-head { display: flex; align-items: center; justify-content: space-between; text-align: center; }
+.screen-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; text-align: center; }
+.head-right { justify-self: end; }
+.session-timer { color: var(--success); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; }
 .icon-spacer { width: var(--tap); flex-shrink: 0; }
 /* Chevron of anything that opens another screen */
 .chevron { flex: none; color: var(--muted); }
@@ -404,7 +406,6 @@ button.link.heading-link { padding: 0; min-height: 0; font: inherit; text-align:
 fieldset.draft { display: contents; border: none; margin: 0; padding: 0; min-width: 0; }
 button.set-toggle:disabled { opacity: 1; } /* an unstarted session looks like a preview, not greyed out */
 .start-card { border-color: var(--accent); }
-.in-progress { color: var(--success); font-weight: var(--weight-bold); text-align: center; }
 button.link.inline { display: inline; min-height: 0; padding: 0; font-size: inherit; }
 
 /* Rest timer: one segment per set, then comment | Start | rest interval */

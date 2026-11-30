@@ -41,6 +41,11 @@ export const roundToStep = (x, step = currentRounding, mode = currentRoundingMod
   round1((mode === 'up' ? Math.ceil(x / step - 1e-9) : Math.round(x / step)) * step)
 
 /** 125 -> "2:05" */
+/** Seconds as h:mm:ss (0:05:07). */
+export const hms = (s) => {
+  const n = Math.max(0, Math.floor(s))
+  return `${Math.floor(n / 3600)}:${String(Math.floor(n / 60) % 60).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`
+}
 export const minSec = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
 
 export function addDays(isoDate, days) {
@@ -56,7 +61,6 @@ export const isoDay = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 export const todayIso = () => isoDay(new Date())
 /** "18:05" */
-export const clockTime = (iso) => new Date(iso).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
 
 /** "2026-11-09" -> "9.11.2026", or in US format "11/9/2026" */
 export const fmtDate = (iso) => {

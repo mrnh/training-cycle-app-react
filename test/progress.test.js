@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { hms } from '../src/format'
 import { bestByReps, groupSets, progressSeries, setText, setsSummary } from '../src/history'
 
 const row = (cycle, order, date, sets, kind = 'main') => ({ cycle, order, date, kind, sets: sets.map(([w, r]) => ({ w, r, done: true })) })
@@ -81,5 +82,11 @@ describe('groupSets', () => {
     const g = groupSets([d(5, 14), d(5, 14), d(5, 14), d(2, 14), d(2, 14, false), d(5, 14)])
     expect(g.map((x) => [x.set.r, x.count, x.set.done])).toEqual([[5, 3, true], [2, 1, true], [2, 1, false], [5, 1, true]])
     expect(groupSets([])).toEqual([])
+  })
+})
+
+describe('hms', () => {
+  it('reads h:mm:ss', () => {
+    expect([0, 5.9, 67, 3599, 3600, 3725, -3].map(hms)).toEqual(['0:00:00', '0:00:05', '0:01:07', '0:59:59', '1:00:00', '1:02:05', '0:00:00'])
   })
 })

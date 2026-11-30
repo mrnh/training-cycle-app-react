@@ -28,7 +28,7 @@ export default {
       button: 'Finish session',
     },
     subtitle: '{weeks} · Group {group}',
-    inProgressSince: '● In progress since {time}',
+    elapsed: 'Time in session',
     unfinishedBefore: 'There are unfinished previous workouts.',
     openWarning: '{session} is still open. Starting this session finishes it.',
     start: 'Start session',
