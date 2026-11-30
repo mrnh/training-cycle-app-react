@@ -475,6 +475,8 @@ button.icon-action {
 .unit-row { align-items: center; gap: var(--space-3); }
 .unit-row h3 { margin: 0; }
 .unit-row.end { justify-content: flex-end; margin-top: calc(-1 * var(--space-1)); }
+/* The backup reminder's switches size to their text, so both fit a phone */
+.reminder .segmented button { min-width: 0; }
 
 /* Session: exercises added during the workout */
 button.add-exercise { width: 100%; }

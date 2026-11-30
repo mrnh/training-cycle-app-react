@@ -4,6 +4,9 @@ import useConfirm from '../../components/useConfirm'
 import { todayIso } from '../../format'
 import { migrate, replaceState } from '../../store'
 import { sampleState } from '../../sampleData'
+import Segmented from '../../components/Segmented'
+import { PUSH_AVAILABLE, REMINDER_EVERY, REMINDER_MODES, getReminderEvery, getReminderMode, setReminderEvery, setReminderMode } from '../../backupReminder'
+import { useStored } from '../../useStored'
 import { t } from '../../i18n'
 
 // Running as an installed home-screen app (not in a browser tab)
@@ -12,6 +15,8 @@ const installed = window.matchMedia?.('(display-mode: standalone)').matches || n
 /** Settings → Data & backup: export, import, sample data, and deleting everything. */
 export default function DataBackup({ state, onBack }) {
   const [notice, setNotice] = useState(null) // { text, detail, error } shown as a banner on top
+  const [reminder, changeReminder] = useStored(getReminderMode, setReminderMode)
+  const [every, changeEvery] = useStored(getReminderEvery, setReminderEvery)
   const fileRef = useRef(null)
   const [confirmDialog, confirm] = useConfirm()
 
@@ -100,11 +105,27 @@ export default function DataBackup({ state, onBack }) {
         </div>
         <button onClick={loadSample}>{t('settings.useSample')}</button>
       </section>
-      {/* The reminder's control will sit next to the heading; empty for now */}
-      <section className="card">
-        <div className="row">
+      <section className="card reminder">
+        <div className="row unit-row">
           <h2>{t('settings.backupReminder')}</h2>
+          <Segmented
+            label={t('settings.reminderMode')}
+            options={REMINDER_MODES.map((m) => ({ id: m, label: t(`settings.reminder.${m}`), disabled: m === 'push' && !PUSH_AVAILABLE }))}
+            value={reminder}
+            onChange={changeReminder}
+          />
         </div>
+        {/* Push needs a server to send it; not available yet */}
+        {reminder === 'in-app' && (
+          <div className="row unit-row end">
+            <Segmented
+              label={t('settings.reminderEvery')}
+              options={REMINDER_EVERY.map((e) => ({ id: e, label: t(`settings.reminderEveryOptions.${e}`) }))}
+              value={every}
+              onChange={changeEvery}
+            />
+          </div>
+        )}
       </section>
       <section className="card">
         <h2>{t('settings.reset')}</h2>
