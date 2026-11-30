@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { hasAny, readChoice, readColor, readItem, writeItem } from '../src/deviceStorage'
-import { ICONS, getAppIcon, getIconColor, getIconSymbol, getIconSymbolColor, isIconCustomised, setAppIcon, setIconColor, setIconSymbol, setIconSymbolColor, symbolColorFor } from '../src/appIcon'
+import { ICONS, getAppIcon, getIconColor, getIconSymbol, getIconSymbolColor, isIconCustomised, iconQuery, adoptIconQuery, setAppIcon, setIconColor, setIconSymbol, setIconSymbolColor, symbolColorFor } from '../src/appIcon'
 import { ACCENTS, getAccent, getCustomAccent, getTheme, setAccent, setCustomAccent, setTheme } from '../src/theme'
 import { SYMBOLS } from '../src/iconSymbols'
 
@@ -135,5 +135,28 @@ describe('app icon', () => {
     expect(symbolColorFor('#000000', null)).toBe('#ffffff')
     expect(symbolColorFor('#0b7285', null)).toBe('#ffffff')
     expect(symbolColorFor('#ffffff', '#ff0000')).toBe('#ff0000')
+  })
+})
+
+describe('icon handed over in a link', () => {
+  it('round-trips a custom icon', () => {
+    setIconColor('#112233')
+    setIconSymbol(SYMBOLS[1].id)
+    setIconSymbolColor('#ffeedd')
+    const q = iconQuery()
+    storage.clear()
+    expect(adoptIconQuery('?' + q)).toBe(true)
+    expect([getAppIcon(), getIconColor(), getIconSymbol(), getIconSymbolColor()]).toEqual(['custom', '#112233', SYMBOLS[1].id, '#ffeedd'])
+  })
+  it('hands over the dark icon and ignores bad input', () => {
+    setAppIcon('dark')
+    expect(iconQuery()).toBe('icon=dark')
+    storage.clear()
+    expect(adoptIconQuery('?icon=dark')).toBe(true)
+    expect(getAppIcon()).toBe('dark')
+    expect(adoptIconQuery('?icon=evil')).toBe(false)
+    expect(adoptIconQuery('')).toBe(false)
+    adoptIconQuery('?icon=custom&icon-color=zzz&icon-symbol=nope')
+    expect([getIconColor(), getIconSymbol()]).toEqual(['#0b7285', SYMBOLS[0].id])
   })
 })

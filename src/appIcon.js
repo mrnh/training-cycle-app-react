@@ -94,6 +94,40 @@ export function customIconUrl(color, symbol, size, symbolColor = getIconSymbolCo
   return g.canvas.toDataURL('image/png')
 }
 
+const HEX = /^[0-9a-f]{6}$/i
+
+/**
+ * The chosen icon as a URL query (no leading ?). An installed iPhone app and Safari keep separate
+ * storage, so the icon is handed over in the link that opens the app page in Safari.
+ */
+export function iconQuery() {
+  const icon = getAppIcon()
+  const q = new URLSearchParams({ icon })
+  if (icon === 'custom') {
+    q.set('icon-color', getIconColor().slice(1))
+    q.set('icon-symbol', getIconSymbol())
+    const picked = getIconSymbolColor()
+    if (picked) q.set('icon-symbol-color', picked.slice(1))
+  }
+  return q.toString()
+}
+
+/** Take over an icon handed in by iconQuery() (anything invalid is ignored). Returns whether there was one. */
+export function adoptIconQuery(search) {
+  const q = new URLSearchParams(search)
+  const icon = q.get('icon')
+  if (!ICONS.some((x) => x.id === icon)) return false
+  const hex = (name) => (HEX.test(q.get(name)) ? `#${q.get(name).toLowerCase()}` : null)
+  writeItem(ICON_KEY, icon === 'light' ? null : icon)
+  if (icon === 'custom') {
+    const symbol = q.get('icon-symbol')
+    writeItem(ICON_COLOR_KEY, hex('icon-color'))
+    writeItem(ICON_SYMBOL_KEY, SYMBOLS.some((x) => x.id === symbol) ? symbol : null)
+    writeItem(SYMBOL_COLOR_KEY, hex('icon-symbol-color'))
+  }
+  return true
+}
+
 /** Point the page's icon links (iOS home screen, favicon, manifest) at the chosen icon. */
 export function applyIcon() {
   // Custom before anything is picked has no icon of its own yet: the light one stays

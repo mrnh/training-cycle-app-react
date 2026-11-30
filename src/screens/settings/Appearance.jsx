@@ -4,14 +4,14 @@ import ScreenHeader from '../../components/ScreenHeader'
 import { SYMBOLS } from '../../iconSymbols'
 import { update } from '../../store'
 import { useStored } from '../../useStored'
-import { ICONS, customIconUrl, isIconCustomised, placeholderIconUrl, getAppIcon, getIconColor, getIconSymbol, getIconSymbolColor, setIconSymbolColor, symbolColorFor, setAppIcon, setIconColor, setIconSymbol } from '../../appIcon'
+import { ICONS, customIconUrl, isIconCustomised, placeholderIconUrl, getAppIcon, iconQuery, getIconColor, getIconSymbol, getIconSymbolColor, setIconSymbolColor, symbolColorFor, setAppIcon, setIconColor, setIconSymbol } from '../../appIcon'
 import { ACCENTS, THEMES, getAccent, getCustomAccent, getTheme, setAccent, setCustomAccent, setTheme } from '../../theme'
 import { t } from '../../i18n'
 
 const PAGE = 'mrnh.github.io/training-cycle-app-react/'
 // An installed iPhone app keeps every link inside its scope in the app itself. The x-safari-https
 // scheme makes iOS open Safari instead; everywhere else a normal link works.
-const APP_PAGE_URL = (typeof navigator !== 'undefined' && navigator.standalone ? 'x-safari-https://' : 'https://') + PAGE
+const appPageUrl = () => (typeof navigator !== 'undefined' && navigator.standalone ? 'x-safari-https://' : 'https://') + PAGE + '?' + iconQuery()
 
 /** Settings → Appearance & behavior: mode, accent color, keep screen on, and the app icon. */
 export default function Appearance({ state, onBack }) {
@@ -171,7 +171,7 @@ function AppIconPicker() {
       )}
       <p className="muted small">
         {t('settings.iconHintBefore')}
-        <a href={APP_PAGE_URL} target="_blank" rel="noreferrer">{t('settings.iconHintLink')}</a>
+        <a href={appPageUrl()} target="_blank" rel="noreferrer">{t('settings.iconHintLink')}</a>
         {t('settings.iconHintAfter')}
       </p>
     </div>
