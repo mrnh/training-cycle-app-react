@@ -60,6 +60,7 @@ export default {
     back: 'Zurück zu den Einstellungen',
     version: 'Version {version}',
     builtIn: 'Gebaut in Hamburg.',
+    backupReminder: 'Backup-Erinnerung',
     catalog: 'Übungskatalog',
     data: 'Daten & Backup',
     appearance: 'Darstellung & Verhalten',

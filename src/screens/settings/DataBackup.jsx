@@ -100,6 +100,12 @@ export default function DataBackup({ state, onBack }) {
         </div>
         <button onClick={loadSample}>{t('settings.useSample')}</button>
       </section>
+      {/* The reminder's control will sit next to the heading; empty for now */}
+      <section className="card">
+        <div className="row">
+          <h2>{t('settings.backupReminder')}</h2>
+        </div>
+      </section>
       <section className="card">
         <h2>{t('settings.reset')}</h2>
         <button className="danger" onClick={resetAll}>{t('settings.deleteAll')}</button>
