@@ -9,6 +9,23 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.39.0 — 2026-11-30 · Backup reminder
+
+| Settings | Overview | Dark mode |
+|---|---|---|
+| ![The Backup reminder card in Data & backup](docs/screenshots/v0.39.0/settings.jpg) | ![The reminder card at the top of Overview](docs/screenshots/v0.39.0/reminder.jpg) | ![The same in dark mode](docs/screenshots/v0.39.0/reminder-dark.jpg) |
+
+### Added
+- **Backup reminder**: your data lives only on this device, so the app can now remind you to export
+  a backup. Settings → Data & backup has a new "Backup reminder" card: Off, In-app, or Push (greyed
+  out, since push notifications need a server; it might come in a future release). With In-app you
+  choose how often: daily, after every session, weekly or monthly.
+- **The reminder card**: when a backup is due, a "Time for a backup" card appears at the top of
+  Overview, and on a session you have just finished. It offers **Export backup**, **Later** (ask
+  again when you next open the app) and **Skip** (wait for the next reminder). It only shows when
+  you have finished sessions that are not in a backup yet, and exporting a backup starts the clock
+  again. The setting is kept on this device only.
+
 ## 0.38.0 — 2026-11-30 · From the chart to the workout
 
 | Progress | Dark mode | Opened from the chart |
