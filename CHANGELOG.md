@@ -9,6 +9,29 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.40.0 — 2026-11-30 · A finished session as one card
+
+| Session | Dark mode | Progress chart |
+|---|---|---|
+| ![A finished session as one card, with linked exercise names](docs/screenshots/v0.40.0/workout.jpg) | ![The same in dark mode](docs/screenshots/v0.40.0/workout-dark.jpg) | ![The progress chart with its middle guide line](docs/screenshots/v0.40.0/chart.jpg) |
+
+### Added
+- **Exercise names are links**: in a finished session (from History or from the Overview), tap an
+  exercise's name to open its history; the back arrow returns to the session.
+- **A middle guide line** in the progress chart, between the highest and the lowest value.
+
+### Changed
+- **A finished session is one card**: its exercises sit together in a single card, set apart by thin
+  lines, so the session reads as a unit. Editing still uses one card per exercise.
+- **"Planned:" in front of the prescription**, so it is clear which line is the plan and which
+  is what you did.
+- **Sets done alike share a line**: six identical sets read "6×3 @ 120 kg" instead of six rows. If
+  neighbouring sets differ, each run gets its own line, for example "3×5 @ 14 kg" then "2 @ 14 kg".
+- **Reminder card**: it shows the date of your last backup ("Your last backup was exported on
+  29.11.26"), the buttons are called "Ask me later" and "Skip Backup", and the backup file name now
+  starts with date and time (20261130_1711_training-data.json).
+- Slightly more room around the weeks in the Overview.
+
 ## 0.39.0 — 2026-11-30 · Backup reminder
 
 | Settings | Overview | Dark mode |
