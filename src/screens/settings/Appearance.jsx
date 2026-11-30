@@ -164,7 +164,11 @@ function AppIconPicker() {
           </div>
         </div>
       )}
-      <p className="muted small">{t('settings.iconHint')}</p>
+      <p className="muted small">
+        {t('settings.iconHintBefore')}
+        <a href="https://mrnh.github.io/training-cycle-app-react/" target="_blank" rel="noreferrer">{t('settings.iconHintLink')}</a>
+        {t('settings.iconHintAfter')}
+      </p>
     </div>
   )
 }
