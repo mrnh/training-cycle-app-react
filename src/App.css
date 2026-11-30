@@ -180,7 +180,7 @@ main.fit { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-pad)); }
   min-height: 0;
   padding: 0;
   border-radius: var(--radius-full);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-weight: 500;
   color: var(--muted);
 }
