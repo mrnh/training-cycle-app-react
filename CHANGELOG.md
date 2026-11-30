@@ -9,6 +9,24 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.38.0 — 2026-11-30 · From the chart to the workout
+
+| Progress | Dark mode | Opened from the chart |
+|---|---|---|
+| ![The progress chart with the selected session next to its title](docs/screenshots/v0.38.0/progress.jpg) | ![The same in dark mode, with the peak session selected](docs/screenshots/v0.38.0/progress-dark.jpg) | ![The workout that a tap on the tag opens](docs/screenshots/v0.38.0/workout.jpg) |
+
+### Added
+- **Open the workout from the chart**: the tag next to the "Progress" title is now a button. Tap it
+  and the finished workout of the selected session opens, with all its sets and weights; the back
+  arrow returns to the chart. It works from History and from Settings → Exercise catalog.
+
+### Changed
+- **A clearer tag**: it sits next to the title in the grey of the selector below (dark in dark
+  mode), shows the date and the sets of the session, and a small chevron shows that it can be
+  tapped. The bold weight is gone, since it is in the sets; the Volume view still shows its number.
+- **The selector**: Weight / Reps / Volume is centred and only as wide as its buttons, like the
+  other selectors in the app.
+
 ## 0.37.0 — 2026-11-29 · Built in Hamburg
 
 | Settings |
