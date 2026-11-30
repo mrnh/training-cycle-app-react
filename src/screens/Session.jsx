@@ -10,7 +10,7 @@ import useConfirm from '../components/useConfirm'
 import { isExtra, restOf, sessionEntry, exerciseName } from '../exercises'
 import { finishedDate, todayIso } from '../format'
 import { exerciseHistory, setsSummary } from '../history'
-import { sessionName, liftOf, mainLifts, parseKey, sessionPlan, sessionsOf, mainPrescription, weekRange } from '../plan'
+import { sessionName, liftOf, mainLifts, parseKey, sessionPlan, sessionsOf, mainPrescription } from '../plan'
 import { activeSession, cancelSession, removeExtra, draftSecondaries, finishSession, secondaryKey, setKey, startSession, unfinishedBefore, untickedSets } from '../session'
 import { currentCycle, update, updateCycle } from '../store'
 import ScreenHeader from '../components/ScreenHeader'
@@ -74,7 +74,7 @@ export default function Session({ state, sessionKey, onBack }) {
   return (
     <div className="screen">
       {/* Back to the screen this session was opened from (none when opened from the tab bar) */}
-      <ScreenHeader title={sessionName(plan)} subtitle={record ? finishedDate(record) : isOpen ? null : t('session.subtitle', { weeks: weekRange(cycle, week), group: plan.group })} right={isOpen && <SessionTimer since={cycle.active.startedAt} />} onBack={onBack} />
+      <ScreenHeader title={sessionName(plan)} subtitle={record ? finishedDate(record) : null} right={isOpen && <SessionTimer since={cycle.active.startedAt} />} onBack={onBack} />
 
       {record ? (
         <>
