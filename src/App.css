@@ -309,9 +309,8 @@ button.comment-btn {
   font-size: var(--text-sm);
   color: var(--muted);
 }
-/* The icon sits on a pill that fills with the accent colour on the open tab */
+/* The open tab: accent colour, filled icon, bold label */
 .tab-icon { position: relative; width: 56px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); }
-.tabbar button.active .tab-icon { background: var(--accent-soft); }
 .tabbar button.active { color: var(--accent); font-weight: var(--weight-bold); }
 .tab-live { position: absolute; top: 1px; right: 8px; width: 10px; height: 10px; border-radius: var(--radius-full); background: var(--success); border: 2px solid var(--card); box-sizing: content-box; }
 
