@@ -633,3 +633,7 @@ body.has-set-bar main { padding-bottom: calc(var(--tabbar-h) + env(safe-area-ins
 
 /* "Built in Hamburg" under the version */
 .built-in { display: flex; align-items: center; justify-content: center; gap: var(--space-1); margin-top: calc(var(--space-2) * -1); }
+
+/* The reminder's buttons: Export on top, the two ways to put it off side by side below */
+.reminder-card .button-row { display: grid; grid-template-columns: 1fr 1fr; }
+.reminder-card .button-row .primary { grid-column: 1 / -1; }

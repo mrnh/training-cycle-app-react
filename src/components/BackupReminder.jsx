@@ -5,8 +5,8 @@ import { t } from '../i18n'
 
 /**
  * The in-app backup reminder: a card, when one is due (see backupReminder.js), with Export backup
- * and two ways to put it off: "Later" (until the app is opened again) and "Skip" (until the next
- * reminder is due). Shown on Overview, and on a session just finished.
+ * and two ways to put it off: "Ask me later" (until the app is opened again) and "Skip Backup"
+ * (until the next reminder is due). Shown on Overview, and on a session just finished.
  */
 export default function BackupReminder({ state }) {
   const [, update] = useState(0)
@@ -45,7 +45,6 @@ export default function BackupReminder({ state }) {
           {t('reminder.skip')}
         </button>
       </div>
-      <p className="muted small">{t('reminder.hint')}</p>
     </section>
   )
 }

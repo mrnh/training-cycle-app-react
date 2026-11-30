@@ -59,9 +59,8 @@ export default {
       one: 'Your last backup was {count} day ago.',
       other: 'Your last backup was {count} days ago.',
     },
-    later: 'Later',
-    skip: 'Skip',
-    hint: 'Later: ask again when you next open the app. Skip: wait for the next reminder.',
+    later: 'Ask me later',
+    skip: 'Skip Backup',
   },
   settings: {
     mainLiftN: 'Main lift {n}',

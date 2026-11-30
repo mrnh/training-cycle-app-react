@@ -30,8 +30,8 @@ Programs are plain data (see Development), so more can be added.
   work of each group, which belongs to the program), aborting a cycle, the exercise catalog (each
   exercise with its history and personal bests for 1 to 5 reps), kg/lbs, date format and rounding
   of planned weights, language, appearance and app icon, backup export/import and sample data, and an
-  optional in-app backup reminder (daily, after every session, weekly or monthly; "Later" or "Skip"
-  puts it off)
+  optional in-app backup reminder (daily, after every session, weekly or monthly; "Ask me later" or
+  "Skip Backup" puts it off)
 
 Programs with a re-test (the two Russian ones) end with a single at 105%, which becomes the 1RM
 for the next cycle. 5/3/1 suggests the usual increases for the next cycle instead; it works from a

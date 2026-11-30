@@ -59,9 +59,8 @@ export default {
       one: 'Dein letztes Backup war vor {count} Tag.',
       other: 'Dein letztes Backup war vor {count} Tagen.',
     },
-    later: 'Später',
-    skip: 'Überspringen',
-    hint: 'Später: beim nächsten Öffnen der App wieder fragen. Überspringen: bis zur nächsten Erinnerung warten.',
+    later: 'Später fragen',
+    skip: 'Backup überspringen',
   },
   settings: {
     mainLiftN: 'Main Lift {n}',
