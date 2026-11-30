@@ -85,12 +85,17 @@ export default function FinishedWorkout({ state, cycleIndex, planKey }) {
         </section>
       )}
 
-      {record.entries.map((e) =>
-        editing ? (
+      {/* Reading: the whole session is one card; editing: one card per exercise */}
+      {editing ? (
+        record.entries.map((e) => (
           <EditEntry key={`${e.kind}-${e.exerciseId}`} e={e} onChange={(fn) => changeEntry(e, fn)} onRemove={() => removeEntry(e)} />
-        ) : (
-          <Entry key={`${e.kind}-${e.exerciseId}`} e={e} />
-        ),
+        ))
+      ) : (
+        <section className="card session-unit">
+          {record.entries.map((e) => (
+            <Entry key={`${e.kind}-${e.exerciseId}`} e={e} />
+          ))}
+        </section>
       )}
 
       {editing && (
@@ -131,7 +136,7 @@ export default function FinishedWorkout({ state, cycleIndex, planKey }) {
 /** One exercise of a finished session (main lift or accessory work): prescription, then each set. */
 function Entry({ e }) {
   return (
-    <section className={`card ${e.retest ? 'highlight' : ''}`}>
+    <div className="unit-entry">
       <h2>{e.name}</h2>
       {e.prescription && <Planned sets={e.prescription.sets} reps={e.prescription.reps} weight={e.prescription.weight} perSet={e.prescription.perSet} label={t('sets.plannedLabel')} />}
       {e.sets.length === 0 ? (
@@ -158,7 +163,7 @@ function Entry({ e }) {
         </ol>
       )}
       {e.note && <p className="note-text">{e.note}</p>}
-    </section>
+    </div>
   )
 }
 

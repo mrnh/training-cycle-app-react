@@ -388,6 +388,11 @@ button.done-toggle {
 button.link.danger { color: var(--danger); }
 button.done-toggle.is-done { color: var(--success); background: var(--success-soft); border-color: var(--success); }
 .note-text { font-style: italic; color: var(--muted); font-size: var(--text-sm); white-space: pre-wrap; }
+/* A finished session as one card: its exercises stacked, set apart by a hairline */
+.session-unit { gap: 0; }
+.unit-entry { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-4) 0; border-top: 1px solid var(--border); }
+.unit-entry:first-child { padding-top: 0; border-top: none; }
+.unit-entry:last-child { padding-bottom: 0; }
 .done-sets { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); }
 .done-sets li { display: grid; grid-template-columns: 32px 1fr 24px; align-items: center; }
 .done-sets li.is-summary { grid-template-columns: 1fr 24px; }
