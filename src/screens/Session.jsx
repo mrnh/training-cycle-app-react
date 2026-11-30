@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import BackupReminder from '../components/BackupReminder'
 import FinishDialog from '../components/FinishDialog'
 import FinishedWorkout from '../components/FinishedSession'
 import { PrescriptionDialog } from '../components/Groups'
@@ -68,7 +69,11 @@ export default function Session({ state, sessionKey, onBack }) {
       <ScreenHeader title={sessionName(plan)} subtitle={record ? finishedDate(record) : t('session.subtitle', { weeks: weekRange(cycle, week), group: plan.group })} onBack={onBack} />
 
       {record ? (
-        <FinishedWorkout state={state} cycleIndex={state.cycles.length - 1} planKey={plan.key} />
+        <>
+          {/* Right after finishing: a reminder, when the setting is "after every session" or one is due */}
+          <BackupReminder state={state} />
+          <FinishedWorkout state={state} cycleIndex={state.cycles.length - 1} planKey={plan.key} />
+        </>
       ) : (
         <>
           {isOpen && <p className="in-progress small">{t('session.inProgressSince', { time: clockTime(cycle.active.startedAt) })}</p>}

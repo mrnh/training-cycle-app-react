@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import ScreenHeader from '../../components/ScreenHeader'
 import useConfirm from '../../components/useConfirm'
-import { todayIso } from '../../format'
 import { migrate, replaceState } from '../../store'
 import { sampleState } from '../../sampleData'
+import { exportBackup } from '../../backup'
 import Segmented from '../../components/Segmented'
 import { PUSH_AVAILABLE, REMINDER_EVERY, REMINDER_MODES, getReminderEvery, getReminderMode, setReminderEvery, setReminderMode } from '../../backupReminder'
 import { useStored } from '../../useStored'
@@ -21,12 +21,7 @@ export default function DataBackup({ state, onBack }) {
   const [confirmDialog, confirm] = useConfirm()
 
   function exportData() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
-    const a = document.createElement('a')
-    a.href = URL.createObjectURL(blob)
-    a.download = `${todayIso().replaceAll('-', '')}_training-data.json` // 20261125_training-data.json
-    a.click()
-    URL.revokeObjectURL(a.href)
+    exportBackup(state)
     setNotice({ text: t('settings.backupDownloaded') })
   }
 

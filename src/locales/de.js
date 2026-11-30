@@ -51,6 +51,18 @@ export default {
     cancelConfirm: 'Einheit verwerfen',
     cancelKeep: 'Einheit behalten',
   },
+  reminder: {
+    title: 'Zeit für ein Backup',
+    never: 'Du hast noch kein Backup exportiert.',
+    today: 'Dein letztes Backup war heute, vor deinem letzten Training.',
+    lastBackup: {
+      one: 'Dein letztes Backup war vor {count} Tag.',
+      other: 'Dein letztes Backup war vor {count} Tagen.',
+    },
+    later: 'Später',
+    skip: 'Überspringen',
+    hint: 'Später: beim nächsten Öffnen der App wieder fragen. Überspringen: bis zur nächsten Erinnerung warten.',
+  },
   settings: {
     mainLiftN: 'Main Lift {n}',
     rm: '1RM',

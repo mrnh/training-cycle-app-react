@@ -1,5 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { PUSH_AVAILABLE, REMINDER_EVERY, REMINDER_MODES, getReminderEvery, getReminderMode, setReminderEvery, setReminderMode } from '../src/backupReminder'
+import {
+  PUSH_AVAILABLE, REMINDER_EVERY, REMINDER_MODES, daysSince, finishedSessionCount, getBaseline, getReminderEvery, getReminderMode, reminderDue, reminderDueNow,
+  remindLater, resetLater, isLaterThisVisit, setBaseline, setReminderEvery, setReminderMode,
+} from '../src/backupReminder'
 import { readItem, writeItem } from '../src/deviceStorage'
 
 // A stand-in for the browser's localStorage
@@ -46,5 +49,74 @@ describe('backup reminder setting', () => {
     writeItem('backup-reminder-every', 'hourly')
     expect(getReminderMode()).toBe('off')
     expect(getReminderEvery()).toBe('weekly')
+  })
+})
+
+const DAY = 24 * 60 * 60 * 1000
+const at = (daysAgo, now) => new Date(now.getTime() - daysAgo * DAY).toISOString()
+const NOW = new Date('2026-11-30T12:00:00Z')
+const state = (finished) => ({ cycles: [{ finished: Object.fromEntries(Array.from({ length: finished }, (_, i) => [`w1s${i + 1}`, {}])) }] })
+
+describe('when the in-app reminder is due', () => {
+  const due = (over) => reminderDue({ mode: 'in-app', every: 'weekly', baseline: null, finished: 3, now: NOW, ...over })
+
+  it('is never due when it is off or push, or nothing is finished yet', () => {
+    expect(due({ mode: 'off' })).toBe(false)
+    expect(due({ mode: 'push' })).toBe(false)
+    expect(due({ finished: 0 })).toBe(false)
+  })
+  it('is due at once when no backup was ever made but there is work to lose', () => {
+    for (const every of ['daily', 'session', 'weekly', 'monthly']) expect(due({ every })).toBe(true)
+  })
+  it('waits for the interval since the last backup', () => {
+    expect(due({ every: 'daily', baseline: { at: at(0.5, NOW), sessions: 1 } })).toBe(false)
+    expect(due({ every: 'daily', baseline: { at: at(1, NOW), sessions: 1 } })).toBe(true)
+    expect(due({ every: 'weekly', baseline: { at: at(6, NOW), sessions: 1 } })).toBe(false)
+    expect(due({ every: 'weekly', baseline: { at: at(7, NOW), sessions: 1 } })).toBe(true)
+    expect(due({ every: 'monthly', baseline: { at: at(29, NOW), sessions: 1 } })).toBe(false)
+    expect(due({ every: 'monthly', baseline: { at: at(30, NOW), sessions: 1 } })).toBe(true)
+  })
+  it('stays quiet when nothing new was finished since the last backup', () => {
+    expect(due({ every: 'daily', baseline: { at: at(40, NOW), sessions: 3 }, finished: 3 })).toBe(false)
+    expect(due({ every: 'session', baseline: { at: at(40, NOW), sessions: 3 }, finished: 3 })).toBe(false)
+  })
+  it('after every session: due as soon as one more session is finished', () => {
+    expect(due({ every: 'session', baseline: { at: at(0, NOW), sessions: 3 }, finished: 4 })).toBe(true)
+  })
+})
+
+describe('baseline and snoozing on this device', () => {
+  beforeEach(() => resetLater())
+
+  it('counts finished sessions across cycles', () => {
+    expect(finishedSessionCount({ cycles: [{ finished: { a: 1, b: 1 } }, { finished: { c: 1 } }] })).toBe(3)
+  })
+  it('remembers when a backup was made and how many sessions were finished then', () => {
+    expect(getBaseline()).toBeNull()
+    setBaseline(state(4), NOW)
+    expect(getBaseline()).toEqual({ at: NOW.toISOString(), sessions: 4 })
+    expect(daysSince(getBaseline(), new Date(NOW.getTime() + 3.5 * DAY))).toBe(3)
+    expect(daysSince(null)).toBeNull()
+  })
+  it('is due with this device\'s settings, and a backup silences it', () => {
+    setReminderMode('in-app')
+    setReminderEvery('daily')
+    expect(reminderDueNow(state(2), NOW)).toBe(true)
+    setBaseline(state(2), NOW)
+    expect(reminderDueNow(state(2), new Date(NOW.getTime() + 2 * DAY))).toBe(false) // no new session
+    expect(reminderDueNow(state(3), new Date(NOW.getTime() + 2 * DAY))).toBe(true)
+  })
+  it('ignores a corrupt baseline', () => {
+    writeItem('backup-baseline', '{not json')
+    expect(getBaseline()).toBeNull()
+    writeItem('backup-baseline', JSON.stringify({ at: 5, sessions: 'x' }))
+    expect(getBaseline()).toBeNull()
+  })
+  it('"Later" holds the reminder back until the app is opened again', () => {
+    expect(isLaterThisVisit()).toBe(false)
+    remindLater()
+    expect(isLaterThisVisit()).toBe(true)
+    resetLater()
+    expect(isLaterThisVisit()).toBe(false)
   })
 })

@@ -51,6 +51,18 @@ export default {
     cancelConfirm: 'Cancel session',
     cancelKeep: 'Keep session',
   },
+  reminder: {
+    title: 'Time for a backup',
+    never: 'You haven\'t exported a backup yet.',
+    today: 'Your last backup was today, before your latest workout.',
+    lastBackup: {
+      one: 'Your last backup was {count} day ago.',
+      other: 'Your last backup was {count} days ago.',
+    },
+    later: 'Later',
+    skip: 'Skip',
+    hint: 'Later: ask again when you next open the app. Skip: wait for the next reminder.',
+  },
   settings: {
     mainLiftN: 'Main lift {n}',
     rm: '1RM',

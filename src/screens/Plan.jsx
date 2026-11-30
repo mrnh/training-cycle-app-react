@@ -4,6 +4,7 @@ import { fmt, unit } from '../format'
 import { sessionName, cycleComplete, isFinished, liftOf, mainLifts, nextCycleNumbers, programOf, mainPrescription, weekRange } from '../plan'
 import { activeSession, nextSession } from '../session'
 import { currentCycle } from '../store'
+import BackupReminder from '../components/BackupReminder'
 import StartCycle from '../components/StartCycle'
 import { t } from '../i18n'
 
@@ -19,6 +20,7 @@ export default function Plan({ state, onOpen }) {
 
   return (
     <div className="screen plan">
+      <BackupReminder state={state} />
       {next && (
         <button className="card next-up" onClick={() => onOpen(next.key)}>
           <span className="muted small">{active ? t('plan.inProgress') : t('plan.nextUp')}</span>
