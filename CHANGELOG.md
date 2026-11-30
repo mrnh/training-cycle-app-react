@@ -9,6 +9,28 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.41.0 — 2026-11-30 · A calmer tab bar and a clearer set bar
+
+| Overview | Session | Dark mode |
+|---|---|---|
+| ![The new tab bar with its icons and the green dot on Session](docs/screenshots/v0.41.0/overview.jpg) | ![An open session with the timer in the header and the rest progress line in the set bar](docs/screenshots/v0.41.0/session.jpg) | ![The same in dark mode](docs/screenshots/v0.41.0/session-dark.jpg) |
+
+### Added
+- **Session timer**: an open session shows how long it has been going (h:mm:ss, counting up) at the
+  right of its title. The week line under the title is gone there.
+- **Live dot**: while a workout is open, a green dot sits on the Session tab, whichever tab you are on.
+- **Rest progress line**: along the bottom edge of the set bar, a line shows how much of the current
+  set's rest is left. It drains with the countdown and takes its colour (green, yellow, orange, red);
+  it is grey while paused.
+
+### Changed
+- **New tab bar**: calendar, dumbbell, clock and gear icons, outlined, and filled with a tint on the
+  open tab. The bar and its labels are a bit larger, which makes them easier to tap.
+- **Less white space under the tab bar** on phones with a home indicator.
+- **The set bar** is taller, with a larger tick circle that has a darker 2 px outline, a grey fill and a
+  stronger number. The bar is outlined in the accent colour with rounded corners, sits a little above
+  the tab bar, and is no longer tinted.
+
 ## 0.40.0 — 2026-11-30 · A finished session as one card
 
 | Session | Dark mode | Progress chart |
