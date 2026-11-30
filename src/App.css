@@ -624,8 +624,8 @@ button.link.inline { display: inline; padding: 0; min-height: 0; font-size: inhe
   bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom));
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3);
   padding: var(--space-4);
-  /* Tinted and lined in the accent color: the card color of the tab bar below would melt into it, above all in dark mode */
-  background: var(--accent-soft); border-top: 2px solid var(--accent);
+  /* Outlined in the accent color on all sides, so the tab bar below doesn't melt into it, above all in dark mode */
+  background: var(--card); border: 2px solid var(--accent);
 }
 /* The numbers: one size, all centred on the height of the circle */
 .current-set-bar .bar-number, .current-set-bar .rest-countdown {
