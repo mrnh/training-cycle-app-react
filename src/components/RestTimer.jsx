@@ -86,9 +86,23 @@ export default function RestTimer({ cycle, card, sets, defaultRest, allDone, onN
     <span className="rest-countdown is-paused">{minSec(rest)}</span>
   ) : null
 
+  // Along the bottom edge of the bar: the rest left in the current set, draining, in the countdown's colour
+  const barEl = barSlot?.parentElement
+  const left01 = running ? Math.min(1, Math.max(0, (rest - (elapsed - idx * rest)) / rest)) : 0
+  const progress =
+    running && barEl
+      ? createPortal(
+          <span className={`bar-progress ${paused ? 'is-paused' : restLevel(left)}`} aria-hidden="true">
+            <i style={{ width: `${left01 * 100}%` }} />
+          </span>,
+          barEl,
+        )
+      : null
+
   return (
     <>
       {barSlot && createPortal(countdown, barSlot)}
+      {progress}
       <div className={`rest-bar ${done ? 'is-done' : ''}`} role="progressbar" aria-label={t('timer.aria')}
         aria-valuemin={0} aria-valuemax={total} aria-valuenow={elapsed == null ? 0 : Math.min(total, Math.floor(elapsed))}>
         {Array.from({ length: sets }, (_, i) => (
