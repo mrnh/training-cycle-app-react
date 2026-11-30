@@ -6,7 +6,7 @@ import Planned from './Planned'
 import useConfirm from './useConfirm'
 import { MAX_SETS, exerciseName } from '../exercises'
 import { todayIso, unit } from '../format'
-import { setText, setsSummary } from '../history'
+import { groupSets, setText, setsSummary } from '../history'
 import { update } from '../store'
 import { t } from '../i18n'
 
@@ -128,9 +128,6 @@ export default function FinishedWorkout({ state, cycleIndex, planKey }) {
   )
 }
 
-/** More than one set, all done with the same reps and weight. */
-const constantDone = (sets) => sets.length > 1 && sets.every((x) => x.done && x.r === sets[0].r && (x.w ?? 0) === (sets[0].w ?? 0))
-
 /** One exercise of a finished session (main lift or accessory work): prescription, then each set. */
 function Entry({ e }) {
   return (
@@ -140,28 +137,19 @@ function Entry({ e }) {
       {e.sets.length === 0 ? (
         // Same row layout as the sets, with a red cross like the History tab
         <ol className="done-sets">
-          <li className="muted">
-            <span className="set-no" />
+          <li className="muted is-summary">
             <span>{t('finished.noSets')}</span>
             <span className="not-done" aria-label={t('finished.notDone')}>
               ✗
             </span>
           </li>
         </ol>
-      ) : constantDone(e.sets) ? (
-        // Every set done exactly alike: one line, like the planned work
-        <ol className="done-sets">
-          <li className="is-done is-summary">
-            <span>{setsSummary(e.sets)}</span>
-            <span aria-label={t('finished.doneAria')}>✓</span>
-          </li>
-        </ol>
       ) : (
+        // Neighbouring sets done alike share a line, like the planned work: "3×5 @ 14 kg"
         <ol className="done-sets">
-          {e.sets.map((x, i) => (
-            <li key={i} className={x.done ? 'is-done' : 'muted'}>
-              <span className="set-no">{i + 1}</span>
-              <span>{setText(x)}</span>
+          {groupSets(e.sets).map(({ set: x, count }, i) => (
+            <li key={i} className={`is-summary ${x.done ? 'is-done' : 'muted'}`}>
+              <span>{count > 1 ? setsSummary(Array(count).fill(x)) : setText(x)}</span>
               <span className={x.done ? undefined : 'not-done'} aria-label={x.done ? t('finished.doneAria') : t('finished.notDone')}>
                 {x.done ? '✓' : '✗'}
               </span>

@@ -103,6 +103,17 @@ export function setsSummary(sets) {
   return groups.map((g) => `${repsText(g.reps)} @ ${fmt(g.w)} ${unit()}`).join(', ')
 }
 
+/** Runs of neighbouring sets with the same reps, weight and done state: [{ set, count }]. */
+export function groupSets(sets) {
+  const groups = []
+  for (const x of sets) {
+    const g = groups.at(-1)
+    if (g && g.set.r === x.r && (g.set.w ?? 0) === (x.w ?? 0) && !!g.set.done === !!x.done) g.count++
+    else groups.push({ set: x, count: 1 })
+  }
+  return groups
+}
+
 /**
  * Every finished workout across all cycles, newest first: { cycle (index), plan, record }.
  * Ordered by cycle and position in the plan, which also works for records without a date.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bestByReps, progressSeries, setText, setsSummary } from '../src/history'
+import { bestByReps, groupSets, progressSeries, setText, setsSummary } from '../src/history'
 
 const row = (cycle, order, date, sets, kind = 'main') => ({ cycle, order, date, kind, sets: sets.map(([w, r]) => ({ w, r, done: true })) })
 const rows = [
@@ -72,5 +72,14 @@ describe('how a set is written', () => {
   it('without a weight (bodyweight) it is just the reps', () => {
     expect(setText({ w: 0, r: 12 })).toBe('12 reps')
     expect(setText({ w: null, r: 1 })).toBe('1 reps')
+  })
+})
+
+describe('groupSets', () => {
+  it('joins neighbouring sets that are alike, and splits on reps, weight or done', () => {
+    const d = (r, w, done = true) => ({ r, w, done })
+    const g = groupSets([d(5, 14), d(5, 14), d(5, 14), d(2, 14), d(2, 14, false), d(5, 14)])
+    expect(g.map((x) => [x.set.r, x.count, x.set.done])).toEqual([[5, 3, true], [2, 1, true], [2, 1, false], [5, 1, true]])
+    expect(groupSets([])).toEqual([])
   })
 })
