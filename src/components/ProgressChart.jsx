@@ -71,7 +71,7 @@ function Chart({ points, text, shown, onPick, metric }) {
   const values = points.map((p) => p.value)
   const lo = Math.min(...values)
   const hi = Math.max(...values)
-  // A flat line sits in the middle
+  // Three guide lines: the highest, the middle and the lowest value. A flat line sits in the middle
   const y = (v) => (hi === lo ? (PAD.top + H - PAD.bottom) / 2 : H - PAD.bottom - ((v - lo) / (hi - lo)) * (H - PAD.bottom - PAD.top))
   const x = (f) => PAD.left + f * (W - PAD.left - PAD.right)
   const label = (v) => (metric === 'reps' ? `${v}` : fmt(v))
@@ -79,7 +79,7 @@ function Chart({ points, text, shown, onPick, metric }) {
   return (
     <figure className="progress">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t('exerciseHistory.progressChart', { from: text(values[0]), to: text(values.at(-1)) })}>
-        {[hi, lo].filter((v, i, a) => a.indexOf(v) === i).map((v) => (
+        {[hi, (hi + lo) / 2, lo].filter((v, i, a) => a.indexOf(v) === i).map((v) => (
           <g key={v}>
             <line className="grid" x1={PAD.left} x2={W - PAD.right} y1={y(v)} y2={y(v)} />
             <text className="axis" x={PAD.left - 6} y={y(v)} textAnchor="end" dominantBaseline="middle">{label(v)}</text>
