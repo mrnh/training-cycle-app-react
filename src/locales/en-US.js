@@ -424,6 +424,7 @@ export default {
   history: {
     backToHistory: 'Back to history',
     backToAll: 'Back to all workouts',
+    backToWorkout: 'Back to the workout',
     allWorkouts: 'All workouts',
     oldestFirst: 'Oldest first. Show newest first',
     newestFirst: 'Newest first. Show oldest first',

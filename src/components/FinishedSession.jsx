@@ -17,7 +17,7 @@ import { t } from '../i18n'
  * is saved straight away; "Done" ends editing. The prescription and names stay as they were, and
  * the workout doesn't become open again.
  */
-export default function FinishedWorkout({ state, cycleIndex, planKey }) {
+export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExercise }) {
   const record = state.cycles[cycleIndex].finished[planKey]
   const [editing, setEditing] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -93,7 +93,7 @@ export default function FinishedWorkout({ state, cycleIndex, planKey }) {
       ) : (
         <section className="card session-unit">
           {record.entries.map((e) => (
-            <Entry key={`${e.kind}-${e.exerciseId}`} e={e} />
+            <Entry key={`${e.kind}-${e.exerciseId}`} e={e} onOpen={onOpenExercise && state.catalog.some((x) => x.id === e.exerciseId) ? () => onOpenExercise(e.exerciseId) : undefined} />
           ))}
         </section>
       )}
@@ -133,11 +133,12 @@ export default function FinishedWorkout({ state, cycleIndex, planKey }) {
   )
 }
 
-/** One exercise of a finished session (main lift or accessory work): prescription, then each set. */
-function Entry({ e }) {
+/** One exercise of a finished session (main lift or accessory work): prescription, then each set. `onOpen` makes the name a link. */
+function Entry({ e, onOpen }) {
   return (
     <div className="unit-entry">
-      <h2>{e.name}</h2>
+      {/* The name leads to the exercise's history, when it is still in the catalog */}
+      <h2>{onOpen ? <button className="link heading-link" onClick={onOpen}>{e.name}</button> : e.name}</h2>
       {e.prescription && <Planned sets={e.prescription.sets} reps={e.prescription.reps} weight={e.prescription.weight} perSet={e.prescription.perSet} label={t('sets.plannedLabel')} />}
       {e.sets.length === 0 ? (
         // Same row layout as the sets, with a red cross like the History tab
