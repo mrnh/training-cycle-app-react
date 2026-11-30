@@ -6,7 +6,7 @@ import Planned from './Planned'
 import useConfirm from './useConfirm'
 import { MAX_SETS, exerciseName } from '../exercises'
 import { todayIso, unit } from '../format'
-import { setText } from '../history'
+import { setText, setsSummary } from '../history'
 import { update } from '../store'
 import { t } from '../i18n'
 
@@ -128,6 +128,9 @@ export default function FinishedWorkout({ state, cycleIndex, planKey }) {
   )
 }
 
+/** More than one set, all done with the same reps and weight. */
+const constantDone = (sets) => sets.length > 1 && sets.every((x) => x.done && x.r === sets[0].r && (x.w ?? 0) === (sets[0].w ?? 0))
+
 /** One exercise of a finished session (main lift or accessory work): prescription, then each set. */
 function Entry({ e }) {
   return (
@@ -143,6 +146,14 @@ function Entry({ e }) {
             <span className="not-done" aria-label={t('finished.notDone')}>
               ✗
             </span>
+          </li>
+        </ol>
+      ) : constantDone(e.sets) ? (
+        // Every set done exactly alike: one line, like the planned work
+        <ol className="done-sets">
+          <li className="is-done is-summary">
+            <span>{setsSummary(e.sets)}</span>
+            <span aria-label={t('finished.doneAria')}>✓</span>
           </li>
         </ol>
       ) : (
