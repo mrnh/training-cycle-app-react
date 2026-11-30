@@ -105,12 +105,14 @@ export default function DataBackup({ state, onBack }) {
           <h2>{t('settings.backupReminder')}</h2>
           <Segmented
             label={t('settings.reminderMode')}
-            options={REMINDER_MODES.map((m) => ({ id: m, label: t(`settings.reminder.${m}`), disabled: m === 'push' && !PUSH_AVAILABLE }))}
+            options={REMINDER_MODES.map((m) => {
+              const soon = m === 'push' && !PUSH_AVAILABLE // marked with * and explained below
+              return { id: m, label: `${t(`settings.reminder.${m}`)}${soon ? '*' : ''}`, name: soon ? t('settings.reminderPushSoon') : undefined, disabled: soon }
+            })}
             value={reminder}
             onChange={changeReminder}
           />
         </div>
-        {/* Push needs a server to send it; not available yet */}
         {reminder === 'in-app' && (
           <div className="row unit-row end">
             <Segmented
@@ -121,6 +123,8 @@ export default function DataBackup({ state, onBack }) {
             />
           </div>
         )}
+        {/* Push needs a server to send it, which the app doesn't have yet */}
+        {!PUSH_AVAILABLE && <p className="muted small">{t('settings.reminderPushNote')}</p>}
       </section>
       <section className="card">
         <h2>{t('settings.reset')}</h2>

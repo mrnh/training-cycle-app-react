@@ -74,6 +74,8 @@ export default {
     builtIn: 'Gebaut in Hamburg.',
     backupReminder: 'Backup-Erinnerung',
     reminderMode: 'Art der Backup-Erinnerung',
+    reminderPushSoon: 'Push (noch nicht verfügbar)',
+    reminderPushNote: '* Push-Benachrichtigungen kommen vielleicht in einer zukünftigen Version.',
     reminder: {
       off: 'Aus',
       'in-app': 'In der App',

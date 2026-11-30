@@ -74,6 +74,8 @@ export default {
     builtIn: 'Built in Hamburg.',
     backupReminder: 'Backup reminder',
     reminderMode: 'Backup reminder type',
+    reminderPushSoon: 'Push (not available yet)',
+    reminderPushNote: '* Push notifications might be added in a future release.',
     reminder: {
       off: 'Off',
       'in-app': 'In-app',
