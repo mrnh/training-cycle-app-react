@@ -171,7 +171,7 @@ main.fit { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-pad)); }
 .plan .weeks { flex: 1; min-height: 0; overflow-y: auto; }
 /* The rows share the height, but never get closer than a little space between the circles; the list scrolls instead */
 .plan .week { flex: 1; padding: var(--space-1) 0; }
-.week-label { display: flex; gap: var(--space-2); align-items: baseline; font-weight: var(--weight-bold); white-space: nowrap; }
+.week-label { display: flex; gap: var(--space-3); align-items: baseline; font-weight: var(--weight-bold); white-space: nowrap; }
 .dots { display: flex; gap: var(--space-2); }
 .dot {
   width: var(--tap);
