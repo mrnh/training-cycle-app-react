@@ -373,6 +373,8 @@ export default {
     backToAll: 'Zurück zu allen Übungen',
     new: 'Neue Übung',
     name: 'Name der Übung',
+    pillMain: 'Main Lift',
+    pillAccessory: 'Zusatzübungen {group}',
   },
   exerciseHistory: {
     openWorkout: 'Einheit {when} öffnen',

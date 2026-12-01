@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { newId } from '../format'
-import { update } from '../store'
+import { groupList } from '../exercises'
+import { programOf } from '../plan'
+import { currentCycle, update } from '../store'
 import ExerciseHistory from './ExerciseHistory'
 import ScreenHeader from '../components/ScreenHeader'
 import Chevron from '../components/Chevron'
@@ -22,6 +24,14 @@ export default function Exercises({ state, onBack, title = t('exercises.catalog'
   const ex = state.catalog.find((e) => e.id === detail)
   if (ex) return <ExerciseHistory state={state} ex={ex} backLabel={canAdd ? t('exercises.backToCatalog') : t('exercises.backToAll')} onBack={() => show(null)} />
 
+  // How the current program uses an exercise: as a main lift, and in which accessory groups
+  const cycle = currentCycle(state)
+  const program = programOf(cycle)
+  const roles = (id) => [
+    ...(cycle.primaries.includes(id) ? [{ key: 'main', main: true, label: t('exercises.pillMain') }] : []),
+    ...program.groups.filter((g) => groupList(state, program, g).some((x) => x.id === id)).map((g) => ({ key: g, label: t('exercises.pillAccessory', { group: g }) })),
+  ]
+
   // A to Z, ignoring case and accents; numbers in names count by value
   const sorted = [...state.catalog].sort((x, y) => x.name.localeCompare(y.name, getLanguage(), { sensitivity: 'base', numeric: true }))
 
@@ -34,6 +44,11 @@ export default function Exercises({ state, onBack, title = t('exercises.catalog'
           <div key={e.id}>
             <button className="list-row" onClick={() => show(e.id)}>
               <span>{e.name}</span>
+              <span className="pills">
+                {roles(e.id).map((r) => (
+                  <span key={r.key} className={`pill${r.main ? ' main' : ''}`}>{r.label}</span>
+                ))}
+              </span>
               <Chevron size={18} />
             </button>
           </div>
