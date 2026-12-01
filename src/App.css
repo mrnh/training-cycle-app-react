@@ -254,8 +254,8 @@ dialog.sheet form { display: flex; flex-direction: column; gap: var(--space-3); 
   padding: var(--space-3) 0;
   text-align: left;
 }
-.list-row .role-dots { margin-left: auto; margin-right: var(--space-3); display: flex; gap: var(--space-1); }
-.role-dot { display: inline-block; box-sizing: border-box; width: 10px; height: 10px; border: 2px solid var(--dot); border-radius: var(--radius-full); background: var(--dot-fill); flex: none; }
+.list-row .role-dots { margin-left: auto; margin-right: var(--space-4); display: flex; gap: var(--space-1); }
+.role-dot { display: inline-block; box-sizing: border-box; width: 13px; height: 10px; border: 2px solid var(--dot); border-radius: var(--radius-full); background: var(--dot-fill); flex: none; }
 .dot-main { --dot: var(--dot-main); --dot-fill: var(--dot-main-fill); }
 .dot-a { --dot: var(--dot-a); --dot-fill: var(--dot-a-fill); }
 .dot-b { --dot: var(--dot-b); --dot-fill: var(--dot-b-fill); }
