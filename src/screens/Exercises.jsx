@@ -27,8 +27,8 @@ export default function Exercises({ state, onBack, title = t('exercises.catalog'
   // How the current program uses an exercise: as a main lift, and in which accessory groups
   const cycle = currentCycle(state)
   const program = programOf(cycle)
-  const MAIN = { key: 'main', color: 'var(--accent)', label: t('exercises.legendMain') }
-  const groupRole = (g) => ({ key: g, color: `var(--group-${g.toLowerCase()})`, label: t('exercises.legendAccessory', { group: g }) })
+  const MAIN = { key: 'main', label: t('exercises.legendMain') }
+  const groupRole = (g) => ({ key: g, label: t('exercises.legendAccessory', { group: g }) })
   const roles = (id) => [
     ...(cycle.primaries.includes(id) ? [MAIN] : []),
     ...program.groups.filter((g) => groupList(state, program, g).some((x) => x.id === id)).map(groupRole),
@@ -53,7 +53,7 @@ export default function Exercises({ state, onBack, title = t('exercises.catalog'
               <span>{e.name}</span>
               <span className="role-dots">
                 {roles(e.id).map((r) => (
-                  <i key={r.key} className="role-dot" style={{ background: r.color }} role="img" aria-label={r.label} />
+                  <i key={r.key} className={`role-dot dot-${r.key.toLowerCase()}`} role="img" aria-label={r.label} />
                 ))}
               </span>
               <Chevron size={18} />
@@ -64,7 +64,7 @@ export default function Exercises({ state, onBack, title = t('exercises.catalog'
       {legend.length > 0 && (
         <p className="legend muted small">
           {legend.map((r) => (
-            <span key={r.key}><i className="role-dot" style={{ background: r.color }} aria-hidden="true" />{r.label}</span>
+            <span key={r.key}><i className={`role-dot dot-${r.key.toLowerCase()}`} aria-hidden="true" />{r.label}</span>
           ))}
         </p>
       )}

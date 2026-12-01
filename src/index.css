@@ -43,11 +43,12 @@
   --radius-md: 10px; /* buttons, fields, banners */
   --radius-lg: 14px; /* cards, dialogs */
   --radius-full: 999px; /* pills, circles */
-  /* Colours of the accessory groups' dots (the main lifts use the accent) */
-  --group-a: #e8590c;
-  --group-b: #7048e8;
-  --group-c: #1098ad;
-  --group-d: #d6336c;
+  /* Dots that mark how the program uses an exercise: a solid outline and a brighter fill */
+  --dot-main: #2563eb; --dot-main-fill: #a9c5fb;
+  --dot-a: #d9a000; --dot-a-fill: #ffe680;
+  --dot-b: #8466d8; --dot-b-fill: #d9cdf7;
+  --dot-c: #2f9e6e; --dot-c-fill: #aee8cd;
+  --dot-d: #d6477f; --dot-d-fill: #f8b8d0;
   --tap: 44px; /* minimum touch target */
   --tap-sm: 36px; /* small buttons and links */
   --content-width: 520px;
