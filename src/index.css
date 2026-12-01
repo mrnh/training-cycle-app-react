@@ -46,7 +46,7 @@
   /* Dots that mark how the program uses an exercise: a solid outline and a brighter fill */
   --dot-main: #2563eb; --dot-main-fill: #a9c5fb;
   --dot-a: #d9a000; --dot-a-fill: #ffe680;
-  --dot-b: #8466d8; --dot-b-fill: #d9cdf7;
+  --dot-b: #a65cd6; --dot-b-fill: #e8cdf6;
   --dot-c: #2f9e6e; --dot-c-fill: #aee8cd;
   --dot-d: #d6477f; --dot-d-fill: #f8b8d0;
   --tap: 44px; /* minimum touch target */
