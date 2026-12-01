@@ -373,8 +373,8 @@ export default {
     backToAll: 'Back to all exercises',
     new: 'New exercise',
     name: 'Exercise name',
-    pillMain: 'Main lift',
-    pillAccessory: 'Acc. {group}',
+    legendMain: 'Main lift',
+    legendAccessory: 'Accessories {group}',
   },
   exerciseHistory: {
     openWorkout: 'Open workout {when}',

@@ -43,6 +43,11 @@
   --radius-md: 10px; /* buttons, fields, banners */
   --radius-lg: 14px; /* cards, dialogs */
   --radius-full: 999px; /* pills, circles */
+  /* Colours of the accessory groups' dots (the main lifts use the accent) */
+  --group-a: #e8590c;
+  --group-b: #7048e8;
+  --group-c: #1098ad;
+  --group-d: #d6336c;
   --tap: 44px; /* minimum touch target */
   --tap-sm: 36px; /* small buttons and links */
   --content-width: 520px;
