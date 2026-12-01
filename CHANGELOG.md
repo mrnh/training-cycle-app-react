@@ -9,6 +9,21 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.43.0 — 2026-12-01 · Everything on one screen
+
+| Overview | Session | Exercise catalog |
+|---|---|---|
+| ![The Overview with all nine weeks and the progress bar on one screen](docs/screenshots/v0.43.0/overview.jpg) | ![The next session without the week line under its title](docs/screenshots/v0.43.0/session.jpg) | ![The exercise catalog in alphabetical order](docs/screenshots/v0.43.0/catalog.jpg) |
+
+### Changed
+- **Overview**: the week rows keep a fixed, slightly tighter spacing instead of stretching over the
+  screen, so a short cycle (like 5/3/1) no longer spreads out, and a nine-week cycle with its progress
+  bar fits on an iPhone 14 without scrolling.
+- **Next session**: the line with the week range and group under the title is gone; "Session 2.1"
+  already says which week and which accessory group it is.
+- **Exercise catalog**: sorted alphabetically (A to Z, ignoring case and accents). History's "All
+  exercises" list is sorted the same way.
+
 ## 0.42.0 — 2026-11-30 · A tidier Overview and a smoother icon change
 
 | Overview | Appearance & behavior |
