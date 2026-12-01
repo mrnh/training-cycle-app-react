@@ -374,7 +374,7 @@ export default {
     new: 'Neue Übung',
     name: 'Name der Übung',
     pillMain: 'Main Lift',
-    pillAccessory: 'Zusatzübungen {group}',
+    pillAccessory: 'Zus. {group}',
   },
   exerciseHistory: {
     openWorkout: 'Einheit {when} öffnen',
