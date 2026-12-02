@@ -204,6 +204,7 @@ dialog.sheet {
   background: var(--card);
   color: var(--text);
 }
+dialog.sheet:focus { outline: none; }
 dialog.sheet::backdrop { background: var(--overlay); }
 dialog.sheet form { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-5); }
 .main-lifts { display: flex; flex-direction: column; gap: var(--space-2); }
