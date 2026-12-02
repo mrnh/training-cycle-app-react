@@ -52,7 +52,7 @@ export function progressSeries(rows, metric) {
 
 /**
  * Heaviest ticked set for exactly 1, 2, … `maxReps` reps, from exerciseHistory rows (oldest
- * first). Index 0 is 1 RM: { w, date } with the date it was first lifted (null if unknown), or
+ * first). Index 0 is 1RM: { w, date } with the date it was first lifted (null if unknown), or
  * null = never done for that many reps. w = 0 means done at bodyweight.
  */
 export function bestByReps(history, maxReps = 5) {
