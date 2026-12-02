@@ -132,6 +132,8 @@ button.nav-card:active { background: var(--border); }
 .next-up { gap: var(--space-1); border-color: var(--accent); }
 
 /* Fields */
+.check-row { display: flex; align-items: center; gap: var(--space-3); min-height: var(--tap); font-size: var(--text-md); }
+.check-row input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); flex: none; }
 .field { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--text-sm); }
 input:not([type='checkbox']), select, textarea {
   border: 1px solid var(--border);
@@ -390,6 +392,8 @@ button.finish { margin-top: var(--space-1); }
 /* Correcting a finished workout: Edit next to the banner, then the cards as a form */
 .finished-row { display: flex; justify-content: flex-end; }
 .sets-edit.with-done { grid-template-columns: 32px 1fr 1fr var(--tap); }
+.sets-edit.no-weight { grid-template-columns: 32px 1fr; }
+.sets-edit.with-done.no-weight { grid-template-columns: 32px 1fr var(--tap); }
 button.done-toggle {
   min-height: var(--tap-sm); padding: 0; border-radius: var(--radius-md);
   color: var(--danger); font-weight: var(--weight-bold);

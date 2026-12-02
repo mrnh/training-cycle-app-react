@@ -16,8 +16,10 @@ const METRICS = ['weight', 'reps', 'volume']
  * a set. Tap a point to read its value; the latest one is shown first. Plain SVG, drawn in the
  * theme's colours. The tag with the selected session is a button: `onOpen(point)` shows that workout.
  */
-export default function ProgressChart({ rows, onOpen }) {
-  const [metric, setMetric] = useState('weight')
+export default function ProgressChart({ rows, bodyweight = false, onOpen }) {
+  // A bodyweight exercise has no weight, so only its reps are charted (and there is nothing to choose)
+  const metrics = bodyweight ? ['reps'] : METRICS
+  const [metric, setMetric] = useState(bodyweight ? 'reps' : 'weight')
   const [picked, setPicked] = useState(null) // index of the tapped point; null = the latest
   const points = progressSeries(rows, metric)
   const text = (v) => (metric === 'reps' ? `${v}` : `${fmt(v)} ${unit()}`)
@@ -38,7 +40,7 @@ export default function ProgressChart({ rows, onOpen }) {
               <Chevron size={14} />
             </span>
             {/* The sets of that session, as in the history below */}
-            <span className="muted small progress-sets">{setsSummary(sel.sets)}</span>
+            <span className="muted small progress-sets">{setsSummary(bodyweight ? sel.sets.map((x) => ({ ...x, w: 0 })) : sel.sets)}</span>
           </button>
         )}
       </div>
@@ -48,17 +50,19 @@ export default function ProgressChart({ rows, onOpen }) {
         <Chart points={points} metric={metric} text={text} shown={shown} onPick={setPicked} />
       )}
       {/* As wide as its buttons, like every selector in the app (a card stretches its children otherwise) */}
-      <div className="progress-select">
-        <Segmented
-          label={t('exerciseHistory.progressValue')}
-          options={METRICS.map((m) => ({ id: m, label: t(`exerciseHistory.metric.${m}`) }))}
-          value={metric}
-          onChange={(m) => {
-            setMetric(m)
-            setPicked(null)
-          }}
-        />
-      </div>
+      {metrics.length > 1 && (
+        <div className="progress-select">
+          <Segmented
+            label={t('exerciseHistory.progressValue')}
+            options={metrics.map((m) => ({ id: m, label: t(`exerciseHistory.metric.${m}`) }))}
+            value={metric}
+            onChange={(m) => {
+              setMetric(m)
+              setPicked(null)
+            }}
+          />
+        </div>
+      )}
     </>
   )
 }

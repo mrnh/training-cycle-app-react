@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { exerciseName, prescriptionText } from '../exercises'
+import { exerciseName, isBodyweight, prescriptionText } from '../exercises'
 import { fmt, unit } from '../format'
 import { sessionName, cycleComplete, isFinished, liftOf, mainLifts, nextCycleNumbers, programOf, mainPrescription, weekRange } from '../plan'
 import { activeSession, nextSession } from '../session'
@@ -27,7 +27,7 @@ export default function Plan({ state, onOpen }) {
           <strong>{sessionName(next)}</strong>
           <span className="small">
             {mainLifts(cycle, next)
-              .map((p) => t('plan.liftLine', { name: exerciseName(state, liftOf(cycle, p)), text: prescriptionText(mainPrescription(cycle, p)) }))
+              .map((p) => t('plan.liftLine', { name: exerciseName(state, liftOf(cycle, p)), text: prescriptionText(mainPrescription(cycle, p), isBodyweight(state, liftOf(cycle, p))) }))
               .join(' · ') || t('plan.accessoryOnly', { group: next.group })}
           </span>
         </button>

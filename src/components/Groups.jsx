@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { DEFAULT_PRESCRIPTION, MAX_SETS, REST_MAX, REST_MIN, REST_STEP, exerciseName, groupDraft, groupList, prescriptionText } from '../exercises'
+import { DEFAULT_PRESCRIPTION, MAX_SETS, REST_MAX, REST_MIN, REST_STEP, exerciseName, groupDraft, groupList, isBodyweight, prescriptionText } from '../exercises'
 import { fmt, minSec, unit } from '../format'
 import { programOf } from '../plan'
 import { groupSession } from '../programs'
@@ -36,7 +36,7 @@ export default function GroupsSummary({ state, onEdit }) {
                 <li key={x.id}>
                   <span>{exerciseName(state, x.id)}</span>
                   <span className="muted">
-                    {t('groups.line', { prescription: prescriptionText(x), rest: minSec(x.rest) })}
+                    {t('groups.line', { prescription: prescriptionText(x, isBodyweight(state, x.id)), rest: minSec(x.rest) })}
                   </span>
                 </li>
               ))}
@@ -111,7 +111,7 @@ function Group({ state, program, group, session }) {
             <button className="group-entry" onClick={() => setEditing(x.id)}>
               <span>{exerciseName(state, x.id)}</span>
               <span className="muted small">
-                {t('groups.line', { prescription: prescriptionText(x), rest: minSec(x.rest) })}
+                {t('groups.line', { prescription: prescriptionText(x, isBodyweight(state, x.id)), rest: minSec(x.rest) })}
               </span>
             </button>
             <button className="icon-btn" aria-label={t('groups.removeFrom', { name: exerciseName(state, x.id), group })} onClick={() => remove(x.id)}>
@@ -133,6 +133,7 @@ function Group({ state, program, group, session }) {
         <PrescriptionDialog
           title={t('groups.dialogTitle', { name: exerciseName(state, current.id), group })}
           value={current}
+          bodyweight={isBodyweight(state, current.id)}
           onSave={(v) => save(current.id, v)}
           onClose={() => setEditing(null)}
         />
@@ -199,9 +200,10 @@ function GripIcon() {
 /**
  * Sets, reps, weight (0 = bodyweight) and rest interval of one group entry. Saved on "Save".
  * With `choices` ([{ id, name }]) it also picks the exercise (adding one during a workout);
- * `onSave` then gets the id too.
+ * `onSave` then gets the id too. A bodyweight exercise has no weight field (its weight is 0); with
+ * `choices` that follows the chosen exercise (`bodyweight` on a choice).
  */
-export function PrescriptionDialog({ title, value = DEFAULT_PRESCRIPTION, choices, saveLabel = t('common.save'), onSave, onClose }) {
+export function PrescriptionDialog({ title, value = DEFAULT_PRESCRIPTION, choices, bodyweight: fixedBodyweight = false, saveLabel = t('common.save'), onSave, onClose }) {
   const [exercise, setExercise] = useState('')
   const [error, setError] = useState('')
   const [sets, setSets] = useState(value.sets)
@@ -209,9 +211,11 @@ export function PrescriptionDialog({ title, value = DEFAULT_PRESCRIPTION, choice
   const [weight, setWeight] = useState(value.weight)
   const [rest, setRest] = useState(value.rest)
 
+  const bodyweight = choices ? !!choices.find((c) => c.id === exercise)?.bodyweight : fixedBodyweight
+
   function save() {
     if (choices && !exercise) return setError(t('prescription.chooseError'))
-    onSave({ ...(choices && { id: exercise }), sets, reps, weight: weight ?? 0, rest })
+    onSave({ ...(choices && { id: exercise }), sets, reps, weight: bodyweight ? 0 : (weight ?? 0), rest })
     onClose()
   }
 
@@ -235,16 +239,18 @@ export function PrescriptionDialog({ title, value = DEFAULT_PRESCRIPTION, choice
       )}
       <Stepper label={t('prescription.sets')} value={sets} text={sets} min={1} max={MAX_SETS} step={1} onChange={setSets} />
       <Stepper label={t('prescription.reps')} value={reps} text={reps} min={1} max={50} step={1} onChange={setReps} />
-      <label className="stepper-row">
-        <span>{t('prescription.weight')}</span>
-        <span className="weight-input">
-          <NumInput value={weight} label={t('prescription.weightIn', { unit: unit() })} onChange={setWeight} />
-          {unit()}
-        </span>
-      </label>
+      {!bodyweight && (
+        <label className="stepper-row">
+          <span>{t('prescription.weight')}</span>
+          <span className="weight-input">
+            <NumInput value={weight} label={t('prescription.weightIn', { unit: unit() })} onChange={setWeight} />
+            {unit()}
+          </span>
+        </label>
+      )}
       <Stepper label={t('prescription.rest')} value={rest} text={minSec(rest)} min={REST_MIN} max={REST_MAX} step={REST_STEP} onChange={setRest} />
       <p className="muted small">
-        {t('prescription.summary', { sets, reps, weight: fmt(weight ?? 0), unit: unit() })}
+        {bodyweight ? t('prescription.summaryBodyweight', { sets, reps }) : t('prescription.summary', { sets, reps, weight: fmt(weight ?? 0), unit: unit() })}
       </p>
       {error && <p className="error">{error}</p>}
       <div className="button-row end">

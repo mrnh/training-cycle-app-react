@@ -16,12 +16,15 @@ import { t } from '../i18n'
  * right, a toggle per set with its reps@weight underneath, then `children` (the rest timer).
  * `focus` marks the exercise the workout is at ('current') or one that is not ('dimmed': greyed out, and
  * tapping it calls `onFocus`; when all its sets are ticked it shrinks to name, sets and comment); without it the card looks as usual. `locked` disables the set toggles (a session not started yet). `sets` are the logged values ({ w, r, done }, null = not entered), one per set; `hints` what an
- * empty value stands for. Where the data lives is up to the callbacks.
+ * empty value stands for. A `bodyweight` exercise shows and asks for no weight. Where the data lives is up to the callbacks.
  */
 export default function SetsCard({
-  name, pres, lastLine, highlight, hint, focus, onFocus, sets, hints, editable, locked,
+  name, pres, lastLine, highlight, hint, focus, onFocus, sets: loggedSets, hints: plannedHints, bodyweight = false, editable, locked,
   comment, onComment, rest, onRest, onToggle, onSaveSets, onRemove, children,
 }) {
+  // A bodyweight exercise has no weight: whatever is stored, it counts as 0 here
+  const sets = bodyweight ? loggedSets.map((s) => ({ ...s, w: 0 })) : loggedSets
+  const hints = bodyweight ? plannedHints.map((h) => ({ ...h, w: 0 })) : plannedHints
   const [commenting, setCommenting] = useState(false)
   const [editing, setEditing] = useState(false)
   const shown = (i) => ({ w: sets[i].w ?? hints[i].w ?? null, r: sets[i].r ?? hints[i].r ?? null })
@@ -66,7 +69,7 @@ export default function SetsCard({
       </div>
       {!finished && (pres || lastLine) && (
         <div className="card-plan">
-          {pres && <Planned sets={pres.sets} reps={pres.reps} weight={pres.weight} perSet={pres.perSet} />}
+          {pres && <Planned sets={pres.sets} reps={pres.reps} weight={pres.weight} perSet={pres.perSet} bodyweight={bodyweight} />}
           {lastLine && <p className="muted small">{lastLine}</p>}
         </div>
       )}
@@ -105,7 +108,8 @@ export default function SetsCard({
       {editing && (
         <SetsDialog
           title={t('sets.setsTitle', { name })}
-          planned={pres && prescriptionText(pres)}
+          planned={pres && prescriptionText(pres, bodyweight)}
+          bodyweight={bodyweight}
           rows={sets.map((s) => ({ w: s.w ?? null, r: s.r ?? null }))}
           hints={hints}
           onSave={onSaveSets}

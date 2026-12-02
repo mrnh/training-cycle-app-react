@@ -274,6 +274,7 @@ export default {
     rest: 'Rest',
     weightIn: 'Weight in {unit}',
     summary: '{sets}×{reps} @ {weight} {unit}. Weight 0 means bodyweight.',
+    summaryBodyweight: '{sets}×{reps}. No weight: bodyweight only.',
     down: '{label} down',
     up: '{label} up',
   },
@@ -366,6 +367,7 @@ export default {
     start: 'Start a new cycle',
   },
   exercises: {
+    bodyweight: 'Bodyweight only',
     catalog: 'Exercise catalog',
     add: 'Add exercise',
     all: 'All exercises',
@@ -391,7 +393,7 @@ export default {
     deleteTitle: 'Delete {name}?',
     deleteMessage: 'It disappears from your exercise catalog. Sessions you already finished keep their record of it.',
     delete: 'Delete',
-    rename: 'Rename {name}',
+    rename: 'Edit {name}',
     personalBests: 'Personal bests',
     rm: '{n} RM',
     history: 'History',
@@ -403,7 +405,7 @@ export default {
     commentTitle: '{when} · {session}',
     comment: 'Comment',
     close: 'Close',
-    renameTitle: 'Rename exercise',
+    renameTitle: 'Edit exercise',
     nameLabel: 'Name',
   },
   plan: {

@@ -52,10 +52,11 @@ export default function Exercises({ state, onBack, title = t('exercises.catalog'
 
 function AddDialog({ onClose }) {
   const [name, setName] = useState('')
+  const [bodyweight, setBodyweight] = useState(false)
   function save() {
     const n = name.trim()
     if (!n) return
-    update((d) => void d.catalog.push({ id: newId(), name: n }))
+    update((d) => void d.catalog.push({ id: newId(), name: n, ...(bodyweight && { bodyweight: true }) }))
     onClose()
   }
   return (
@@ -64,6 +65,10 @@ function AddDialog({ onClose }) {
       <label className="field">
         <span>{t('exercises.name')}</span>
         <input value={name} onChange={(e) => setName(e.target.value)} />
+      </label>
+      <label className="check-row">
+        <input type="checkbox" checked={bodyweight} onChange={(e) => setBodyweight(e.target.checked)} />
+        <span>{t('exercises.bodyweight')}</span>
       </label>
       <div className="button-row end">
         <button type="button" onClick={onClose}>{t('common.cancel')}</button>

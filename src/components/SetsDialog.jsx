@@ -9,9 +9,9 @@ import { t } from '../i18n'
  * Edit weight and reps of all sets of a secondary exercise at once, and add or remove sets.
  * `rows` are the logged values ({ w, r }, null = not entered); `hints` are what an empty field
  * stands for (the prescription). Nothing is saved until "Save". With `onRemove` (exercises added
- * for this session only) it also offers removing the exercise.
+ * for this session only) it also offers removing the exercise. A `bodyweight` exercise has no weight column.
  */
-export default function SetsDialog({ title, planned, rows, hints, onSave, onRemove, onClose }) {
+export default function SetsDialog({ title, planned, rows, hints, bodyweight = false, onSave, onRemove, onClose }) {
   const [draft, setDraft] = useState(rows)
 
   const setRow = (i, patch) => setDraft(draft.map((x, j) => (j === i ? { ...x, ...patch } : x)))
@@ -26,14 +26,14 @@ export default function SetsDialog({ title, planned, rows, hints, onSave, onRemo
     <Sheet onClose={onClose} onSubmit={save}>
       <h2>{title}</h2>
       {planned && <p className="muted small">{t('sets.planned', { text: planned })}</p>}
-      <div className="sets-edit">
+      <div className={`sets-edit ${bodyweight ? 'no-weight' : ''}`}>
         <span className="set-head">{t('sets.set')}</span>
-        <span className="set-head">{unit()}</span>
+        {!bodyweight && <span className="set-head">{unit()}</span>}
         <span className="set-head">{t('sets.reps')}</span>
         {draft.map((x, i) => (
           <div key={i} className="sets-edit-row">
             <span className="set-no">{i + 1}</span>
-            <NumInput value={x.w} placeholder={hint(i).w} label={t('sets.weightOf', { n: i + 1 })} onChange={(w) => setRow(i, { w })} />
+            {!bodyweight && <NumInput value={x.w} placeholder={hint(i).w} label={t('sets.weightOf', { n: i + 1 })} onChange={(w) => setRow(i, { w })} />}
             <NumInput value={x.r} placeholder={hint(i).r} label={t('sets.repsOf', { n: i + 1 })} onChange={(r) => setRow(i, { r })} />
           </div>
         ))}

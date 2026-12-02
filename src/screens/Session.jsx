@@ -7,7 +7,7 @@ import Note from '../components/Note'
 import RestTimer from '../components/RestTimer'
 import SetsCard from '../components/SetsCard'
 import useConfirm from '../components/useConfirm'
-import { isExtra, restOf, sessionEntry, exerciseName } from '../exercises'
+import { isBodyweight, isExtra, restOf, sessionEntry, exerciseName } from '../exercises'
 import { finishedDate, todayIso } from '../format'
 import { exerciseHistory, setsSummary } from '../history'
 import { sessionName, liftOf, mainLifts, parseKey, sessionPlan, sessionsOf, mainPrescription } from '../plan'
@@ -198,6 +198,7 @@ function PrimaryBlock({ state, cycle, plan, p, open, track }) {
       entry={lift}
       name={exerciseName(state, lift)}
       pres={mainPrescription(cycle, p)}
+      bodyweight={isBodyweight(state, lift)}
       open={open}
       track={track}
       highlight={p.retest}
@@ -234,6 +235,7 @@ function SecondaryBlock({ state, cycle, plan, id, open, track }) {
         entry={secondaryKey(id)}
         name={name}
         pres={pres}
+        bodyweight={isBodyweight(state, id)}
         last={last}
         lastLine={last ? t('session.lastTime', { session: sessionName(last), summary: setsSummary(last.sets) }) : t('session.firstTime')}
         open={open}
@@ -249,7 +251,7 @@ function SecondaryBlock({ state, cycle, plan, id, open, track }) {
  * One exercise card of the session (see SetsCard), backed by the draft: every change is saved
  * to the device straight away. `entry` is the exercise's part of the log keys (liftId or +id).
  */
-function ExerciseCard({ cycle, plan, entry, name, pres, last, lastLine, open, track, highlight, hint, onRemove }) {
+function ExerciseCard({ cycle, plan, entry, name, pres, bodyweight, last, lastLine, open, track, highlight, hint, onRemove }) {
   const countKey = `${plan.key}:${entry}`
   const count = cycle.setCounts[countKey] ?? pres?.sets ?? Math.max(last?.sets.length ?? 3, 1)
   const keys = Array.from({ length: count }, (_, i) => setKey(plan.key, entry, i))
@@ -274,6 +276,7 @@ function ExerciseCard({ cycle, plan, entry, name, pres, last, lastLine, open, tr
     <SetsCard
       name={name}
       pres={pres}
+      bodyweight={bodyweight}
       lastLine={lastLine}
       highlight={highlight}
       hint={hint}

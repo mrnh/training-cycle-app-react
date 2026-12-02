@@ -24,6 +24,9 @@ export const DEFAULT_CATALOG = [
   { id: 'v-ups', name: 'V-Ups' },
 ]
 
+/** An exercise marked "bodyweight only" in the catalog: no weight is shown, asked for or charted. */
+export const isBodyweight = (state, id) => !!state.catalog.find((e) => e.id === id)?.bodyweight
+
 export const exerciseName = (state, id) => state.catalog.find((e) => e.id === id)?.name ?? t('common.deletedExercise')
 
 // Rest timer: each exercise card has its own interval (seconds), stored per session card in
@@ -55,8 +58,9 @@ export const isExtra = (cycle, plan, id) => sessionExtras(cycle, plan).some((e) 
 /** The prescription of an accessory exercise in a session: its group entry, else the one added there. */
 export const sessionEntry = (state, cycle, plan, id) =>
   groupEntry(state, cycle, plan.group, id) ?? sessionExtras(cycle, plan).find((e) => e.id === id) ?? null
-/** "3×10 @ 30 kg" */
-export function prescriptionText(p) {
+/** "3×10 @ 30 kg"; "3×10" for a bodyweight exercise */
+export function prescriptionText(p, bodyweight = false) {
+  if (bodyweight) return p.perSet ? p.perSet.map((s) => `${s.r}${s.plus ? '+' : ''}`).join(' / ') : `${p.sets}×${p.reps}`
   // Sets that differ: "5 / 5 / 5+ @ 82 / 95 / 107 kg"
   if (p.perSet) return `${p.perSet.map((s) => `${s.r}${s.plus ? '+' : ''}`).join(' / ')} @ ${p.perSet.map((s) => fmt(s.w)).join(' / ')} ${unit()}`
   return `${p.sets}×${p.reps} @ ${fmt(p.weight)} ${unit()}`

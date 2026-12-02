@@ -4,7 +4,7 @@ import Note from './Note'
 import NumInput from './NumInput'
 import Planned from './Planned'
 import useConfirm from './useConfirm'
-import { MAX_SETS, exerciseName } from '../exercises'
+import { MAX_SETS, exerciseName, isBodyweight } from '../exercises'
 import { todayIso, unit } from '../format'
 import { groupSets, setText, setsSummary } from '../history'
 import { update } from '../store'
@@ -88,12 +88,12 @@ export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExer
       {/* Reading: the whole session is one card; editing: one card per exercise */}
       {editing ? (
         record.entries.map((e) => (
-          <EditEntry key={`${e.kind}-${e.exerciseId}`} e={e} onChange={(fn) => changeEntry(e, fn)} onRemove={() => removeEntry(e)} />
+          <EditEntry key={`${e.kind}-${e.exerciseId}`} e={e} bodyweight={isBodyweight(state, e.exerciseId)} onChange={(fn) => changeEntry(e, fn)} onRemove={() => removeEntry(e)} />
         ))
       ) : (
         <section className="card session-unit">
           {record.entries.map((e) => (
-            <Entry key={`${e.kind}-${e.exerciseId}`} e={e} onOpen={onOpenExercise && state.catalog.some((x) => x.id === e.exerciseId) ? () => onOpenExercise(e.exerciseId) : undefined} />
+            <Entry key={`${e.kind}-${e.exerciseId}`} e={e} bodyweight={isBodyweight(state, e.exerciseId)} onOpen={onOpenExercise && state.catalog.some((x) => x.id === e.exerciseId) ? () => onOpenExercise(e.exerciseId) : undefined} />
           ))}
         </section>
       )}
@@ -134,12 +134,13 @@ export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExer
 }
 
 /** One exercise of a finished session (main lift or accessory work): prescription, then each set. `onOpen` makes the name a link. */
-function Entry({ e, onOpen }) {
+function Entry({ e, bodyweight, onOpen }) {
+  const doneSets = bodyweight ? e.sets.map((s) => ({ ...s, w: 0 })) : e.sets // no weight shown for bodyweight exercises
   return (
     <div className="unit-entry">
       {/* The name leads to the exercise's history, when it is still in the catalog */}
       <h2>{onOpen ? <button className="link heading-link" onClick={onOpen}>{e.name}</button> : e.name}</h2>
-      {e.prescription && <Planned sets={e.prescription.sets} reps={e.prescription.reps} weight={e.prescription.weight} perSet={e.prescription.perSet} label={t('sets.plannedLabel')} />}
+      {e.prescription && <Planned sets={e.prescription.sets} reps={e.prescription.reps} weight={e.prescription.weight} perSet={e.prescription.perSet} bodyweight={bodyweight} label={t('sets.plannedLabel')} />}
       {e.sets.length === 0 ? (
         // Same row layout as the sets, with a red cross like the History tab
         <ol className="done-sets">
@@ -153,7 +154,7 @@ function Entry({ e, onOpen }) {
       ) : (
         // Neighbouring sets done alike share a line, like the planned work: "3×5 @ 14 kg"
         <ol className="done-sets">
-          {groupSets(e.sets).map(({ set: x, count }, i) => (
+          {groupSets(doneSets).map(({ set: x, count }, i) => (
             <li key={i} className={`is-summary ${x.done ? 'is-done' : 'muted'}`}>
               <span>{count > 1 ? setsSummary(Array(count).fill(x)) : setText(x)}</span>
               <span className={x.done ? undefined : 'not-done'} aria-label={x.done ? t('finished.doneAria') : t('finished.notDone')}>
@@ -169,7 +170,7 @@ function Entry({ e, onOpen }) {
 }
 
 /** The same card while editing: weight, reps and done per set, add/remove set, comment, remove. */
-function EditEntry({ e, onChange, onRemove }) {
+function EditEntry({ e, bodyweight, onChange, onRemove }) {
   const p = e.prescription
   const setSet = (i, patch) => onChange((x) => (x.sets[i] = { ...x.sets[i], ...patch }))
   // A new set copies the last one (or the plan), not yet done
@@ -181,18 +182,18 @@ function EditEntry({ e, onChange, onRemove }) {
   return (
     <section className={`card ${e.retest ? 'highlight' : ''}`}>
       <h2>{e.name}</h2>
-      {p && <Planned sets={p.sets} reps={p.reps} weight={p.weight} perSet={p.perSet} label={t('sets.plannedLabel')} />}
+      {p && <Planned sets={p.sets} reps={p.reps} weight={p.weight} perSet={p.perSet} bodyweight={bodyweight} label={t('sets.plannedLabel')} />}
       {e.retest && <p className="small">{t('finished.retestNote')}</p>}
       {e.sets.length > 0 && (
-        <div className="sets-edit with-done">
+        <div className={`sets-edit with-done ${bodyweight ? 'no-weight' : ''}`}>
           <span className="set-head">{t('sets.set')}</span>
-          <span className="set-head">{unit()}</span>
+          {!bodyweight && <span className="set-head">{unit()}</span>}
           <span className="set-head">{t('sets.reps')}</span>
           <span className="set-head">{t('common.done')}</span>
           {e.sets.map((x, i) => (
             <div key={i} className="sets-edit-row">
               <span className="set-no">{i + 1}</span>
-              <NumInput value={x.w} placeholder={p?.weight} label={t('sets.weightOf', { n: i + 1 })} onChange={(w) => setSet(i, { w })} />
+              {!bodyweight && <NumInput value={x.w} placeholder={p?.weight} label={t('sets.weightOf', { n: i + 1 })} onChange={(w) => setSet(i, { w })} />}
               <NumInput value={x.r} placeholder={p?.reps} label={t('sets.repsOf', { n: i + 1 })} onChange={(r) => setSet(i, { r })} />
               <button
                 className={`done-toggle ${x.done ? 'is-done' : ''}`}

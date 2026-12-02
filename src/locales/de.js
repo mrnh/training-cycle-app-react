@@ -274,6 +274,7 @@ export default {
     rest: 'Pause',
     weightIn: 'Gewicht in {unit}',
     summary: '{sets}×{reps} @ {weight} {unit}. Gewicht 0 bedeutet Körpergewicht.',
+    summaryBodyweight: '{sets}×{reps}. Kein Gewicht: nur Körpergewicht.',
     down: '{label} verringern',
     up: '{label} erhöhen',
   },
@@ -366,6 +367,7 @@ export default {
     start: 'Neuen Zyklus starten',
   },
   exercises: {
+    bodyweight: 'Nur Körpergewicht',
     catalog: 'Übungskatalog',
     add: 'Übung hinzufügen',
     all: 'Alle Übungen',
@@ -391,7 +393,7 @@ export default {
     deleteTitle: '{name} löschen?',
     deleteMessage: 'Die Übung verschwindet aus deinem Übungskatalog. Bereits beendete Einheiten behalten ihren Eintrag dazu.',
     delete: 'Löschen',
-    rename: '{name} umbenennen',
+    rename: '{name} bearbeiten',
     personalBests: 'Bestleistungen',
     rm: '{n} RM',
     history: 'Verlauf',
@@ -403,7 +405,7 @@ export default {
     commentTitle: '{when} · {session}',
     comment: 'Kommentar',
     close: 'Schließen',
-    renameTitle: 'Übung umbenennen',
+    renameTitle: 'Übung bearbeiten',
     nameLabel: 'Name',
   },
   plan: {

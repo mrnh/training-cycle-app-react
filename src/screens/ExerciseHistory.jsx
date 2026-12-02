@@ -32,7 +32,13 @@ export default function ExerciseHistory({ state, ex, onBack, backLabel = t('comm
   }
   const [renaming, setRenaming] = useState(false)
 
-  const rename = (name) => update((d) => void (d.catalog.find((e) => e.id === ex.id).name = name))
+  const edit = ({ name, bodyweight }) =>
+    update((d) => {
+      const e = d.catalog.find((x) => x.id === ex.id)
+      e.name = name
+      if (bodyweight) e.bodyweight = true
+      else delete e.bodyweight
+    })
   const [confirmDialog, confirm] = useConfirm()
   async function remove() {
     const ok = await confirm({
@@ -67,31 +73,36 @@ export default function ExerciseHistory({ state, ex, onBack, backLabel = t('comm
             ✎
           </button>
         </div>
-        <h3>{t('exerciseHistory.personalBests')}</h3>
-        {/* Heaviest ticked set for exactly that many reps, and when; empty = never done */}
-        <table className="rm-table">
-          <thead>
-            <tr>{best.map((_, i) => <th key={i}>{t('exerciseHistory.rm', { n: i + 1 })}</th>)}</tr>
-          </thead>
-          <tbody>
-            <tr>
-              {best.map((b, i) => (
-                <td key={i}>
-                  {b && (
-                    <>
-                      <strong>{fmt(b.w)}</strong>
-                      {b.date && <span className="rm-date">{fmtDateShort(b.date)}</span>}
-                    </>
-                  )}
-                </td>
-              ))}
-            </tr>
-          </tbody>
-        </table>
+        {/* Bodyweight exercises have no weight to rank */}
+        {!ex.bodyweight && (
+          <>
+            <h3>{t('exerciseHistory.personalBests')}</h3>
+            {/* Heaviest ticked set for exactly that many reps, and when; empty = never done */}
+            <table className="rm-table">
+              <thead>
+                <tr>{best.map((_, i) => <th key={i}>{t('exerciseHistory.rm', { n: i + 1 })}</th>)}</tr>
+              </thead>
+              <tbody>
+                <tr>
+                  {best.map((b, i) => (
+                    <td key={i}>
+                      {b && (
+                        <>
+                          <strong>{fmt(b.w)}</strong>
+                          {b.date && <span className="rm-date">{fmtDateShort(b.date)}</span>}
+                        </>
+                      )}
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+          </>
+        )}
       </section>
 
       <section className="card">
-        <ProgressChart rows={rows} onOpen={openWorkout} />
+        <ProgressChart rows={rows} bodyweight={!!ex.bodyweight} onOpen={openWorkout} />
       </section>
 
       <section className="card">
@@ -101,7 +112,7 @@ export default function ExerciseHistory({ state, ex, onBack, backLabel = t('comm
             {history.map((h) => (
               <li key={`${h.cycle}:${h.order}:${h.kind}`}>
                 <span className="date">{when(h)}</span>
-                <span>{setsSummary(h.sets)}</span>
+                <span>{setsSummary(ex.bodyweight ? h.sets.map((x) => ({ ...x, w: 0 })) : h.sets)}</span>
                 {h.note ? (
                   <button className="comment-btn" aria-label={t('exerciseHistory.commentFrom', { when: when(h) })} onClick={() => setComment(h)}>
                     <CommentIcon filled />
@@ -132,7 +143,7 @@ export default function ExerciseHistory({ state, ex, onBack, backLabel = t('comm
       </section>
 
       {confirmDialog}
-      {renaming && <NameDialog name={ex.name} onSave={rename} onClose={() => setRenaming(false)} />}
+      {renaming && <EditDialog ex={ex} onSave={edit} onClose={() => setRenaming(false)} />}
 
       {comment && (
         <CommentView
@@ -161,11 +172,12 @@ function CommentView({ title, text, onClose }) {
   )
 }
 
-function NameDialog({ name, onSave, onClose }) {
-  const [draft, setDraft] = useState(name)
+function EditDialog({ ex, onSave, onClose }) {
+  const [draft, setDraft] = useState(ex.name)
+  const [bodyweight, setBodyweight] = useState(!!ex.bodyweight)
   function save() {
     if (!draft.trim()) return
-    onSave(draft.trim())
+    onSave({ name: draft.trim(), bodyweight })
     onClose()
   }
   return (
@@ -174,6 +186,10 @@ function NameDialog({ name, onSave, onClose }) {
       <label className="field">
         <span>{t('exerciseHistory.nameLabel')}</span>
         <input value={draft} onChange={(e) => setDraft(e.target.value)} />
+      </label>
+      <label className="check-row">
+        <input type="checkbox" checked={bodyweight} onChange={(e) => setBodyweight(e.target.checked)} />
+        <span>{t('exercises.bodyweight')}</span>
       </label>
       <div className="button-row end">
         <button type="button" onClick={onClose}>{t('common.cancel')}</button>
