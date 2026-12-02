@@ -3,6 +3,7 @@ import './App.css'
 import TabIcon from './components/TabIcon'
 import UpdatePrompt from './components/UpdatePrompt'
 import useEdgeSwipeBack from './useEdgeSwipeBack'
+import useKeyboardSettle from './useKeyboardSettle'
 import AbortedCycle from './components/AbortedCycle'
 import { cycleAborted, sessionsOf } from './plan'
 import { activeSession, nextSession } from './session'
@@ -58,6 +59,7 @@ export default function App() {
   }, [])
   useWakeLock(!!state && state.keepAwake !== false && !!currentCycle(state).active)
   useEdgeSwipeBack(!!state)
+  useKeyboardSettle()
   const [tab, setTab] = useState('overview')
   const [selected, setSelected] = useState(null)
   // Bumped on every tab tap, so tapping the open tab returns it to its first screen (Settings sub-screens)
