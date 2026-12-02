@@ -367,6 +367,7 @@ export default {
   },
   exercises: {
     catalog: 'Exercise catalog',
+    add: 'Add exercise',
     all: 'All exercises',
     backToSettings: 'Back to settings',
     backToCatalog: 'Back to exercise catalog',

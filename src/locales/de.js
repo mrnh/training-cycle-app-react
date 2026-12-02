@@ -367,6 +367,7 @@ export default {
   },
   exercises: {
     catalog: 'Übungskatalog',
+    add: 'Übung hinzufügen',
     all: 'Alle Übungen',
     backToSettings: 'Zurück zu den Einstellungen',
     backToCatalog: 'Zurück zum Übungskatalog',
