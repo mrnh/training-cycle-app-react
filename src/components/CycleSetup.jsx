@@ -2,9 +2,10 @@ import { useState } from 'react'
 import MainLiftFields from './MainLiftFields'
 import ProgramPicker from './ProgramPicker'
 import ScreenHeader from './ScreenHeader'
+import NumInput from './NumInput'
 import Segmented from './Segmented'
 import { todayIso, unit } from '../format'
-import { addedWeight, mainLiftsError, usesTrainingMax, programById, programName, sessionName, sessionsPerWeekText } from '../plan'
+import { addedWeight, mainLiftsError, startOptions, usesTrainingMax, programById, programName, sessionName, sessionsPerWeekText } from '../plan'
 import { t } from '../i18n'
 
 /**
@@ -22,7 +23,7 @@ import { t } from '../i18n'
 export default function CycleSetup({ title, chooseText, defaults, liftsFor, catalog, prefill, openSession, onBack, onStart }) {
   const [step, setStep] = useState('program') // 'program' | 'details'
   const [programId, setProgramId] = useState(defaults.programId)
-  const [options, setOptions] = useState(defaults.options) // the program's options, e.g. training days
+  const [options, setOptions] = useState(() => startOptions(programById(defaults.programId), defaults.options)) // the program's options, e.g. training days
   const chosen = programById(programId)
   const program = chosen.variant(options) // the plan for those options
   const [startDate, setStartDate] = useState(todayIso())
@@ -32,7 +33,7 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
   const choose = (id) => {
     if (id !== programId) {
       setLifts(liftsFor(programById(id)))
-      setOptions(programById(id).defaults)
+      setOptions(startOptions(programById(id)))
     }
     setProgramId(id)
   }
@@ -65,21 +66,34 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
     )
 
   // Same look as Settings > Preferences: the name on the left, the choice on the right
-  // Weight added in weeks 2 and 3 (programs with addKg steps), for the option hints
-  const added = (week) => addedWeight(program.weeks[week - 1]?.[0].primaries[0].addKg ?? 0)
+  // For the option hints: the weight added in weeks 2 and 3 (programs with `add` steps), and recommended ranges
+  const added = (week) => program.weeks[week - 1]?.[0].primaries[0].add ?? 0
+  const hintVars = (o) => ({
+    w2: added(2),
+    w3: added(3),
+    unit: unit(),
+    ...Object.fromEntries(Object.entries(o.hintVars ?? {}).map(([key, [low, high]]) => [key, `${addedWeight(low)}–${addedWeight(high)}`])),
+  })
   const optionField = ([name, o]) => (
     <div className={o.below ? undefined : 'pref'} key={name}>
       {o.below && <p className="muted small">{t(`programs.${program.id}.optionHints.${name}`)}</p>}
       <div className="row unit-row">
         {!o.below && <h3>{t(`programs.${program.id}.options.${name}`)}</h3>}
-        <Segmented
-          label={t(`programs.${program.id}.options.${name}`)}
-          options={o.values.map((v) => ({ id: String(v), label: t(`programs.${program.id}.optionValues.${name}.${v}`) }))}
-          value={String(options[name])}
-          onChange={(v) => setOptions({ ...options, [name]: o.values.find((x) => String(x) === v) })}
-        />
+        {o.input ? (
+          <span className="weight-input">
+            <NumInput value={options[name]} label={t(`programs.${program.id}.options.${name}`)} onChange={(v) => setOptions({ ...options, [name]: v })} />
+            {unit()}
+          </span>
+        ) : (
+          <Segmented
+            label={t(`programs.${program.id}.options.${name}`)}
+            options={o.values.map((v) => ({ id: String(v), label: t(`programs.${program.id}.optionValues.${name}.${v}`) }))}
+            value={String(options[name])}
+            onChange={(v) => setOptions({ ...options, [name]: o.values.find((x) => String(x) === v) })}
+          />
+        )}
       </div>
-      {o.hint && !o.below && <p className="muted small">{t(`programs.${program.id}.optionHints.${name}`, { w2: added(2), w3: added(3), unit: unit() })}</p>}
+      {o.hint && !o.below && <p className="muted small">{t(`programs.${program.id}.optionHints.${name}`, hintVars(o))}</p>}
     </div>
   )
 

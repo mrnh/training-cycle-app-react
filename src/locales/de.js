@@ -314,14 +314,10 @@ export default {
         test: 'Testwoche',
       },
       optionHints: {
-        increase: 'Woche 2 erhöht jeden Satz um {w2} {unit}, Woche 3 um {w3} {unit}.',
+        increase: 'Woche 2 erhöht jeden Satz um {w2} {unit}, Woche 3 um das Doppelte ({w3} {unit}). Empfohlen: {bench} {unit} fürs Bankdrücken, {squat} {unit} für Kniebeugen.',
         test: 'Eine vierte Woche mit einem Einzelsatz bei 100 % deiner 1RM. Das Ergebnis wird deine neue 1RM. Ohne Test schlägt der nächste Zyklus eine Steigerung vor.',
       },
       optionValues: {
-        increase: {
-          small: 'Klein',
-          standard: 'Standard',
-        },
         test: {
           'true': 'Mit Test',
           'false': 'Ohne',

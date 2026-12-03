@@ -314,14 +314,10 @@ export default {
         test: 'Test week',
       },
       optionHints: {
-        increase: 'Week 2 adds {w2} {unit} to every set, week 3 adds {w3} {unit}.',
+        increase: 'Week 2 adds {w2} {unit} to every set, week 3 adds twice that ({w3} {unit}). Recommended: {bench} {unit} for the bench press, {squat} {unit} for the squat.',
         test: 'A fourth week with a single at 100% of your 1RM. The result becomes your new 1RM. Without it, the next cycle suggests an increase.',
       },
       optionValues: {
-        increase: {
-          small: 'Small',
-          standard: 'Standard',
-        },
         test: {
           'true': 'With test',
           'false': 'Without',

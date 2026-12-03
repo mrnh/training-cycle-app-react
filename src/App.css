@@ -382,6 +382,7 @@ button.group-entry {
 .stepper-row .stepper { align-items: center; }
 .stepper-row .stepper strong { min-width: 4ch; text-align: center; font-variant-numeric: tabular-nums; }
 .stepper-row .weight-input input.num { width: 96px; text-align: center; }
+.pref .weight-input input.num { width: 88px; text-align: center; }
 
 /* Finishing a session */
 button.finish { margin-top: var(--space-1); }
