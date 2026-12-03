@@ -1,12 +1,14 @@
 # Training Cycle App
 
 A mobile-first React app for strength training cycles: pick a program, enter your main lifts
-and numbers, and log every session. It comes with three programs, each with its own plan:
+and numbers, and log every session. It comes with four programs, each with its own plan:
 
 - **Russian Masters Program:** 9 weeks, three sessions a week, squat, bench press and deadlift
 - **Russian Squat Program:** the same idea for a single lift, 18 sessions in 6 to 9 weeks
 - **5/3/1** (Jim Wendler): 4-week blocks for four main lifts (usually squat, bench press, overhead
   press and deadlift), on three or four days a week
+- **Smolov Jr:** a 3-week block for one lift (usually bench press), four sessions a week, with weight
+  added in weeks 2 and 3 and an optional test week
 
 Programs are plain data (see Development), so more can be added.
 
@@ -36,7 +38,7 @@ Programs are plain data (see Development), so more can be added.
 Programs with a re-test (the two Russian ones) end with a single at 105%, which becomes the 1RM
 for the next cycle. 5/3/1 suggests the usual increases for the next cycle instead; it works from a
 training max, by default 90% of the 1RM you enter (as Wendler recommends), and shows it next to each
-1RM.
+1RM. Smolov Jr has the same single (at 100%) in its optional test week, and suggests an increase without it.
 
 **Use it:** [mrnh.github.io/training-cycle-app-react](https://mrnh.github.io/training-cycle-app-react/)
 (published from `main` on every push).

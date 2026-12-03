@@ -305,6 +305,29 @@ export default {
     },
   },
   programs: {
+    'smolov-jr': {
+      name: 'Smolov Jr',
+      intro: '{weeks} weeks, {perWeek} sessions a week. Your 1RM stays fixed for the whole cycle; weeks 2 and 3 add weight.',
+      description: 'A short block for a single lift, usually the bench press, and a shorter version of Smolov\'s squat program. You train four times a week with the same sets and reps every week: 6×6 at 70%, 7×5 at 75%, 8×4 at 80% and 10×3 at 85% of your 1RM. Weeks 2 and 3 add a fixed weight to every set. An optional fourth week tests a new 1RM with a single.<br>Very demanding: four heavy days a week leave little room for other work on that lift. It suits lifters with some experience who want to push one lift for a few weeks.',
+      options: {
+        increase: 'Weekly increase',
+        test: 'Test week',
+      },
+      optionHints: {
+        increase: 'Week 2 adds {w2} {unit} to every set, week 3 adds {w3} {unit}.',
+        test: 'A fourth week with a single at 100% of your 1RM. The result becomes your new 1RM. Without it, the next cycle suggests an increase.',
+      },
+      optionValues: {
+        increase: {
+          small: 'Small',
+          standard: 'Standard',
+        },
+        test: {
+          'true': 'With test',
+          'false': 'Without',
+        },
+      },
+    },
     'wendler-531': {
       name: '5/3/1',
       description: 'A 4-week program made popular by Jim Wendler. You\'ll train 3 or 4 sessions a week while focusing on four main lifts (usually squat, bench press, overhead press and deadlift). Each block puts an emphasis on one lift per session, increasing load while decreasing volume each week before finishing in a deload week. Slow but steady progress.',

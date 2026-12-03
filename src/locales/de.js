@@ -305,6 +305,29 @@ export default {
     },
   },
   programs: {
+    'smolov-jr': {
+      name: 'Smolov Jr',
+      intro: '{weeks} Wochen, {perWeek} Einheiten pro Woche. Deine 1RM bleibt für den ganzen Zyklus fest; ab Woche 2 kommt Gewicht dazu.',
+      description: 'Ein kurzer Block für eine einzelne Übung, meist Bankdrücken, und eine kürzere Variante von Smolovs Kniebeugenprogramm. Du trainierst viermal pro Woche mit denselben Sätzen und Wiederholungen: 6×6 mit 70 %, 7×5 mit 75 %, 8×4 mit 80 % und 10×3 mit 85 % deiner 1RM. In Woche 2 und 3 kommt zu jedem Satz ein festes Gewicht dazu. Eine optionale vierte Woche testet mit einem Einzelsatz eine neue 1RM.<br>Sehr fordernd: Vier schwere Tage pro Woche lassen wenig Raum für anderes Training dieser Übung. Passend für Sportler mit etwas Erfahrung, die eine Übung einige Wochen lang gezielt voranbringen wollen.',
+      options: {
+        increase: 'Wöchentliche Steigerung',
+        test: 'Testwoche',
+      },
+      optionHints: {
+        increase: 'Woche 2 erhöht jeden Satz um {w2} {unit}, Woche 3 um {w3} {unit}.',
+        test: 'Eine vierte Woche mit einem Einzelsatz bei 100 % deiner 1RM. Das Ergebnis wird deine neue 1RM. Ohne Test schlägt der nächste Zyklus eine Steigerung vor.',
+      },
+      optionValues: {
+        increase: {
+          small: 'Klein',
+          standard: 'Standard',
+        },
+        test: {
+          'true': 'Mit Test',
+          'false': 'Ohne',
+        },
+      },
+    },
     'wendler-531': {
       name: '5/3/1',
       description: 'Ein 4-Wochen-Programm, bekannt geworden durch Jim Wendler. Du trainierst 3 oder 4 Einheiten pro Woche und konzentrierst dich auf vier Main Lifts (meist Kniebeuge, Bankdrücken, Schulterdrücken und Kreuzheben). Jeder Block legt in jeder Einheit den Schwerpunkt auf eine Übung; von Woche zu Woche steigt die Last bei sinkendem Volumen, bis eine Entlastungswoche den Block abschließt. Langsamer, aber stetiger Fortschritt.',

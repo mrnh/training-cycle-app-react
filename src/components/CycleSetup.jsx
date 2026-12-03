@@ -3,8 +3,8 @@ import MainLiftFields from './MainLiftFields'
 import ProgramPicker from './ProgramPicker'
 import ScreenHeader from './ScreenHeader'
 import Segmented from './Segmented'
-import { todayIso } from '../format'
-import { mainLiftsError, usesTrainingMax, programById, programName, sessionName, sessionsPerWeekText } from '../plan'
+import { todayIso, unit } from '../format'
+import { addedWeight, mainLiftsError, usesTrainingMax, programById, programName, sessionName, sessionsPerWeekText } from '../plan'
 import { t } from '../i18n'
 
 /**
@@ -65,6 +65,8 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
     )
 
   // Same look as Settings > Preferences: the name on the left, the choice on the right
+  // Weight added in weeks 2 and 3 (programs with addKg steps), for the option hints
+  const added = (week) => addedWeight(program.weeks[week - 1]?.[0].primaries[0].addKg ?? 0)
   const optionField = ([name, o]) => (
     <div className={o.below ? undefined : 'pref'} key={name}>
       {o.below && <p className="muted small">{t(`programs.${program.id}.optionHints.${name}`)}</p>}
@@ -77,6 +79,7 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
           onChange={(v) => setOptions({ ...options, [name]: o.values.find((x) => String(x) === v) })}
         />
       </div>
+      {o.hint && !o.below && <p className="muted small">{t(`programs.${program.id}.optionHints.${name}`, { w2: added(2), w3: added(3), unit: unit() })}</p>}
     </div>
   )
 

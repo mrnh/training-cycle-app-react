@@ -74,18 +74,20 @@ function retestOf(cycle, slot) {
   }
   return null
 }
-/** The planned weight at a percentage of a main lift's number (1RM, or training max), rounded like every planned weight. */
-const plannedWeight = (cycle, id, pct) => roundToStep((cycle.oneRM[id] * pct) / 100)
+/** A weight a program adds in kg, in the unit shown (doubled in lbs, like the suggested increases). */
+export const addedWeight = (kg) => round1(kg * (unit() === 'lbs' ? 2 : 1))
+/** The planned weight at a percentage of a main lift's number (1RM, or training max) plus the fixed `addKg` some programs add, rounded like every planned weight. */
+const plannedWeight = (cycle, id, pct, addKg = 0) => roundToStep((cycle.oneRM[id] * pct) / 100 + addedWeight(addKg))
 /** The cycle's goal for a main lift: its re-test single, the heaviest planned weight. Null for programs without a re-test. */
 export function goalWeight(cycle, id) {
   const r = retestOf(cycle, cycle.primaries.indexOf(id))
-  return r ? plannedWeight(cycle, id, r.p.pct) : null
+  return r ? plannedWeight(cycle, id, r.p.pct, r.p.addKg) : null
 }
 /** The planned sets of a main lift in a session: [{ w, r, plus }], the same for every set unless the plan has setPlan. */
 export function plannedSets(cycle, p) {
   const id = liftOf(cycle, p)
   const setPlan = p.setPlan ?? Array.from({ length: p.sets }, () => ({ reps: p.reps, pct: p.pct }))
-  return setPlan.map((s) => ({ w: plannedWeight(cycle, id, s.pct), r: s.reps, ...(s.plus && { plus: true }) }))
+  return setPlan.map((s) => ({ w: plannedWeight(cycle, id, s.pct, p.addKg), r: s.reps, ...(s.plus && { plus: true }) }))
 }
 /** The weight of a planned main lift: of its (last) top set. */
 export const targetWeight = (cycle, p) => plannedSets(cycle, p).at(-1).w
@@ -101,7 +103,7 @@ export function mainPrescription(cycle, p) {
 export function suggestedIncrease(cycle, id) {
   const program = programOf(cycle)
   const inc = program.increase?.[cycle.primaries.indexOf(id)]
-  return inc == null ? null : round1((inc * (unit() === 'lbs' ? 2 : 1)) / program.maxFactor)
+  return inc == null ? null : round1(addedWeight(inc) / program.maxFactor)
 }
 /**
  * The numbers the next cycle starts from, per main lift: { value, increase } for programs that

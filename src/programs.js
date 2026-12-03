@@ -11,7 +11,9 @@
  *                 are then left out of every session.
  *   weeks         per week an array of sessions: { group, lifts: [{ slot, sets, reps, pct, retest? }] }
  *                 group = accessory work group of the session. retest marks the set whose weight
- *                 becomes the lift's 1RM for the next cycle. A lift whose sets differ (5/3/1) has
+ *                 becomes the lift's 1RM for the next cycle. addKg adds a fixed weight (kg; doubled
+ *                 in lbs) to every set of the lift, on top of the percentage (Smolov Jr's weekly
+ *                 steps). A lift whose sets differ (5/3/1) has
  *                 setPlan: [{ reps, pct, plus? }], one entry per set; plus = "as many reps as
  *                 possible, at least these"; sets/reps/pct then describe the last (top) set.
  *   options       choices made when a cycle is started, stored in cycle.options:
@@ -21,7 +23,8 @@
  *   maxFactor     (options) => number: how much of the entered number the percentages apply to
  *                 (5/3/1: 0.9 for the training max, 1 for the 1RM itself); default 1
  *   increase      what the next cycle suggests per main-lift slot (kg), for programs without a
- *                 re-test: the maximum goes up by that much (doubled when the unit is lbs)
+ *                 re-test: the maximum goes up by that much (doubled when the unit is lbs). Can be a
+ *                 function of the chosen options, returning nothing when a variant has a re-test
  *
  * defineProgram turns that into plans: { week, session, key, group, primaries }, in order, where
  * key ("w2s3") is how a session is stored and found. `program.variant(options)` gives the plans
@@ -45,7 +48,7 @@ function defineProgram({ id, defaultLifts, options = {}, increase, maxFactor = (
     const sessions = plans.flat()
     // The accessory work groups the sessions use, in order of first use (each program has its own lists)
     const groups = [...new Set(sessions.map((p) => p.group))]
-    return { id, defaultLifts, options, defaults, increase, chosen, maxFactor: maxFactor(chosen), weeks: plans, weekCount: plans.length, sessions, groups, variant }
+    return { id, defaultLifts, options, defaults, increase: typeof increase === 'function' ? increase(chosen) : increase, chosen, maxFactor: maxFactor(chosen), weeks: plans, weekCount: plans.length, sessions, groups, variant }
   }
   const variant = (chosen = {}) => {
     const all = { ...defaults, ...chosen }
@@ -159,5 +162,34 @@ export const WENDLER_531 = defineProgram({
   },
 })
 
-export const PROGRAMS = [RUSSIAN_MASTERS, RUSSIAN_SQUAT_1, WENDLER_531]
+/*
+ * Smolov Jr: a 3-week block for one lift (usually bench press), four sessions a week with the same
+ * sets and reps every week: 6×6 at 70%, 7×5 at 75%, 8×4 at 80% and 10×3 at 85% of the 1RM. Weeks 2
+ * and 3 add a fixed weight to every set (option increase: small or standard). Option test: a
+ * fourth week with one session, a single at 100% that sets the new 1RM; without it the next cycle
+ * suggests a plain increase. One accessory group (A) for all sessions.
+ */
+const SMOLOV_JR_SESSIONS = [
+  { sets: 6, reps: 6, pct: 70 },
+  { sets: 7, reps: 5, pct: 75 },
+  { sets: 8, reps: 4, pct: 80 },
+  { sets: 10, reps: 3, pct: 85 },
+]
+// kg added to every set in weeks 1, 2 and 3
+const SMOLOV_JR_ADD = { small: [0, 2.5, 5], standard: [0, 5, 10] }
+export const SMOLOV_JR = defineProgram({
+  id: 'smolov-jr',
+  defaultLifts: ['bench'],
+  options: { increase: { values: ['small', 'standard'], default: 'small', hint: true }, test: { values: [true, false], default: true, hint: true } },
+  increase: ({ test }) => (test ? undefined : [5]),
+  build: ({ increase, test }) => {
+    const weeks = SMOLOV_JR_ADD[increase].map((addKg) =>
+      SMOLOV_JR_SESSIONS.map((s) => ({ group: 'A', lifts: [{ slot: 0, ...s, ...(addKg && { addKg }) }] })),
+    )
+    if (test) weeks.push([{ group: 'A', lifts: [{ slot: 0, sets: 1, reps: 1, pct: 100, retest: true }] }])
+    return weeks
+  },
+})
+
+export const PROGRAMS = [RUSSIAN_MASTERS, RUSSIAN_SQUAT_1, WENDLER_531, SMOLOV_JR]
 export const DEFAULT_PROGRAM = RUSSIAN_MASTERS
