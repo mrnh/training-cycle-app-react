@@ -9,6 +9,33 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.44.0 — 2026-12-03 · Smolov Jr and bodyweight exercises
+
+| Exercise catalog | New exercise | Smolov Jr |
+|---|---|---|
+| ![The exercise catalog with a + in the header](docs/screenshots/v0.44.0/catalog.jpg) | ![The dialog for a new exercise with the Bodyweight only checkbox ticked](docs/screenshots/v0.44.0/add-exercise.jpg) | ![The Smolov Jr setup with its weekly increase and test week options](docs/screenshots/v0.44.0/smolov-setup.jpg) |
+
+### Added
+- **Smolov Jr**: a new program, a 3-week block for one lift (usually bench press) with four sessions
+  a week: 6×6 at 70%, 7×5 at 75%, 8×4 at 80% and 10×3 at 85% of your 1RM. Weeks 2 and 3 add a
+  fixed weight to every set; you choose a small or a standard weekly increase. An optional fourth
+  week tests a new 1RM with a single at 100% (switch it off and the next cycle suggests an increase
+  instead). Both choices are made when you start the cycle, with a short hint under each.
+- **Bodyweight only**: tick it for an exercise in the catalog and it has no weight anywhere. No weight
+  field in the prescription and sets dialogs, no "@ kg" in the planned work, no personal-best table,
+  and the progress chart shows reps only.
+- **Add exercises with a +**: the exercise catalog has a + in its header that opens a dialog for the
+  name and the bodyweight checkbox; the field and button above the list are gone.
+
+### Changed
+- **Edit exercise**: the pen on an exercise's history screen now edits the name and the bodyweight
+  checkbox together (it was "Rename").
+
+### Fixed
+- **Dialogs on iPhone**: opening the exercise picker (the pen on History's Exercise history card) no
+  longer opens a dropdown by itself.
+- **Tab bar**: it is laid out again after the keyboard closes, so it stays at the bottom of the screen.
+
 ## 0.43.0 — 2026-12-01 · Everything on one screen
 
 | Overview | Session | Exercise catalog |
