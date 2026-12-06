@@ -14,8 +14,9 @@ import { t } from '../i18n'
  * One exercise card, the same for main lifts and accessory work, in an open session and when
  * correcting a finished one: prescription (and last time) with rest, comment and pen on the
  * right, a toggle per set with its reps@weight underneath, then `children` (the rest timer).
- * `focus` marks the exercise the workout is at ('current') or one that is not ('dimmed': greyed out, and
- * tapping it calls `onFocus`; when all its sets are ticked it shrinks to name, sets and comment); without it the card looks as usual. `locked` disables the set toggles (a session not started yet). `sets` are the logged values ({ w, r, done }, null = not entered), one per set; `hints` what an
+ * `focus` marks the exercise the workout is at ('current') or one that is not ('dimmed': greyed out and cut
+ * down to name, plan, a comment and, once a set is ticked, its sets; tapping it calls `onFocus`, which brings
+ * everything back; when all its sets are ticked it shrinks to name, sets and comment); without it the card looks as usual. `locked` disables the set toggles (a session not started yet). `sets` are the logged values ({ w, r, done }, null = not entered), one per set; `hints` what an
  * empty value stands for. A `bodyweight` exercise shows and asks for no weight. Where the data lives is up to the callbacks.
  */
 export default function SetsCard({
@@ -38,8 +39,13 @@ export default function SetsCard({
   const next = focus === 'current' ? sets.findIndex((s) => !s.done) : -1
   const nextReps = next >= 0 ? shown(next).r : null
   const [barTimer, setBarTimer] = useState(null) // the bar's spot for the rest timer's countdown
-  // A finished exercise the workout has moved on from is cut down to its name, its sets and a comment, if any
-  const finished = focus === 'dimmed' && sets.length > 0 && sets.every((s) => s.done)
+  // An exercise the workout is not at is cut down: its name and plan, a comment if there is one, and its sets once any is
+  // ticked (its progress). Rest time, comment and pen icons, the sets of an untouched exercise and its timer come back
+  // when it is tapped and gets the focus.
+  const dimmed = focus === 'dimmed'
+  const started = sets.some((s) => s.done)
+  // One that is all ticked shrinks further, to name, sets and comment
+  const finished = dimmed && sets.length > 0 && sets.every((s) => s.done)
 
   return (
     <section
@@ -49,9 +55,9 @@ export default function SetsCard({
       {/* Name on the left; comment (filled when one is saved) and the pen for all sets on the right */}
       <div className="card-head">
         <h2>{name}</h2>
-        {editable && (!finished || comment) && (
+        {editable && (!dimmed || comment) && (
           <span className="card-actions">
-            {!finished && <RestSetting rest={rest} onSave={onRest} label={name} />}
+            {!dimmed && <RestSetting rest={rest} onSave={onRest} label={name} />}
             <button
               className="icon-action"
               aria-label={comment ? t('sets.commentOf', { name, comment }) : t('sets.addCommentTo', { name })}
@@ -59,7 +65,7 @@ export default function SetsCard({
             >
               <CommentIcon filled={!!comment} />
             </button>
-            {!finished && (
+            {!dimmed && (
               <button className="sec-pen" aria-label={t('sets.editSets', { name })} onClick={() => setEditing(true)}>
                 ✎
               </button>
@@ -76,7 +82,7 @@ export default function SetsCard({
       {hint && <p className="small">{hint}</p>}
       {/* Toggles in equal columns that line up with the timer segments below, lines of up to 6
           sets; a set done differently from the plan shows its reps@weight underneath */}
-      <div className="sec-sets" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+      {(!dimmed || started) && <div className="sec-sets" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
         {sets.map((s, i) => {
           const done = !!s.done
           const line = Math.floor(i / 6)
@@ -101,7 +107,7 @@ export default function SetsCard({
             ),
           ]
         })}
-      </div>
+      </div>}
       {commenting && (
         <CommentDialog title={t('sets.commentTitle', { name })} value={comment} onSave={onComment} onClose={() => setCommenting(false)} />
       )}
@@ -127,7 +133,7 @@ export default function SetsCard({
         <CurrentSetBar set={next + 1} reps={nextReps} plus={!!hints[next].plus} weight={shown(next).w} onSlot={setBarTimer}
           label={t('sets.toggle', { n: next + 1, text: setText(shown(next)) })} onTick={() => onToggle(next, shown(next))} />
       ) : null}
-      <TimerSlot.Provider value={nextReps ? barTimer : null}>{!finished && children}</TimerSlot.Provider>
+      <TimerSlot.Provider value={nextReps ? barTimer : null}>{!dimmed && children}</TimerSlot.Provider>
     </section>
   )
 }
