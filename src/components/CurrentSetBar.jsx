@@ -18,8 +18,9 @@ export default function CurrentSetBar({ set, reps, plus, weight, label, onTick, 
   }, [])
   // The same text as everywhere ("8 @ 20 kg", "5+ reps" without a weight); a long one makes all numbers of the bar smaller together
   const text = setText({ r: plus ? `${reps}+` : reps, w: weight })
+  const size = text.length > 10 ? 'is-longer' : text.length > 9 ? 'is-long' : ''
   return createPortal(
-    <div className={`current-set-bar ${text.length > 9 ? 'is-long' : ''}`} role="status">
+    <div className={`current-set-bar ${size}`} role="status">
       <span className="bar-number bar-timer" ref={onSlot} />
       <span className="bar-number bar-set">{text}</span>
       <button className="set-toggle bar-check" aria-label={label} onClick={onTick}>{set}</button>

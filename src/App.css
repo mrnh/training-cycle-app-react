@@ -654,11 +654,12 @@ button.link.inline { display: inline; padding: 0; min-height: 0; font-size: inhe
 /* The numbers: one size, all centred on the height of the circle */
 .current-set-bar .bar-number, .current-set-bar .rest-countdown {
   height: 56px; display: flex; align-items: center; white-space: nowrap;
-  font-size: var(--text-xl); font-weight: var(--weight-bold); line-height: 1; font-variant-numeric: tabular-nums;
+  font-size: var(--text-2xl); font-weight: var(--weight-bold); line-height: 1; font-variant-numeric: tabular-nums;
 }
 .current-set-bar .bar-set { justify-self: center; }
-/* A long value (10 @ 142.5 kg) makes all the numbers smaller, together, so everything still fits a phone */
-.current-set-bar.is-long .bar-number, .current-set-bar.is-long .rest-countdown { font-size: var(--text-lg); }
+/* A long value (10 @ 88 kg, then 10 @ 142.5 kg) makes all the numbers smaller, together, so everything still fits a phone */
+.current-set-bar.is-long .bar-number, .current-set-bar.is-long .rest-countdown { font-size: var(--text-xl); }
+.current-set-bar.is-longer .bar-number, .current-set-bar.is-longer .rest-countdown { font-size: 1.625rem; }
 .current-set-bar .bar-check { flex: none; width: 56px; font-size: var(--text-lg); }
 /* The tick circle stands out from the bar: grey-ish fill, black (white in dark mode) border and number */
 .current-set-bar .bar-check { background: var(--border); border: 2px solid var(--text); color: var(--text); }
