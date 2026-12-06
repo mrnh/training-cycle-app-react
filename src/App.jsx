@@ -120,7 +120,8 @@ export default function App() {
         {tab === 'settings' && <Settings key={tabTaps} state={state} />}
       </main>
       <UpdatePrompt />
-      <nav className="tabbar">
+      {/* While a workout is open on the Session tab, the bar steps back so it distracts less */}
+      <nav className={`tabbar ${tab === 'session' && cycle.active ? 'is-dimmed' : ''}`}>
         {TABS.map((tb) => (
           <button key={tb.id} className={tab === tb.id ? 'active' : ''} onClick={() => switchTab(tb.id)} aria-current={tab === tb.id ? 'page' : undefined}>
             <span className="tab-icon">

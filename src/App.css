@@ -316,6 +316,9 @@ button.comment-btn {
   font-size: var(--text-sm);
   color: var(--muted);
 }
+/* During a workout the buttons fade (the bar itself stays solid, so the page doesn't show through) */
+.tabbar button { transition: opacity 0.2s; }
+.tabbar.is-dimmed button { opacity: 0.45; }
 /* The open tab: accent colour, filled icon, bold label */
 .tab-icon { position: relative; width: 56px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-full); }
 .tabbar button.active { color: var(--accent); font-weight: var(--weight-bold); }
