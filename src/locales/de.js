@@ -379,6 +379,8 @@ export default {
     continue: 'Weiter',
     backToPrograms: 'Zurück zu den Programmen',
     title: 'Neuer Trainingszyklus',
+    restoreHint: 'Du trainierst schon? Lade ein exportiertes Backup, um mit deinem Zyklus weiterzumachen.',
+    restore: 'Backup wiederherstellen',
   },
   cycleAborted: {
     title: 'Zyklus abgebrochen',

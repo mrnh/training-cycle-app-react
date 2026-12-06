@@ -379,6 +379,8 @@ export default {
     continue: 'Continue',
     backToPrograms: 'Back to programs',
     title: 'New training cycle',
+    restoreHint: 'Already training? Load an exported backup to carry on with your cycle.',
+    restore: 'Restore a backup',
   },
   cycleAborted: {
     title: 'Cycle aborted',

@@ -17,10 +17,11 @@ import { t } from '../i18n'
  *   liftsFor(program)  the lift rows to start from for a program (previous numbers, or empty)
  *   catalog, prefill   exercises to pick from; prefill(id) suggests a number for a picked lift
  *   openSession        a session still open, which starting finishes as it is (a warning)
+ *   footer             extra content under the first step's button (the first start: restoring a backup)
  *   onBack             when given, the first step has a back arrow (later cycles)
  *   onStart({ startDate, oneRM, primaries, programId, options })
  */
-export default function CycleSetup({ title, chooseText, defaults, liftsFor, catalog, prefill, openSession, onBack, onStart }) {
+export default function CycleSetup({ title, chooseText, defaults, liftsFor, catalog, prefill, openSession, onBack, onStart, footer }) {
   const [step, setStep] = useState('program') // 'program' | 'details'
   const [programId, setProgramId] = useState(defaults.programId)
   const [options, setOptions] = useState(() => startOptions(programById(defaults.programId), defaults.options)) // the program's options, e.g. training days
@@ -62,6 +63,7 @@ export default function CycleSetup({ title, chooseText, defaults, liftsFor, cata
         <button className="primary" onClick={() => setStep('details')}>
           {t('setup.continue')}
         </button>
+        {footer}
       </div>
     )
 
