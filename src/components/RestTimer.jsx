@@ -83,7 +83,10 @@ export default function RestTimer({ cycle, card, sets, defaultRest, allDone, onN
       {minSec(left)}
     </span>
   ) : barSlot ? (
-    <span className="rest-countdown is-paused">{minSec(rest)}</span>
+    // Before a timer runs (or after one ran out) the rest time in the bar is its start button
+    <button className="rest-countdown is-start" onClick={start} aria-label={`${minSec(rest)} ${done ? t('timer.restart') : t('timer.start')}`}>
+      {minSec(rest)}
+    </button>
   ) : null
 
   // Along the bottom edge of the bar: the rest left in the current set, draining, in the countdown's colour
