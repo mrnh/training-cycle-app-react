@@ -9,6 +9,24 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.45.0 — 2026-12-06 · A calmer workout screen
+
+| Current exercise | Another exercise in progress |
+|---|---|
+| ![The session with Deadlift in focus and Squat and Dips dimmed to name and plan](docs/screenshots/v0.45.0/focus.jpg) | ![Squat dimmed with two sets ticked while Deadlift is in focus](docs/screenshots/v0.45.0/progress.jpg) |
+
+### Added
+- **Start from the set bar**: before a timer runs, the rest time in the bar at the bottom is a button
+  that starts it.
+
+### Changed
+- **Out-of-focus exercises**: during a workout, the exercises you are not at are dimmed and cut down
+  to name and plan (plus "last time"). Rest time, pen, set toggles and timer come back when you tap
+  the card. Ticked sets and an existing comment stay visible.
+- **Tab bar**: its buttons fade during a workout on the Session tab, so they distract less.
+- **Set bar**: larger numbers that scale with the screen width.
+- **Smolov Jr**: the weekly increase is a number you type, with the recommended values in the hint.
+
 ## 0.44.0 — 2026-12-03 · Smolov Jr and bodyweight exercises
 
 | Exercise catalog | New exercise | Smolov Jr |
