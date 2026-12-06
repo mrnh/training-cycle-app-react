@@ -5,7 +5,7 @@
 
 import { t } from './i18n'
 import { fmt, unit } from './format'
-import { sessionsOf } from './plan'
+import { finishedSessions } from './plan'
 
 /**
  * Finished sessions of an exercise across every cycle, oldest first. `kind` ('main' or
@@ -14,15 +14,13 @@ import { sessionsOf } from './plan'
 export function exerciseHistory(state, exId, kind) {
   const out = []
   state.cycles.forEach((cycle, ci) => {
-    sessionsOf(cycle).forEach((plan, si) => {
-      const rec = cycle.finished[plan.key]
-      if (!rec) return
+    for (const { plan, order, record: rec } of finishedSessions(cycle)) {
       for (const e of rec.entries) {
         if (e.exerciseId !== exId || (kind && e.kind !== kind)) continue
         const sets = e.sets.filter((x) => x.done)
-        if (sets.length) out.push({ cycle: ci, order: si, kind: e.kind, week: plan.week, session: plan.session, date: rec.finishedAt, sets, note: e.note })
+        if (sets.length) out.push({ cycle: ci, order, planKey: plan.key, unplanned: plan.unplanned, kind: e.kind, week: plan.week, session: plan.session, date: rec.finishedAt, sets, note: e.note })
       }
-    })
+    }
   })
   return out
 }
@@ -45,7 +43,7 @@ export function progressSeries(rows, metric) {
     const best = Math.max(...h.sets.map(value))
     const key = `${h.cycle}:${h.order}`
     const old = bySession.get(key)
-    if (!old || best > old.value) bySession.set(key, { key, cycle: h.cycle, order: h.order, date: h.date ?? null, value: best, sets: h.sets })
+    if (!old || best > old.value) bySession.set(key, { key, cycle: h.cycle, order: h.order, planKey: h.planKey, date: h.date ?? null, value: best, sets: h.sets })
   }
   return [...bySession.values()]
 }
@@ -121,7 +119,7 @@ export function groupSets(sets) {
 export function finishedWorkouts(state) {
   const out = []
   state.cycles.forEach((cycle, ci) => {
-    for (const plan of sessionsOf(cycle)) if (cycle.finished[plan.key]) out.push({ cycle: ci, plan, record: cycle.finished[plan.key] })
+    for (const { plan, record } of finishedSessions(cycle)) out.push({ cycle: ci, plan, record })
   })
   return out.reverse()
 }

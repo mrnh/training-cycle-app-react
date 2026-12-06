@@ -35,6 +35,8 @@ export default {
     startMessage: '{open} is still open. Starting {next} finishes it as it is and saves it permanently.',
     startConfirm: 'Finish it and start',
     noAccessory: 'No accessory work in group {group} yet. Add it in Settings.',
+    startExtra: 'Start an extra session',
+    extraEmpty: 'An extra session has no plan. Add the exercises you do.',
     addExercise: '+ Add exercise',
     addExerciseTitle: 'Add exercise',
     sessionNote: 'Session note',
@@ -281,6 +283,7 @@ export default {
   format: {
     reps: '{value} reps',
     sessionName: 'Session {week}.{session}',
+    unplannedName: 'Extra session',
   },
   errors: {
     pickMainLift: 'Pick at least one main lift.',
@@ -434,6 +437,8 @@ export default {
     nextUp: 'Next up',
     liftLine: '{name} {text}',
     accessoryOnly: 'Accessory work, group {group}',
+    startExtra: '+ Extra session',
+    extraSummary: 'Outside the program',
     week: 'Week {n}',
     sessionDone: '{session}, done',
     sessionInProgress: '{session}, in progress',
@@ -468,6 +473,8 @@ export default {
     exercise: 'Exercise',
     openSession: 'Open session {week}.{session}',
     openSessionCycle: 'Open session {week}.{session}, cycle {cycle}',
+    extraShort: 'Extra',
+    openExtra: 'Open extra session',
     status: {
       ok: 'done as prescribed',
       off: 'not as prescribed',

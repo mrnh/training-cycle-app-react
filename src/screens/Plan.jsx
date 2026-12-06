@@ -8,7 +8,7 @@ import BackupReminder from '../components/BackupReminder'
 import StartCycle from '../components/StartCycle'
 import { t } from '../i18n'
 
-export default function Plan({ state, onOpen }) {
+export default function Plan({ state, onOpen, onStartExtra }) {
   const cycle = currentCycle(state)
   const [starting, setStarting] = useState(null) // the numbers to start the next cycle from, while its setup is open
   const active = activeSession(cycle)
@@ -28,7 +28,7 @@ export default function Plan({ state, onOpen }) {
           <span className="small">
             {mainLifts(cycle, next)
               .map((p) => t('plan.liftLine', { name: exerciseName(state, liftOf(cycle, p)), text: prescriptionText(mainPrescription(cycle, p), isBodyweight(state, liftOf(cycle, p))) }))
-              .join(' · ') || t('plan.accessoryOnly', { group: next.group })}
+              .join(' · ') || (next.unplanned ? t('plan.extraSummary') : t('plan.accessoryOnly', { group: next.group }))}
           </span>
         </button>
       )}
@@ -78,6 +78,8 @@ export default function Plan({ state, onOpen }) {
         <div style={{ width: `${(doneCount / sessions.length) * 100}%` }} />
       </div>
       <p className="muted small">{t('plan.sessionsDone', { done: doneCount, total: sessions.length })}</p>
+      {/* A workout outside the program, which doesn't count towards the cycle; not while a session is open */}
+      {!active && <button className="small-btn extra-session" onClick={onStartExtra}>{t('plan.startExtra')}</button>}
     </div>
   )
 }

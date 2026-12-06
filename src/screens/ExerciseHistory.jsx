@@ -5,7 +5,7 @@ import useConfirm from '../components/useConfirm'
 import { groupList } from '../exercises'
 import { fmt, fmtDate, fmtDateShort } from '../format'
 import { bestByReps, exerciseHistory, setsSummary } from '../history'
-import { programOf, sessionName, sessionsOf } from '../plan'
+import { isUnplannedKey, programOf, sessionName, sessionsOf, unplannedPlan } from '../plan'
 import { currentCycle, update } from '../store'
 import ScreenHeader from '../components/ScreenHeader'
 import ProgressChart from '../components/ProgressChart'
@@ -27,7 +27,7 @@ export default function ExerciseHistory({ state, ex, onBack, backLabel = t('comm
   // The workout a tap on the progress chart opens, on top of this screen
   const { top, open, back } = useScreenStack()
   const openWorkout = (p) => {
-    const plan = sessionsOf(state.cycles[p.cycle])[p.order]
+    const plan = isUnplannedKey(p.planKey) ? unplannedPlan(p.planKey) : sessionsOf(state.cycles[p.cycle])[p.order]
     open({ screen: 'workout', cycle: p.cycle, plan })
   }
   const [renaming, setRenaming] = useState(false)

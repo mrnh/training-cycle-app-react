@@ -203,7 +203,7 @@ function GripIcon() {
  * `onSave` then gets the id too. A bodyweight exercise has no weight field (its weight is 0); with
  * `choices` that follows the chosen exercise (`bodyweight` on a choice).
  */
-export function PrescriptionDialog({ title, value = DEFAULT_PRESCRIPTION, choices, bodyweight: fixedBodyweight = false, saveLabel = t('common.save'), onSave, onClose }) {
+export function PrescriptionDialog({ title, value = DEFAULT_PRESCRIPTION, choices, bodyweight: fixedBodyweight = false, saveLabel = t('common.save'), suggest, onSave, onClose }) {
   const [exercise, setExercise] = useState('')
   const [error, setError] = useState('')
   const [sets, setSets] = useState(value.sets)
@@ -229,6 +229,13 @@ export function PrescriptionDialog({ title, value = DEFAULT_PRESCRIPTION, choice
           onChange={(e) => {
             setError('')
             setExercise(e.target.value)
+            // `suggest(id)` offers a start from earlier work: { sets, reps, weight }
+            const s = suggest?.(e.target.value)
+            if (s) {
+              setSets(Math.min(s.sets, MAX_SETS))
+              setReps(Math.min(s.reps, 50))
+              setWeight(s.weight)
+            }
           }}
         >
           <option value="">{t('groups.choose')}</option>

@@ -211,7 +211,7 @@ function WorkoutTable({ workouts, current, onOpen, sort }) {
             onClick={open}
             role="button"
             tabIndex={0}
-            aria-label={t(cycle !== current ? 'history.openSessionCycle' : 'history.openSession', { week: plan.week, session: plan.session, cycle: cycle + 1 })}
+            aria-label={plan.unplanned ? t('history.openExtra') : t(cycle !== current ? 'history.openSessionCycle' : 'history.openSession', { week: plan.week, session: plan.session, cycle: cycle + 1 })}
             onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), open())}
           >
             {rows.map((r, i) => (
@@ -222,7 +222,7 @@ function WorkoutTable({ workouts, current, onOpen, sort }) {
                       {record.finishedAt ? fmtDateShort(record.finishedAt) : '–'}
                     </td>
                     <td rowSpan={rows.length} className="when">
-                      {plan.week}.{plan.session}
+                      {plan.unplanned ? t('history.extraShort') : `${plan.week}.${plan.session}`}
                     </td>
                   </>
                 )}

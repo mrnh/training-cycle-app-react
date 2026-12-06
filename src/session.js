@@ -11,7 +11,7 @@
 
 import { MAX_SETS, exerciseName, groupList, isExtra, restOf, sessionEntry, sessionExtras } from './exercises'
 import { isoDay } from './format'
-import { isFinished, liftOf, mainLifts, mainPrescription, plannedSets, programOf, sessionsOf } from './plan'
+import { isFinished, isUnplannedKey, liftOf, mainLifts, mainPrescription, plannedSets, programOf, sessionsOf, unplannedPlan } from './plan'
 
 export const setKey = (sKey, exId, i) => `${sKey}:${exId}:${i}`
 // Secondary entries get their own key ("+id"), so a main lift can also be a secondary
@@ -41,7 +41,8 @@ export const nextSession = (cycle) => sessionsOf(cycle).find((p) => !isFinished(
  * be logged; the others are previews. Any unfinished session can be started, in any order;
  * starting one finishes the open session as it is.
  */
-export const activeSession = (cycle) => (cycle.active ? sessionsOf(cycle).find((p) => p.key === cycle.active.key) : null)
+export const activeSession = (cycle) =>
+  !cycle.active ? null : isUnplannedKey(cycle.active.key) ? unplannedPlan(cycle.active.key) : sessionsOf(cycle).find((p) => p.key === cycle.active.key)
 
 /** Sessions before this one that are neither finished nor the open one, i.e. skipped so far. */
 export const unfinishedBefore = (cycle, plan) =>

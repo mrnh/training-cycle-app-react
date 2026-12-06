@@ -53,8 +53,32 @@ export function programFacts(program) {
     t('program.lifts', { count: program.defaultLifts.length }),
   ]
 }
-/** How sessions are named everywhere: "Session 1.2" = week 1, session 2. */
-export const sessionName = ({ week, session }) => t('format.sessionName', { week, session })
+/** How sessions are named everywhere: "Session 1.2" = week 1, session 2; "Extra session" for one outside the program. */
+export const sessionName = ({ week, session, unplanned }) => (unplanned ? t('format.unplannedName') : t('format.sessionName', { week, session }))
+/*
+ * Extra sessions are workouts outside the program ("u1", "u2", … in the order they were started).
+ * They live in the cycle that was current, like any session: the draft in cycle.active / logs,
+ * the record in cycle.finished. They are no part of its plan, so they never count towards its
+ * progress or its re-test, but their sets count for an exercise's history, chart and personal bests.
+ */
+export const isUnplannedKey = (key) => /^u\d+$/.test(key)
+export const unplannedPlan = (key) => ({ key, unplanned: true, group: undefined, primaries: [] })
+/** The key for the next extra session of a cycle. */
+export function nextUnplannedKey(cycle) {
+  const keys = [...Object.keys(cycle.finished), cycle.active?.key].filter((k) => k && isUnplannedKey(k))
+  return `u${Math.max(0, ...keys.map((k) => +k.slice(1))) + 1}`
+}
+// Where extra sessions come in the order of a cycle's sessions: after all planned ones
+const UNPLANNED_ORDER = 1000
+/** Every finished session of a cycle, planned ones in plan order, then extra ones: [{ plan, order, record }]. */
+export function finishedSessions(cycle) {
+  const planned = sessionsOf(cycle).map((plan, order) => ({ plan, order }))
+  const unplanned = Object.keys(cycle.finished)
+    .filter(isUnplannedKey)
+    .sort((a, b) => +a.slice(1) - +b.slice(1))
+    .map((key) => ({ plan: unplannedPlan(key), order: UNPLANNED_ORDER + +key.slice(1) }))
+  return [...planned, ...unplanned].filter(({ plan }) => cycle.finished[plan.key]).map((x) => ({ ...x, record: cycle.finished[x.plan.key] }))
+}
 export function parseKey(key) {
   const [, w, s] = key.match(/^w(\d+)s(\d+)$/)
   return { week: +w, session: +s }
@@ -171,8 +195,8 @@ export const weekStart = (cycle, week) => addDays(cycle.startDate, (week - 1) * 
 const dayMonth = (d) => (dateFormat() === 'mdy' ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getDate()}.${d.getMonth() + 1}.`)
 /** The cycle's last day (ISO date): the end of its last week, as the program plans it. */
 export const cycleEnd = (cycle) => isoDay(addDays(cycle.startDate, programOf(cycle).weekCount * 7 - 1))
-/** The cycle has started once a session is open or finished: its start date is then fixed. */
-export const cycleStarted = (cycle) => !!cycle.active || Object.keys(cycle.finished).length > 0
+/** The cycle has started once one of its planned sessions is open or finished: its start date is then fixed. */
+export const cycleStarted = (cycle) => (!!cycle.active && !isUnplannedKey(cycle.active.key)) || Object.keys(cycle.finished).some((k) => !isUnplannedKey(k))
 /** The whole cycle, first to last day: "16.11.26 – 17.1.27" */
 export const cycleRange = (cycle) => `${fmtDateShort(cycle.startDate)} – ${fmtDateShort(cycleEnd(cycle))}`
 /** "23.11. – 29.11." */

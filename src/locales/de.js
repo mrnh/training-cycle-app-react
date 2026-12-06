@@ -35,6 +35,8 @@ export default {
     startMessage: '{open} ist noch offen. Wenn du {next} startest, wird sie so beendet, wie sie ist, und dauerhaft gespeichert.',
     startConfirm: 'Beenden und starten',
     noAccessory: 'Noch keine Zusatzübungen in Gruppe {group}. Füge sie in den Einstellungen hinzu.',
+    startExtra: 'Zusatzeinheit starten',
+    extraEmpty: 'Eine Zusatzeinheit hat keinen Plan. Füge die Übungen hinzu, die du machst.',
     addExercise: '+ Übung hinzufügen',
     addExerciseTitle: 'Übung hinzufügen',
     sessionNote: 'Notiz zur Einheit',
@@ -281,6 +283,7 @@ export default {
   format: {
     reps: '{value} Wdh.',
     sessionName: 'Einheit {week}.{session}',
+    unplannedName: 'Zusatzeinheit',
   },
   errors: {
     pickMainLift: 'Wähle mindestens einen Main Lift.',
@@ -434,6 +437,8 @@ export default {
     nextUp: 'Als Nächstes',
     liftLine: '{name} {text}',
     accessoryOnly: 'Zusatzübungen, Gruppe {group}',
+    startExtra: '+ Zusatzeinheit',
+    extraSummary: 'Nicht Teil des Programms',
     week: 'Woche {n}',
     sessionDone: '{session}, erledigt',
     sessionInProgress: '{session}, läuft',
@@ -468,6 +473,8 @@ export default {
     exercise: 'Übung',
     openSession: 'Einheit {week}.{session} öffnen',
     openSessionCycle: 'Einheit {week}.{session} öffnen, Zyklus {cycle}',
+    extraShort: 'Extra',
+    openExtra: 'Zusatzeinheit öffnen',
     status: {
       ok: 'wie vorgegeben erledigt',
       off: 'nicht wie vorgegeben',

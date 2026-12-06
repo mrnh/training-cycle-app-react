@@ -10,7 +10,7 @@ import useConfirm from '../components/useConfirm'
 import { isBodyweight, isExtra, restOf, sessionEntry, exerciseName } from '../exercises'
 import { finishedDate, todayIso } from '../format'
 import { exerciseHistory, setsSummary } from '../history'
-import { sessionName, liftOf, mainLifts, parseKey, sessionPlan, sessionsOf, mainPrescription } from '../plan'
+import { sessionName, liftOf, mainLifts, parseKey, sessionPlan, sessionsOf, mainPrescription, isUnplannedKey, unplannedPlan } from '../plan'
 import { activeSession, cancelSession, removeExtra, draftSecondaries, finishSession, secondaryKey, setKey, startSession, unfinishedBefore, untickedSets } from '../session'
 import { currentCycle, update, updateCycle } from '../store'
 import ScreenHeader from '../components/ScreenHeader'
@@ -33,15 +33,14 @@ const setNote = (key, text) =>
     c.notes[key] = text
   })
 
-export default function Session({ state, sessionKey, onBack }) {
+export default function Session({ state, sessionKey, onBack, onStartExtra }) {
   const cycle = currentCycle(state)
-  const { week, session } = parseKey(sessionKey)
-  const plan = sessionPlan(cycle, week, session)
+  const plan = isUnplannedKey(sessionKey) ? unplannedPlan(sessionKey) : sessionPlan(cycle, parseKey(sessionKey).week, parseKey(sessionKey).session)
   const record = cycle.finished[plan.key]
   const active = activeSession(cycle)
   const isOpen = active?.key === plan.key
   const canStart = !record && !isOpen
-  const skipped = canStart && unfinishedBefore(cycle, plan).length > 0
+  const skipped = canStart && !plan.unplanned && unfinishedBefore(cycle, plan).length > 0
   const [dialog, setDialog] = useState(null) // 'finish' | 'start'
   // A finished workout's exercise name opens that exercise's history on top
   const { top: exerciseOpen, open: openExercise, back: closeExercise } = useScreenStack()
@@ -89,6 +88,8 @@ export default function Session({ state, sessionKey, onBack }) {
               {skipped && <p className="warning small">{t('session.unfinishedBefore')}</p>}
               {active && <p className="small">{t('session.openWarning', { session: sessionName(active) })}</p>}
               <button className="primary" onClick={onStart}>{t('session.start')}</button>
+              {/* A workout outside the program; not while another session is open */}
+              {!active && <button className="small-btn" onClick={onStartExtra}>{t('session.startExtra')}</button>}
             </div>
           )}
           <Draft state={state} cycle={cycle} plan={plan} open={isOpen} onFinish={() => setDialog('finish')} onCancel={cancel} />
@@ -122,6 +123,12 @@ function Draft({ state, cycle, plan, open, onFinish, onCancel }) {
   const [adding, setAdding] = useState(false)
   // Any catalog exercise not already among this session's accessory work
   const choices = state.catalog.filter((e) => !secondaries.includes(e.id))
+  // An extra session starts an exercise from what was done last time: its sets, and the reps and weight of the last one
+  const lastTime = (id) => {
+    const last = exerciseHistory(state, id).at(-1)
+    const top = last?.sets.at(-1)
+    return top && { sets: last.sets.length, reps: top.r ?? 1, weight: top.w ?? 0 }
+  }
   const addExtra = ({ id, ...pres }) =>
     updateCycle((c) => {
       c.extras ??= {}
@@ -149,7 +156,7 @@ function Draft({ state, cycle, plan, open, onFinish, onCancel }) {
           <SecondaryBlock key={id} state={state} cycle={cycle} plan={plan} id={id} open={open} track={track(`${plan.key}:${secondaryKey(id)}`)} />
         ))}
         {secondaries.length === 0 && (
-          <p className="muted small center">{t('session.noAccessory', { group: plan.group })}</p>
+          <p className="muted small center">{plan.unplanned ? t('session.extraEmpty') : t('session.noAccessory', { group: plan.group })}</p>
         )}
       </fieldset>
 
@@ -163,6 +170,7 @@ function Draft({ state, cycle, plan, open, onFinish, onCancel }) {
             choices={choices}
             saveLabel={t('common.add')}
             onSave={addExtra}
+            suggest={plan.unplanned ? lastTime : undefined}
             onClose={() => setAdding(false)}
           />
         )}
@@ -210,10 +218,11 @@ function PrimaryBlock({ state, cycle, plan, p, open, track }) {
 /** Accessory work: prescribed by the group (or when added), with last time for reference. */
 function SecondaryBlock({ state, cycle, plan, id, open, track }) {
   const cycleIdx = state.cycles.length - 1
-  const order = sessionsOf(cycle).findIndex((s) => s.key === plan.key)
-  const last = exerciseHistory(state, id, 'secondary')
-    .filter((h) => h.cycle < cycleIdx || (h.cycle === cycleIdx && h.order < order))
-    .at(-1)
+  const order = plan.unplanned ? Infinity : sessionsOf(cycle).findIndex((s) => s.key === plan.key)
+  // The latest earlier time: in an extra session of any kind, else as accessory work; extra sessions done before count too
+  const last = exerciseHistory(state, id, plan.unplanned ? undefined : 'secondary')
+    .filter((h) => h.cycle < cycleIdx || (h.cycle === cycleIdx && (h.order < order || h.unplanned)))
+    .reduce((a, h) => (!a || (h.date ?? '') >= (a.date ?? '') ? h : a), null)
   const pres = sessionEntry(state, cycle, plan, id)
   const name = exerciseName(state, id)
   // Added to this session (not part of the group): the sets dialog can remove it, also before the session is started
