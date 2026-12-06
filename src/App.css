@@ -451,7 +451,7 @@ button.timer-reset { position: absolute; left: 100%; top: 50%; transform: transl
 .timer-row .rest-extra { grid-column: 3; grid-row: 1; }
 .card-actions .rest-time { padding-right: var(--space-1); }
 .card.is-current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.card.is-dimmed { opacity: 0.5; cursor: pointer; }
+.card.is-dimmed { opacity: 0.35; cursor: pointer; }
 .card.is-current, .card.is-dimmed { transition: opacity 0.2s, box-shadow 0.2s; }
 /* "Next exercise": in the right slot of the timer row, or on a row of its own while "+15s Rest" holds that slot */
 .timer-row .next-exercise { grid-column: 3; grid-row: 1; justify-self: end; white-space: nowrap; background: var(--accent); border-color: var(--accent); color: var(--on-accent, #fff); }
