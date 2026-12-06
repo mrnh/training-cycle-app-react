@@ -94,8 +94,7 @@ export default function App() {
   const startExtra = () => {
     const key = nextUnplannedKey(cycle)
     update((d) => startSession(d, currentCycle(d), unplannedPlan(key)))
-    if (tab === 'overview') openSession(key)
-    else setSelected(key)
+    setSelected(key)
     window.scrollTo(0, 0)
   }
   // Back to the screen the session was opened from, at the same scroll position
@@ -119,7 +118,7 @@ export default function App() {
     <>
       <main className={tab === 'overview' ? 'fit' : undefined}>
         {(tab === 'overview' || tab === 'session') && cycleAborted(cycle) && <AbortedCycle state={state} />}
-        {tab === 'overview' && !cycleAborted(cycle) && <Plan state={state} onOpen={openSession} onStartExtra={startExtra} />}
+        {tab === 'overview' && !cycleAborted(cycle) && <Plan state={state} onOpen={openSession} />}
         {tab === 'session' && !cycleAborted(cycle) && <Session
             key={sessionKey}
             state={state}

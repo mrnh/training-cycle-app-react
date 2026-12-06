@@ -437,7 +437,6 @@ export default {
     nextUp: 'Als Nächstes',
     liftLine: '{name} {text}',
     accessoryOnly: 'Zusatzübungen, Gruppe {group}',
-    startExtra: '+ Zusatzeinheit',
     extraSummary: 'Nicht Teil des Programms',
     week: 'Woche {n}',
     sessionDone: '{session}, erledigt',

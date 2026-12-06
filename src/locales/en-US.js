@@ -437,7 +437,6 @@ export default {
     nextUp: 'Next up',
     liftLine: '{name} {text}',
     accessoryOnly: 'Accessory work, group {group}',
-    startExtra: '+ Extra session',
     extraSummary: 'Outside the program',
     week: 'Week {n}',
     sessionDone: '{session}, done',
