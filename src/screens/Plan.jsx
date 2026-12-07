@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { exerciseName, isBodyweight, prescriptionText } from '../exercises'
 import { fmt, unit } from '../format'
-import { sessionName, cycleComplete, isFinished, liftOf, mainLifts, nextCycleNumbers, programOf, mainPrescription, weekRange } from '../plan'
+import { sessionName, cycleComplete, isFinished, liftOf, mainLifts, nextCycleNumbers, programOf, mainPrescription, weekRange, currentWeek, weekStart, weekEnd, dayMonth } from '../plan'
 import { activeSession, nextSession } from '../session'
 import { currentCycle } from '../store'
 import BackupReminder from '../components/BackupReminder'
@@ -15,6 +15,11 @@ export default function Plan({ state, onOpen }) {
   const next = active ?? nextSession(cycle)
   const program = programOf(cycle)
   const sessions = program.sessions
+  const nowWeek = currentWeek(cycle)
+  const lastWeek = program.weeks.length
+  /** The current week shows its dates, the first week (once passed) when the cycle started, the last week (still ahead) when it ends. */
+  const weekNote = (week) =>
+    week === nowWeek ? weekRange(cycle, week) : week === 1 ? t('plan.started', { date: dayMonth(weekStart(cycle, 1)) }) : week === lastWeek ? t('plan.ends', { date: dayMonth(weekEnd(cycle, lastWeek)) }) : ''
   const doneCount = sessions.filter((p) => isFinished(cycle, p)).length
   if (starting) return <StartCycle state={state} numbers={starting} onClose={() => setStarting(null)} />
 
@@ -50,7 +55,7 @@ export default function Plan({ state, onOpen }) {
             <div className="week" key={week}>
               <span className="week-label">
                 {t('plan.week', { n: week })}
-                <span className="muted small">{weekRange(cycle, week)}</span>
+                <span className="muted small">{weekNote(week)}</span>
               </span>
               <span className="dots">
                 {plans.map((plan) => {

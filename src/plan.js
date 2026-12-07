@@ -192,7 +192,7 @@ export const cycleComplete = (cycle) => programOf(cycle).weeks.at(-1).every((pla
 
 export const weekStart = (cycle, week) => addDays(cycle.startDate, (week - 1) * 7)
 // "9.11." or, in US format, "11/9"
-const dayMonth = (d) => (dateFormat() === 'mdy' ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getDate()}.${d.getMonth() + 1}.`)
+export const dayMonth = (d) => (dateFormat() === 'mdy' ? `${d.getMonth() + 1}/${d.getDate()}` : `${d.getDate()}.${d.getMonth() + 1}.`)
 /** The cycle's last day (ISO date): the end of its last week, as the program plans it. */
 export const cycleEnd = (cycle) => isoDay(addDays(cycle.startDate, programOf(cycle).weekCount * 7 - 1))
 /** The cycle has started once one of its planned sessions is open or finished: its start date is then fixed. */
@@ -200,5 +200,11 @@ export const cycleStarted = (cycle) => (!!cycle.active && !isUnplannedKey(cycle.
 /** The whole cycle, first to last day: "16.11.26 – 17.1.27" */
 export const cycleRange = (cycle) => `${fmtDateShort(cycle.startDate)} – ${fmtDateShort(cycleEnd(cycle))}`
 /** "23.11. – 29.11." */
-export const weekRange = (cycle, week) =>
-  `${dayMonth(weekStart(cycle, week))} – ${dayMonth(addDays(cycle.startDate, (week - 1) * 7 + 6))}`
+export const weekEnd = (cycle, week) => addDays(cycle.startDate, (week - 1) * 7 + 6)
+export const weekRange = (cycle, week) => `${dayMonth(weekStart(cycle, week))} – ${dayMonth(weekEnd(cycle, week))}`
+/** The week that holds the next unstarted session (the last week once everything is done). */
+export const currentWeek = (cycle) => {
+  const weeks = programOf(cycle).weeks
+  const i = weeks.findIndex((plans) => plans.some((p) => !isFinished(cycle, p)))
+  return (i < 0 ? weeks.length : i + 1)
+}
