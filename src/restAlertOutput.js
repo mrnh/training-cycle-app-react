@@ -57,8 +57,9 @@ function tone(ctx, freq, at, length) {
 }
 
 /**
- * Signal a rest that ended: kind 'set' (the rest of a set is over) is one beep and one pulse,
- * 'end' (the whole timer is over) is two beeps in a rising pair and a longer double pulse.
+ * Signal the timer: kind 'tick' (one of the last 3 seconds of a rest) is a short low beep, no
+ * vibration; 'set' (the rest is over, time for the next set) a longer, higher tone and one pulse;
+ * 'end' (the whole timer is over) two beeps in a rising pair and a longer double pulse.
  */
 export function playRestAlert(kind) {
   if (getRestSound()) {
@@ -67,8 +68,9 @@ export function playRestAlert(kind) {
       if (kind === 'end') {
         tone(ctx, 880, 0, 0.18)
         tone(ctx, 1175, 0.24, 0.3)
-      } else tone(ctx, 880, 0, 0.25)
+      } else if (kind === 'tick') tone(ctx, 660, 0, 0.1)
+      else tone(ctx, 1047, 0, 0.4)
     }
   }
-  if (getRestVibrate() && canVibrate()) navigator.vibrate(kind === 'end' ? [200, 100, 200] : 200)
+  if (kind !== 'tick' && getRestVibrate() && canVibrate()) navigator.vibrate(kind === 'end' ? [200, 100, 200] : 200)
 }
