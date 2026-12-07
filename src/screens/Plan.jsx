@@ -52,7 +52,7 @@ export default function Plan({ state, onOpen }) {
         {program.weeks.map((plans, w) => {
           const week = w + 1
           return (
-            <div className="week" key={week}>
+            <div className={`week${week === nowWeek ? ' current' : ''}`} key={week}>
               <span className="week-label">
                 {t('plan.week', { n: week })}
                 <span className="muted small">{weekNote(week)}</span>
