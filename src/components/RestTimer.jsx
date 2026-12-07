@@ -1,8 +1,10 @@
-import { useContext, useEffect, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { TimerSlot } from './TimerSlot'
 import { restOf } from '../exercises'
 import { minSec } from '../format'
+import { restAlertBetween } from '../restAlert'
+import { playRestAlert, unlockRestAlert } from '../restAlertOutput'
 
 const EXTRA_REST = 15 // seconds the "+15s Rest" button gives
 import { updateCycle } from '../store'
@@ -50,8 +52,23 @@ export default function RestTimer({ cycle, card, sets, defaultRest, allDone, onN
   const extraShown = mine && !paused && !done
   const fill = (i) => (elapsed == null ? 0 : done || i < idx ? 1 : i === idx ? (elapsed - idx * rest) / rest : 0)
 
-  // Starting a timer replaces any other one
-  const start = () =>
+  // A signal each time a set's rest is over, and another for the whole timer. Only while this timer runs:
+  // each look compares with the one before (a paused timer stands still, so it stays quiet)
+  const lastElapsed = useRef(null)
+  useEffect(() => {
+    const before = lastElapsed.current
+    lastElapsed.current = elapsed
+    if (before == null || elapsed == null) return
+    const kind = restAlertBetween(before, elapsed, rest, sets)
+    if (kind) playRestAlert(kind)
+  }, [elapsed, rest, sets])
+
+  // Starting a timer replaces any other one. The tap also lets the page make sound later (see restAlertOutput.js)
+  const start = () => {
+    unlockRestAlert()
+    startTimer()
+  }
+  const startTimer = () =>
     updateCycle((c) => {
       c.timer = { card, startedAt: new Date().toISOString() }
     })
@@ -60,11 +77,13 @@ export default function RestTimer({ cycle, card, sets, defaultRest, allDone, onN
       c.timer.pausedAt = new Date().toISOString()
     })
   // Resuming shifts the start by the time spent paused
-  const resume = () =>
+  const resume = () => {
+    unlockRestAlert()
     updateCycle((c) => {
       const pausedFor = Date.now() - Date.parse(c.timer.pausedAt)
       c.timer = { card, startedAt: new Date(Date.parse(c.timer.startedAt) + pausedFor).toISOString() }
     })
+  }
   // 15 s more rest: the timer moves back by 15 s (never to before its start)
   const addRest = () =>
     updateCycle((c) => {
