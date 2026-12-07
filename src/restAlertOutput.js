@@ -20,6 +20,9 @@ export const getRestVibrate = () => read(VIBRATE_KEY)
 export const setRestVibrate = (on) => write(VIBRATE_KEY, on)
 /** Whether this device can vibrate at all (not iPhone). */
 export const canVibrate = () => typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function'
+/** iPhone, iPad (also iPadOS, which reports itself as a Mac with a touch screen). */
+export const isIOS = () =>
+  typeof navigator !== 'undefined' && (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1))
 
 let audio = null
 function context() {

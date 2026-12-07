@@ -1,5 +1,5 @@
 import Segmented from '../../components/Segmented'
-import { canVibrate, getRestSound, getRestVibrate, playRestAlert, setRestSound, setRestVibrate, unlockRestAlert } from '../../restAlertOutput'
+import { canVibrate, isIOS, getRestSound, getRestVibrate, playRestAlert, setRestSound, setRestVibrate, unlockRestAlert } from '../../restAlertOutput'
 import { useStored } from '../../useStored'
 import ScreenHeader from '../../components/ScreenHeader'
 import { DATE_FORMATS, ROUNDINGS, ROUNDING_MODES, UNITS, dateFormat, rounding, roundingMode, unit } from '../../format'
@@ -72,8 +72,9 @@ export default function Preferences({ onBack }) {
         </div>
         {/* A signal when the rest of a set is over; picking On plays it once, so you hear what it is */}
         <div className="pref">
+          <h3>{t('settings.restTimer')}</h3>
           <div className="row unit-row">
-            <h3>{t('settings.restSound')}</h3>
+            <h3>{t('settings.sound')}</h3>
             <Segmented
               label={t('settings.restSound')}
               options={onOff}
@@ -88,7 +89,7 @@ export default function Preferences({ onBack }) {
             />
           </div>
           <div className="row unit-row">
-            <h3>{t('settings.restVibrate')}</h3>
+            <h3>{t('settings.vibration')}</h3>
             <Segmented
               label={t('settings.restVibrate')}
               options={onOff.map((o) => ({ ...o, disabled: !canVibrate() }))}
@@ -99,7 +100,7 @@ export default function Preferences({ onBack }) {
               }}
             />
           </div>
-          <p className="muted small">{canVibrate() ? t('settings.restAlertHint') : t('settings.restAlertHintNoVibrate')}</p>
+          {!canVibrate() && isIOS() && <p className="muted small">{t('settings.iosNoVibration')}</p>}
         </div>
       </section>
     </div>
