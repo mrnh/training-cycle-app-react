@@ -87,7 +87,7 @@ export default function Preferences({ onBack }) {
               }}
             />
           </div>
-          <div className="row unit-row end">
+          <div className="row unit-row">
             <h3>{t('settings.restVibrate')}</h3>
             <Segmented
               label={t('settings.restVibrate')}
