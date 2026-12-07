@@ -9,6 +9,29 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.46.0 — 2026-12-07 · Extra sessions and a tidier session screen
+
+| Session preview | Extra session | First start |
+|---|---|---|
+| ![A session not started yet as one compact card with a Start an extra session button](docs/screenshots/v0.46.0/preview.jpg) | ![An extra session in progress with the set bar as wide as the cards](docs/screenshots/v0.46.0/extra-session.jpg) | ![The first-start screen with a Restore a backup button](docs/screenshots/v0.46.0/first-start.jpg) |
+
+### Added
+- **Extra sessions**: a workout outside the program. Tap "Start an extra session" under "Start
+  session" on the Session tab. It starts blank (add exercises with "+ Add exercise", each starting
+  from what you did last time) and doesn't count towards the cycle, but its sets count for an
+  exercise's history, progress chart and personal bests. In History it shows as "Extra".
+- **Restore a backup at the first start**: the screen where you choose a program has a "Restore a
+  backup" button, so you can carry on with a cycle in progress.
+
+### Changed
+- **Session not started yet**: one compact card with each exercise's name and planned work, like a
+  finished session in History. The names lead to the exercise, and an exercise you added can be
+  removed there.
+- **Set bar**: as wide as the cards, a little taller, with slightly smaller numbers so they have room.
+- **Exercises out of focus** no longer show their "last time" line.
+- **Cancel session dialog**: the button "Keep session" is now "Continue", and the text reads
+  "Anything entered or adjusted in this session will be discarded."
+
 ## 0.45.0 — 2026-12-06 · A calmer workout screen
 
 | Current exercise | Another exercise in progress |
