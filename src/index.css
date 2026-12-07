@@ -27,7 +27,6 @@
   --text-md: 1rem; /* body, fields, card titles (16px keeps iOS from zooming into fields) */
   --text-lg: 1.375rem; /* screen titles, icons */
   --text-xl: 2rem; /* big numbers and arrows */
-  --text-2xl: 2.5rem; /* the numbers of the set bar during a workout */
   --weight-normal: 400;
   --weight-bold: 600;
 
