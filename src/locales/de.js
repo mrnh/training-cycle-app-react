@@ -97,8 +97,6 @@ export default {
     dateFormat: 'Datumsformat',
     on: 'An',
     off: 'Aus',
-    restSound: 'Pausentimer: Ton',
-    restVibrate: 'Pausentimer: Vibration',
     restTimer: 'Pausentimer',
     sound: 'Ton',
     vibration: 'Vibration',

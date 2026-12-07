@@ -514,6 +514,14 @@ button.icon-action {
 .unit-row { align-items: center; gap: var(--space-3); }
 .unit-row h3 { margin: 0; }
 .unit-row.end { justify-content: flex-end; margin-top: calc(-1 * var(--space-1)); }
+/* Rest timer: two icon buttons; the icon shows the state (crossed out = off) */
+.icon-switches { display: inline-flex; gap: var(--space-2); }
+.icon-switch {
+  display: grid; place-items: center; width: var(--tap); height: var(--tap); padding: 0;
+  border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); color: var(--text);
+}
+.icon-switch[aria-pressed='false'] { background: var(--bg); color: var(--muted); }
+.icon-switch:disabled { opacity: 0.4; }
 /* The backup reminder's switches size to their text, so both fit a phone */
 .reminder .segmented button { min-width: 0; }
 

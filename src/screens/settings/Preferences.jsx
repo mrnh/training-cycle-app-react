@@ -1,3 +1,4 @@
+import { SoundIcon, VibrationIcon } from '../../components/AlertIcons'
 import Segmented from '../../components/Segmented'
 import { canVibrate, isIOS, getRestSound, getRestVibrate, playRestAlert, setRestSound, setRestVibrate, unlockRestAlert } from '../../restAlertOutput'
 import { useStored } from '../../useStored'
@@ -10,7 +11,6 @@ import { LANGUAGE_OPTIONS, getLanguage, t } from '../../i18n'
 export default function Preferences({ onBack }) {
   const [sound, changeSound] = useStored(getRestSound, setRestSound)
   const [vibrate, changeVibrate] = useStored(getRestVibrate, setRestVibrate)
-  const onOff = [{ id: 'on', label: t('settings.on') }, { id: 'off', label: t('settings.off') }]
   return (
     <div className="screen">
       <ScreenHeader title={t('settings.preferences')} backLabel={t('settings.back')} onBack={onBack} />
@@ -70,35 +70,40 @@ export default function Preferences({ onBack }) {
             />
           </div>
         </div>
-        {/* A signal when the rest of a set is over; picking On plays it once, so you hear what it is */}
+        {/* A signal when the rest of a set is over, as two icon switches; turning sound on plays it once, so you hear what it is */}
         <div className="pref">
-          <h3>{t('settings.restTimer')}</h3>
           <div className="row unit-row">
-            <h3>{t('settings.sound')}</h3>
-            <Segmented
-              label={t('settings.restSound')}
-              options={onOff}
-              value={sound ? 'on' : 'off'}
-              onChange={(v) => {
-                changeSound(v === 'on')
-                if (v === 'on') {
-                  unlockRestAlert()
-                  playRestAlert('set')
-                }
-              }}
-            />
-          </div>
-          <div className="row unit-row">
-            <h3>{t('settings.vibration')}</h3>
-            <Segmented
-              label={t('settings.restVibrate')}
-              options={onOff.map((o) => ({ ...o, disabled: !canVibrate() }))}
-              value={vibrate && canVibrate() ? 'on' : 'off'}
-              onChange={(v) => {
-                changeVibrate(v === 'on')
-                if (v === 'on') playRestAlert('set')
-              }}
-            />
+            <h3>{t('settings.restTimer')}</h3>
+            <div className="icon-switches">
+              <button
+                type="button"
+                className="icon-switch"
+                aria-pressed={sound}
+                aria-label={t('settings.sound')}
+                onClick={() => {
+                  changeSound(!sound)
+                  if (!sound) {
+                    unlockRestAlert()
+                    playRestAlert('set')
+                  }
+                }}
+              >
+                <SoundIcon on={sound} />
+              </button>
+              <button
+                type="button"
+                className="icon-switch"
+                aria-pressed={vibrate && canVibrate()}
+                aria-label={t('settings.vibration')}
+                disabled={!canVibrate()}
+                onClick={() => {
+                  changeVibrate(!vibrate)
+                  if (!vibrate) playRestAlert('set')
+                }}
+              >
+                <VibrationIcon on={vibrate && canVibrate()} />
+              </button>
+            </div>
           </div>
           {!canVibrate() && isIOS() && <p className="muted small">{t('settings.iosNoVibration')}</p>}
         </div>
