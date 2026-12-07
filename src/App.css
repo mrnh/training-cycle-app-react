@@ -173,6 +173,8 @@ main.fit { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-pad)); }
 .plan .weeks { flex: 1; min-height: 0; overflow-y: auto; }
 /* The rows keep a fixed spacing, however many weeks the cycle has; a long list scrolls */
 .plan .weeks { gap: var(--space-2); }
+/* The list scrolls (overflow clips), so it keeps 2px of room around the current week's frame shadow */
+.plan .weeks { padding: 2px; margin: -2px; }
 .plan .week { flex: none; padding: var(--space-1) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-lg); }
 /* As in an open session: the current week is framed on a card background, the others fade */
 .plan .week.current { background: var(--card); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
