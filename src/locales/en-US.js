@@ -36,7 +36,6 @@ export default {
     startConfirm: 'Finish it and start',
     noAccessory: 'No accessory work in group {group} yet. Add it in Settings.',
     startExtra: 'Start an extra session',
-    extraEmpty: 'An extra session has no plan. Add the exercises you do.',
     addExercise: '+ Add exercise',
     addExerciseTitle: 'Add exercise',
     sessionNote: 'Session note',

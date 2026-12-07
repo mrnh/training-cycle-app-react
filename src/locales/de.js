@@ -36,7 +36,6 @@ export default {
     startConfirm: 'Beenden und starten',
     noAccessory: 'Noch keine Zusatzübungen in Gruppe {group}. Füge sie in den Einstellungen hinzu.',
     startExtra: 'Zusatzeinheit starten',
-    extraEmpty: 'Eine Zusatzeinheit hat keinen Plan. Füge die Übungen hinzu, die du machst.',
     addExercise: '+ Übung hinzufügen',
     addExerciseTitle: 'Übung hinzufügen',
     sessionNote: 'Notiz zur Einheit',

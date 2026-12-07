@@ -157,8 +157,8 @@ function Draft({ state, cycle, plan, open, onOpenExercise, onFinish, onCancel })
         {secondaries.map((id) => (
           <SecondaryBlock key={id} state={state} cycle={cycle} plan={plan} id={id} open={open} track={track(`${plan.key}:${secondaryKey(id)}`)} />
         ))}
-        {secondaries.length === 0 && (
-          <p className="muted small center">{plan.unplanned ? t('session.extraEmpty') : t('session.noAccessory', { group: plan.group })}</p>
+        {secondaries.length === 0 && !plan.unplanned && (
+          <p className="muted small center">{t('session.noAccessory', { group: plan.group })}</p>
         )}
       </fieldset>}
 
@@ -245,7 +245,7 @@ function Preview({ state, cycle, plan, secondaries, onOpenExercise }) {
   // The name leads to the exercise, like in the catalog
   const title = (id) => <h2><button className="link heading-link" onClick={() => onOpenExercise(id)}>{exerciseName(state, id)}</button></h2>
   if (!mains.length && !secondaries.length)
-    return <p className="muted small center">{plan.unplanned ? t('session.extraEmpty') : t('session.noAccessory', { group: plan.group })}</p>
+    return plan.unplanned ? null : <p className="muted small center">{t('session.noAccessory', { group: plan.group })}</p>
   return (
     <section className="card session-unit">
       {mains.map((p) => {
