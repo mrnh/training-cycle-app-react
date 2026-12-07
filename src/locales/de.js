@@ -50,7 +50,7 @@ export default {
     cancelTitle: 'Diese Einheit verwerfen?',
     cancelMessage: 'Alles, was darin erfasst wurde, wird verworfen und nichts wird im Verlauf gespeichert. Die Einheit bleibt ungestartet.',
     cancelConfirm: 'Einheit verwerfen',
-    cancelKeep: 'Einheit behalten',
+    cancelKeep: 'Weiter',
   },
   reminder: {
     title: 'Zeit für ein Backup',

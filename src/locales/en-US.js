@@ -50,7 +50,7 @@ export default {
     cancelTitle: 'Cancel this session?',
     cancelMessage: 'Everything logged in it is discarded and nothing is saved to History. The session stays unstarted.',
     cancelConfirm: 'Cancel session',
-    cancelKeep: 'Keep session',
+    cancelKeep: 'Continue',
   },
   reminder: {
     title: 'Time for a backup',
