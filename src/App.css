@@ -172,12 +172,12 @@ main.fit { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-pad)); }
 .screen.plan { height: calc(100dvh - var(--tabbar-h) - var(--tabbar-pad)); }
 .plan .weeks { flex: 1; min-height: 0; overflow-y: auto; }
 /* The rows keep a fixed spacing, however many weeks the cycle has; a long list scrolls */
-.plan .weeks { gap: var(--space-2); }
+.plan .weeks { gap: calc(var(--space-3) + 2px); }
 /* The list scrolls (overflow clips), so it keeps 2px of room around the current week's frame shadow */
 .plan .weeks { padding: 2px; margin: -2px; }
-.plan .week { flex: none; padding: var(--space-1) var(--space-3); border: 1px solid transparent; border-radius: var(--radius-lg); }
+.plan .week { flex: none; padding: 0 var(--space-3); border: 0 solid transparent; border-radius: var(--radius-lg); }
 /* As in an open session: the current week is framed on a card background, the others fade */
-.plan .week.current { background: var(--card); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.plan .week.current { padding-block: var(--space-1); border-width: 1px; background: var(--card); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .plan .week:not(.current) { opacity: 0.35; }
 .week-label { display: flex; gap: var(--space-3); align-items: baseline; font-weight: var(--weight-bold); white-space: nowrap; }
 .week-label .muted { font-weight: var(--weight-normal); }
