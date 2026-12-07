@@ -98,7 +98,7 @@ export default function Preferences({ onBack }) {
                 disabled={!canVibrate()}
                 onClick={() => {
                   changeVibrate(!vibrate)
-                  if (!vibrate) playRestAlert('set')
+                  if (!vibrate) navigator.vibrate(200)
                 }}
               >
                 <VibrationIcon on={vibrate && canVibrate()} />
