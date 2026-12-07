@@ -648,12 +648,13 @@ button.link.inline { display: inline; padding: 0; min-height: 0; font-size: inhe
 .progress .grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3 3; }
 .progress .axis { fill: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
 
-/* The set to do next: a full-width bar above the tab bar while an exercise is current (CurrentSetBar) */
+/* The set to do next: a bar above the tab bar, as wide as the cards, while an exercise is current (CurrentSetBar) */
 .current-set-bar {
-  position: fixed; left: 0; right: 0; z-index: 5;
+  position: fixed; left: var(--space-4); right: var(--space-4); z-index: 5;
+  max-width: calc(var(--content-width) - 2 * var(--space-4)); margin-inline: auto;
   bottom: calc(var(--tabbar-h) + var(--tabbar-pad) + var(--space-2)); /* a small gap above the tab bar */
-  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-3);
-  padding: var(--space-4);
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2);
+  padding: var(--space-5) var(--space-3); /* a little taller than the cards' rows, so it stands out */
   /* Outlined in the accent color on all sides, so the tab bar below doesn't melt into it, above all in dark mode */
   background: var(--card); border: 2px solid var(--accent);
   border-radius: var(--radius-md); overflow: hidden; /* the rest progress line along the bottom follows the corners */
@@ -675,7 +676,7 @@ button.link.inline { display: inline; padding: 0; min-height: 0; font-size: inhe
 /* The tick circle stands out from the bar: grey-ish fill, black (white in dark mode) border and number */
 .current-set-bar .bar-check { background: var(--border); border: 2px solid var(--text); color: var(--text); }
 /* Room below the page so the bar doesn't cover its last line */
-body.has-set-bar main { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-pad) + var(--space-4) + 104px); }
+body.has-set-bar main { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-pad) + var(--space-4) + 112px); }
 
 /* "Built in Hamburg" under the version */
 .built-in { display: flex; align-items: center; justify-content: center; gap: var(--space-1); margin-top: calc(var(--space-2) * -1); }
