@@ -9,6 +9,25 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.47.0 — 2026-12-08 · Rest timer alert and a clearer overview
+
+| Overview | Preferences |
+|---|---|
+| ![The overview with the current week framed, the other weeks faded, and its dates shown](docs/screenshots/v0.47.0/overview.jpg) | ![Preferences with the rest timer's sound and vibration as two icon buttons](docs/screenshots/v0.47.0/preferences.jpg) |
+
+### Added
+- **Rest timer alert**: when the rest between sets runs out, the app can beep and vibrate. The last
+  3 seconds are counted down with a tick each second, a different tone signals the start of the next
+  set, and the end of the timer has its own signal. It works while the app is open. Sound and
+  vibration are switched on and off separately in Settings → Preferences, as a speaker and a
+  vibrating phone (crossed out when off). iOS doesn't allow web apps to vibrate; the setting says so.
+
+### Changed
+- **Overview**: the current week (the one with your next unstarted session) is framed like an open
+  exercise, on a white background and with its dates; the other weeks fade and show no dates. The
+  first week says when the cycle started and the last week when it ends.
+- **Empty extra session**: no hint text any more, just "+ Add exercise".
+
 ## 0.46.0 — 2026-12-07 · Extra sessions and a tidier session screen
 
 | Session preview | Extra session | First start |
