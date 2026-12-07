@@ -228,7 +228,7 @@ function lastTimeOf(state, cycle, plan, id) {
 
 /**
  * A session not started yet, as a compact list like a finished one in the History: one card with each
- * exercise's name and planned work, no set toggles. Exercises added to this session can be removed.
+ * exercise's name and planned work, no set toggles and no last-time line. Exercises added to this session can be removed.
  */
 function Preview({ state, cycle, plan, secondaries }) {
   const [confirmDialog, confirm] = useConfirm()
@@ -258,12 +258,10 @@ function Preview({ state, cycle, plan, secondaries }) {
       })}
       {secondaries.map((id) => {
         const pres = sessionEntry(state, cycle, plan, id)
-        const last = lastTimeOf(state, cycle, plan, id)
         return (
           <div className="unit-entry" key={id}>
             <h2>{exerciseName(state, id)}</h2>
             {pres && <Planned sets={pres.sets} reps={pres.reps} weight={pres.weight} bodyweight={isBodyweight(state, id)} />}
-            <p className="muted small">{last ? t('session.lastTime', { session: sessionName(last), summary: setsSummary(last.sets) }) : t('session.firstTime')}</p>
             {isExtra(cycle, plan, id) && <button className="link danger" onClick={() => remove(id)}>{t('common.removeExercise')}</button>}
           </div>
         )
