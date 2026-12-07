@@ -4,6 +4,7 @@ import FinishDialog from '../components/FinishDialog'
 import FinishedWorkout from '../components/FinishedSession'
 import { PrescriptionDialog } from '../components/Groups'
 import Note from '../components/Note'
+import Planned from '../components/Planned'
 import RestTimer from '../components/RestTimer'
 import SetsCard from '../components/SetsCard'
 import useConfirm from '../components/useConfirm'
@@ -147,7 +148,8 @@ function Draft({ state, cycle, plan, open, onFinish, onCancel }) {
     }
   return (
     <>
-      <fieldset className="draft">
+      {!open && <Preview state={state} cycle={cycle} plan={plan} secondaries={secondaries} />}
+      {open && <fieldset className="draft">
         {mains.map((p) => (
           <PrimaryBlock key={p.slot} state={state} cycle={cycle} plan={plan} p={p} open={open} track={track(`${plan.key}:${liftOf(cycle, p)}`)} />
         ))}
@@ -158,9 +160,9 @@ function Draft({ state, cycle, plan, open, onFinish, onCancel }) {
         {secondaries.length === 0 && (
           <p className="muted small center">{plan.unplanned ? t('session.extraEmpty') : t('session.noAccessory', { group: plan.group })}</p>
         )}
-      </fieldset>
+      </fieldset>}
 
-        {/* Outside the (disabled) fieldset: exercises can be added before the session is started too */}
+        {/* Outside the fieldset, so exercises can be added before the session is started too */}
         <button className="add-exercise" onClick={() => setAdding(true)}>
           {t('session.addExercise')}
         </button>
@@ -215,14 +217,65 @@ function PrimaryBlock({ state, cycle, plan, p, open, track }) {
   )
 }
 
-/** Accessory work: prescribed by the group (or when added), with last time for reference. */
-function SecondaryBlock({ state, cycle, plan, id, open, track }) {
+/** The latest earlier time an accessory exercise was done: in an extra session of any kind, else as accessory work; extra sessions done before count too. */
+function lastTimeOf(state, cycle, plan, id) {
   const cycleIdx = state.cycles.length - 1
   const order = plan.unplanned ? Infinity : sessionsOf(cycle).findIndex((s) => s.key === plan.key)
-  // The latest earlier time: in an extra session of any kind, else as accessory work; extra sessions done before count too
-  const last = exerciseHistory(state, id, plan.unplanned ? undefined : 'secondary')
+  return exerciseHistory(state, id, plan.unplanned ? undefined : 'secondary')
     .filter((h) => h.cycle < cycleIdx || (h.cycle === cycleIdx && (h.order < order || h.unplanned)))
     .reduce((a, h) => (!a || (h.date ?? '') >= (a.date ?? '') ? h : a), null)
+}
+
+/**
+ * A session not started yet, as a compact list like a finished one in the History: one card with each
+ * exercise's name and planned work, no set toggles. Exercises added to this session can be removed.
+ */
+function Preview({ state, cycle, plan, secondaries }) {
+  const [confirmDialog, confirm] = useConfirm()
+  const remove = async (id) => {
+    const ok = await confirm({
+      title: t('session.removeTitle', { name: exerciseName(state, id) }),
+      message: t('session.removeMessage'),
+      confirmLabel: t('common.remove'),
+      danger: true,
+    })
+    if (ok) updateCycle((c) => removeExtra(c, plan, id))
+  }
+  const mains = mainLifts(cycle, plan)
+  if (!mains.length && !secondaries.length)
+    return <p className="muted small center">{plan.unplanned ? t('session.extraEmpty') : t('session.noAccessory', { group: plan.group })}</p>
+  return (
+    <section className="card session-unit">
+      {mains.map((p) => {
+        const lift = liftOf(cycle, p)
+        return (
+          <div className="unit-entry" key={p.slot}>
+            <h2>{exerciseName(state, lift)}</h2>
+            <Planned {...mainPrescription(cycle, p)} bodyweight={isBodyweight(state, lift)} />
+            {p.retest && <p className="small">{t('session.retestHint')}</p>}
+          </div>
+        )
+      })}
+      {secondaries.map((id) => {
+        const pres = sessionEntry(state, cycle, plan, id)
+        const last = lastTimeOf(state, cycle, plan, id)
+        return (
+          <div className="unit-entry" key={id}>
+            <h2>{exerciseName(state, id)}</h2>
+            {pres && <Planned sets={pres.sets} reps={pres.reps} weight={pres.weight} bodyweight={isBodyweight(state, id)} />}
+            <p className="muted small">{last ? t('session.lastTime', { session: sessionName(last), summary: setsSummary(last.sets) }) : t('session.firstTime')}</p>
+            {isExtra(cycle, plan, id) && <button className="link danger" onClick={() => remove(id)}>{t('common.removeExercise')}</button>}
+          </div>
+        )
+      })}
+      {confirmDialog}
+    </section>
+  )
+}
+
+/** Accessory work: prescribed by the group (or when added), with last time for reference. */
+function SecondaryBlock({ state, cycle, plan, id, open, track }) {
+  const last = lastTimeOf(state, cycle, plan, id)
   const pres = sessionEntry(state, cycle, plan, id)
   const name = exerciseName(state, id)
   // Added to this session (not part of the group): the sets dialog can remove it, also before the session is started
