@@ -1,4 +1,6 @@
 import Segmented from '../../components/Segmented'
+import { canVibrate, getRestSound, getRestVibrate, playRestAlert, setRestSound, setRestVibrate, unlockRestAlert } from '../../restAlertOutput'
+import { useStored } from '../../useStored'
 import ScreenHeader from '../../components/ScreenHeader'
 import { DATE_FORMATS, ROUNDINGS, ROUNDING_MODES, UNITS, dateFormat, rounding, roundingMode, unit } from '../../format'
 import { update } from '../../store'
@@ -6,6 +8,9 @@ import { LANGUAGE_OPTIONS, getLanguage, t } from '../../i18n'
 
 /** Settings → Preferences: language, weight unit, rounding of planned weights, date format. */
 export default function Preferences({ onBack }) {
+  const [sound, changeSound] = useStored(getRestSound, setRestSound)
+  const [vibrate, changeVibrate] = useStored(getRestVibrate, setRestVibrate)
+  const onOff = [{ id: 'on', label: t('settings.on') }, { id: 'off', label: t('settings.off') }]
   return (
     <div className="screen">
       <ScreenHeader title={t('settings.preferences')} backLabel={t('settings.back')} onBack={onBack} />
@@ -64,6 +69,37 @@ export default function Preferences({ onBack }) {
               onChange={(f) => update((d) => void (d.dateFormat = f))}
             />
           </div>
+        </div>
+        {/* A signal when the rest of a set is over; picking On plays it once, so you hear what it is */}
+        <div className="pref">
+          <div className="row unit-row">
+            <h3>{t('settings.restSound')}</h3>
+            <Segmented
+              label={t('settings.restSound')}
+              options={onOff}
+              value={sound ? 'on' : 'off'}
+              onChange={(v) => {
+                changeSound(v === 'on')
+                if (v === 'on') {
+                  unlockRestAlert()
+                  playRestAlert('set')
+                }
+              }}
+            />
+          </div>
+          <div className="row unit-row end">
+            <h3>{t('settings.restVibrate')}</h3>
+            <Segmented
+              label={t('settings.restVibrate')}
+              options={onOff.map((o) => ({ ...o, disabled: !canVibrate() }))}
+              value={vibrate && canVibrate() ? 'on' : 'off'}
+              onChange={(v) => {
+                changeVibrate(v === 'on')
+                if (v === 'on') playRestAlert('set')
+              }}
+            />
+          </div>
+          <p className="muted small">{canVibrate() ? t('settings.restAlertHint') : t('settings.restAlertHintNoVibrate')}</p>
         </div>
       </section>
     </div>
