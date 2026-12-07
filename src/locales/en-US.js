@@ -48,7 +48,7 @@ export default {
     lastTime: 'Last time ({session}): {summary}',
     firstTime: 'First time, no history yet',
     cancelTitle: 'Cancel this session?',
-    cancelMessage: 'Everything logged in it is discarded and nothing is saved to History. The session stays unstarted.',
+    cancelMessage: 'Anything entered or adjusted in this session will be discarded.',
     cancelConfirm: 'Cancel session',
     cancelKeep: 'Continue',
   },

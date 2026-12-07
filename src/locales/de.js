@@ -48,7 +48,7 @@ export default {
     lastTime: 'Letztes Mal ({session}): {summary}',
     firstTime: 'Erstes Mal, noch kein Verlauf',
     cancelTitle: 'Diese Einheit verwerfen?',
-    cancelMessage: 'Alles, was darin erfasst wurde, wird verworfen und nichts wird im Verlauf gespeichert. Die Einheit bleibt ungestartet.',
+    cancelMessage: 'Alles, was in dieser Einheit eingegeben oder angepasst wurde, wird verworfen.',
     cancelConfirm: 'Einheit verwerfen',
     cancelKeep: 'Fortsetzen',
   },
