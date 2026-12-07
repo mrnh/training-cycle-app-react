@@ -15,7 +15,7 @@ import { t } from '../i18n'
  * correcting a finished one: prescription (and last time) with rest, comment and pen on the
  * right, a toggle per set with its reps@weight underneath, then `children` (the rest timer).
  * `focus` marks the exercise the workout is at ('current') or one that is not ('dimmed': greyed out and cut
- * down to name, plan, a comment and, once a set is ticked, its sets; tapping it calls `onFocus`, which brings
+ * down to name, plan (not the last-time line), a comment and, once a set is ticked, its sets; tapping it calls `onFocus`, which brings
  * everything back; when all its sets are ticked it shrinks to name, sets and comment); without it the card looks as usual. `locked` disables the set toggles (a session not started yet). `sets` are the logged values ({ w, r, done }, null = not entered), one per set; `hints` what an
  * empty value stands for. A `bodyweight` exercise shows and asks for no weight. Where the data lives is up to the callbacks.
  */
@@ -39,7 +39,7 @@ export default function SetsCard({
   const next = focus === 'current' ? sets.findIndex((s) => !s.done) : -1
   const nextReps = next >= 0 ? shown(next).r : null
   const [barTimer, setBarTimer] = useState(null) // the bar's spot for the rest timer's countdown
-  // An exercise the workout is not at is cut down: its name and plan, a comment if there is one, and its sets once any is
+  // An exercise the workout is not at is cut down: its name and plan (without the last-time line), a comment if there is one, and its sets once any is
   // ticked (its progress). Rest time, comment and pen icons, the sets of an untouched exercise and its timer come back
   // when it is tapped and gets the focus.
   const dimmed = focus === 'dimmed'
@@ -73,10 +73,10 @@ export default function SetsCard({
           </span>
         )}
       </div>
-      {!finished && (pres || lastLine) && (
+      {!finished && (pres || (lastLine && !dimmed)) && (
         <div className="card-plan">
           {pres && <Planned sets={pres.sets} reps={pres.reps} weight={pres.weight} perSet={pres.perSet} bodyweight={bodyweight} />}
-          {lastLine && <p className="muted small">{lastLine}</p>}
+          {lastLine && !dimmed && <p className="muted small">{lastLine}</p>}
         </div>
       )}
       {hint && <p className="small">{hint}</p>}
