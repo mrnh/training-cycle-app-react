@@ -43,7 +43,7 @@ export default function Session({ state, sessionKey, onBack, onStartExtra }) {
   const canStart = !record && !isOpen
   const skipped = canStart && !plan.unplanned && unfinishedBefore(cycle, plan).length > 0
   const [dialog, setDialog] = useState(null) // 'finish' | 'start'
-  // A finished workout's exercise name opens that exercise's history on top
+  // An exercise name in a finished workout or in a session not started yet opens that exercise (as in the catalog) on top
   const { top: exerciseOpen, open: openExercise, back: closeExercise } = useScreenStack()
   const unticked = (p) => untickedSets(cycle, p).map((u) => ({ ...u, name: exerciseName(state, u.id) }))
   const finish = () =>
@@ -68,7 +68,7 @@ export default function Session({ state, sessionKey, onBack, onStartExtra }) {
   // Starting finishes an open session first, so that needs a confirmation
   const onStart = () => (active ? setDialog('start') : start())
 
-  const shownExercise = record && exerciseOpen && state.catalog.find((x) => x.id === exerciseOpen.exerciseId)
+  const shownExercise = !isOpen && exerciseOpen && state.catalog.find((x) => x.id === exerciseOpen.exerciseId)
   if (shownExercise) return <ExerciseHistory state={state} ex={shownExercise} backLabel={t('history.backToWorkout')} onBack={closeExercise} />
 
   return (
@@ -93,7 +93,7 @@ export default function Session({ state, sessionKey, onBack, onStartExtra }) {
               {!active && <button className="small-btn" onClick={onStartExtra}>{t('session.startExtra')}</button>}
             </div>
           )}
-          <Draft state={state} cycle={cycle} plan={plan} open={isOpen} onFinish={() => setDialog('finish')} onCancel={cancel} />
+          <Draft state={state} cycle={cycle} plan={plan} open={isOpen} onOpenExercise={(exerciseId) => openExercise({ screen: 'exercise', exerciseId })} onFinish={() => setDialog('finish')} onCancel={cancel} />
         </>
       )}
       {confirmDialog}
@@ -119,7 +119,7 @@ export default function Session({ state, sessionKey, onBack, onStartExtra }) {
  * An unfinished session that isn't open is shown the same way as a preview, with all controls
  * disabled, above a "Start session" button.
  */
-function Draft({ state, cycle, plan, open, onFinish, onCancel }) {
+function Draft({ state, cycle, plan, open, onOpenExercise, onFinish, onCancel }) {
   const secondaries = draftSecondaries(state, cycle, plan)
   const [adding, setAdding] = useState(false)
   // Any catalog exercise not already among this session's accessory work
@@ -148,7 +148,7 @@ function Draft({ state, cycle, plan, open, onFinish, onCancel }) {
     }
   return (
     <>
-      {!open && <Preview state={state} cycle={cycle} plan={plan} secondaries={secondaries} />}
+      {!open && <Preview state={state} cycle={cycle} plan={plan} secondaries={secondaries} onOpenExercise={onOpenExercise} />}
       {open && <fieldset className="draft">
         {mains.map((p) => (
           <PrimaryBlock key={p.slot} state={state} cycle={cycle} plan={plan} p={p} open={open} track={track(`${plan.key}:${liftOf(cycle, p)}`)} />
@@ -228,9 +228,9 @@ function lastTimeOf(state, cycle, plan, id) {
 
 /**
  * A session not started yet, as a compact list like a finished one in the History: one card with each
- * exercise's name and planned work, no set toggles and no last-time line. Exercises added to this session can be removed.
+ * exercise's name (a link to the exercise) and planned work, no set toggles and no last-time line. Exercises added to this session can be removed.
  */
-function Preview({ state, cycle, plan, secondaries }) {
+function Preview({ state, cycle, plan, secondaries, onOpenExercise }) {
   const [confirmDialog, confirm] = useConfirm()
   const remove = async (id) => {
     const ok = await confirm({
@@ -242,6 +242,8 @@ function Preview({ state, cycle, plan, secondaries }) {
     if (ok) updateCycle((c) => removeExtra(c, plan, id))
   }
   const mains = mainLifts(cycle, plan)
+  // The name leads to the exercise, like in the catalog
+  const title = (id) => <h2><button className="link heading-link" onClick={() => onOpenExercise(id)}>{exerciseName(state, id)}</button></h2>
   if (!mains.length && !secondaries.length)
     return <p className="muted small center">{plan.unplanned ? t('session.extraEmpty') : t('session.noAccessory', { group: plan.group })}</p>
   return (
@@ -250,7 +252,7 @@ function Preview({ state, cycle, plan, secondaries }) {
         const lift = liftOf(cycle, p)
         return (
           <div className="unit-entry" key={p.slot}>
-            <h2>{exerciseName(state, lift)}</h2>
+            {title(lift)}
             <Planned {...mainPrescription(cycle, p)} bodyweight={isBodyweight(state, lift)} />
             {p.retest && <p className="small">{t('session.retestHint')}</p>}
           </div>
@@ -260,7 +262,7 @@ function Preview({ state, cycle, plan, secondaries }) {
         const pres = sessionEntry(state, cycle, plan, id)
         return (
           <div className="unit-entry" key={id}>
-            <h2>{exerciseName(state, id)}</h2>
+            {title(id)}
             {pres && <Planned sets={pres.sets} reps={pres.reps} weight={pres.weight} bodyweight={isBodyweight(state, id)} />}
             {isExtra(cycle, plan, id) && <button className="link danger" onClick={() => remove(id)}>{t('common.removeExercise')}</button>}
           </div>
