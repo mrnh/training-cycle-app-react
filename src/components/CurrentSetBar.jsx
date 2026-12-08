@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { setText } from '../history'
 
@@ -11,11 +10,6 @@ import { setText } from '../history'
  * apart from the tab bar in both themes. It goes away once all sets are ticked.
  */
 export default function CurrentSetBar({ set, reps, plus, weight, label, onTick, onSlot }) {
-  // The page gets room below, so the bar doesn't cover its last line
-  useEffect(() => {
-    document.body.classList.add('has-set-bar')
-    return () => document.body.classList.remove('has-set-bar')
-  }, [])
   // The same text as everywhere ("8 @ 20 kg", "5+ reps" without a weight); a long one makes all numbers of the bar smaller together
   const text = setText({ r: plus ? `${reps}+` : reps, w: weight })
   const size = text.length > 12 ? 'is-longest' : text.length > 10 ? 'is-longer' : text.length > 9 ? 'is-long' : ''
@@ -25,6 +19,6 @@ export default function CurrentSetBar({ set, reps, plus, weight, label, onTick, 
       <span className="bar-number bar-set">{text}</span>
       <button className="set-toggle bar-check" aria-label={label} onClick={onTick}>{set}</button>
     </div>,
-    document.body,
+    document.getElementById('bar-slot') ?? document.body,
   )
 }

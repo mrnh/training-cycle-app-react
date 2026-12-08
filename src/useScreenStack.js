@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { scrollPosition, scrollToY } from './scroll'
 
 /*
  * Screens that open on top of one another inside a tab (History → All workouts → one workout),
@@ -21,14 +22,14 @@ export default function useScreenStack() {
   const top = stack.at(-1) ?? null
   const open = (screen) => {
     // Read before scrolling to the top: React applies the update later, when the page is already there
-    const scrollY = window.scrollY
+    const scrollY = scrollPosition()
     setStack((s) => pushScreen(s, screen, scrollY))
-    window.scrollTo(0, 0)
+    scrollToY(0)
   }
   const back = () => {
     if (!top) return
     setStack(popScreen)
-    requestAnimationFrame(() => window.scrollTo(0, top.scrollY))
+    requestAnimationFrame(() => scrollToY(top.scrollY))
   }
   return { top, below: stack.at(-2) ?? null, open, back }
 }

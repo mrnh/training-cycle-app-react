@@ -119,12 +119,15 @@
 
 /* The page sliding out during a back swipe must not widen the page (on body this doesn't stop
    mobile browsers from widening the viewport) */
-#root { overflow-x: clip; }
+/* The page itself never scrolls: #root is exactly the screen, a column of the scrolling content
+   (main), the bars (update, set) and the tab bar, so the bars can't be lifted or dragged along by iOS
+   (e.g. after the keyboard closes). Only main scrolls (see scroll.js). */
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+#root { height: 100dvh; display: flex; flex-direction: column; overflow: clip; }
 
 body {
   margin: 0;
   background: var(--bg);
-  min-height: 100dvh;
 }
 
 button, input, select, textarea { font: inherit; color: inherit; }

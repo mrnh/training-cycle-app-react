@@ -12,6 +12,7 @@ import { fmtDate } from '../format'
 import { cycleAborted, cycleRange, programName, programOf, sessionsPerWeekText } from '../plan'
 import { currentCycle } from '../store'
 import { t } from '../i18n'
+import { scrollToY } from '../scroll'
 
 /**
  * The Settings tab: an overview of the current cycle and a card for each subscreen. Each subscreen
@@ -24,7 +25,7 @@ export default function Settings({ state }) {
   const [subScreen, setSubScreen] = useState(null) // 'cycle' | 'groups' | 'exercises' | 'data' | 'appearance' | 'preferences' | null
   const show = (screen) => {
     setSubScreen(screen)
-    window.scrollTo(0, 0)
+    scrollToY(0)
   }
   const back = () => show(null)
 

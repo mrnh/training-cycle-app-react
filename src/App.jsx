@@ -14,6 +14,7 @@ import Settings from './screens/Settings'
 import Setup from './screens/Setup'
 import { currentCycle, update, useStore } from './store'
 import { t } from './i18n'
+import { scrollPosition, scrollToY } from './scroll'
 
 const TABS = [
   { id: 'overview' },
@@ -72,7 +73,9 @@ export default function App() {
   if (state === null)
     return (
       <>
-        <Setup />
+        <main>
+          <Setup />
+        </main>
         <UpdatePrompt />
       </>
     )
@@ -85,17 +88,17 @@ export default function App() {
   const selectedOk = selected && (!isUnplannedKey(selected) || cycle.active?.key === selected || !!cycle.finished[selected])
   const sessionKey = (selectedOk && selected) || upcoming()
   const openSession = (key) => {
-    setBackStack((s) => [...s, { tab, selected: tab === 'session' ? sessionKey : selected, scrollY: window.scrollY }])
+    setBackStack((s) => [...s, { tab, selected: tab === 'session' ? sessionKey : selected, scrollY: scrollPosition() }])
     setSelected(key)
     setTab('session')
-    window.scrollTo(0, 0)
+    scrollToY(0)
   }
   // A workout outside the program: opened right away, as an open session
   const startExtra = () => {
     const key = nextUnplannedKey(cycle)
     update((d) => startSession(d, currentCycle(d), unplannedPlan(key)))
     setSelected(key)
-    window.scrollTo(0, 0)
+    scrollToY(0)
   }
   // Back to the screen the session was opened from, at the same scroll position
   const goBack = () => {
@@ -103,7 +106,7 @@ export default function App() {
     setBackStack((s) => s.slice(0, -1))
     setSelected(last.selected)
     setTab(last.tab)
-    requestAnimationFrame(() => window.scrollTo(0, last.scrollY))
+    requestAnimationFrame(() => scrollToY(last.scrollY))
   }
   const switchTab = (id) => {
     setBackStack([])
@@ -111,7 +114,7 @@ export default function App() {
     if (id === 'session') setSelected(upcoming())
     setTab(id)
     setTabTaps((n) => n + 1)
-    window.scrollTo(0, 0)
+    scrollToY(0)
   }
 
   return (
@@ -130,6 +133,8 @@ export default function App() {
         {tab === 'settings' && <Settings key={tabTaps} state={state} />}
       </main>
       <UpdatePrompt />
+      {/* Where the set bar of an open exercise goes (CurrentSetBar), between the content and the tab bar */}
+      <div id="bar-slot" />
       {/* While a workout is open on the Session tab, the bar steps back so it distracts less */}
       <nav className={`tabbar ${tab === 'session' && cycle.active ? 'is-dimmed' : ''}`}>
         {TABS.map((tb) => (

@@ -6,6 +6,7 @@ import ScreenHeader from '../components/ScreenHeader'
 import Chevron from '../components/Chevron'
 import Sheet from '../components/Sheet'
 import { getLanguage, t } from '../i18n'
+import { scrollToY } from '../scroll'
 
 /**
  * The exercise catalog, a sub-screen of Settings (with a + that opens a dialog to add exercises). Main lifts and
@@ -18,7 +19,7 @@ export default function Exercises({ state, onBack, title = t('exercises.catalog'
   const [adding, setAdding] = useState(false)
   const show = (id) => {
     setDetail(id)
-    window.scrollTo(0, 0)
+    scrollToY(0)
   }
 
   const ex = state.catalog.find((e) => e.id === detail)

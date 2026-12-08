@@ -11,6 +11,7 @@ import { cycleAborted, cycleEnd, cycleStarted, isFinished, mainLiftsError, progr
 import { abortCycle, activeSession } from '../../session'
 import { currentCycle, update, updateCycle } from '../../store'
 import { t } from '../../i18n'
+import { scrollToY } from '../../scroll'
 
 /**
  * Settings → Current cycle: program and dates, progress, the main lifts (editable until the first
@@ -134,7 +135,7 @@ export default function CurrentCycle({ state, onBack, onEditGroups }) {
             className="new-cycle"
             onClick={() => {
               setNewCycleOpen(true)
-              window.scrollTo(0, 0)
+              scrollToY(0)
             }}
           >
             {t('cycle.startNew')}

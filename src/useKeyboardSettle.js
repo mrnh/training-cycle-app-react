@@ -11,23 +11,24 @@ function displaced() {
   const bar = document.querySelector('.tabbar')
   const vv = window.visualViewport
   if (!bar || !vv || vv.scale > 1.01 || typing()) return false
+  // The window itself never scrolls (only main does), so any scroll or pan of it is iOS's keyboard leftover
+  if (window.scrollY > 0.5 || vv.offsetTop > 0.5) return true
   return Math.abs(bar.getBoundingClientRect().bottom - (vv.offsetTop + vv.height)) > TOLERANCE
 }
 
-/** Lay the bars out again: hide and show them, and nudge the page by a pixel and back so iOS recomputes its viewport. */
+/** Lay the bars out again: hide and show them and put the window back at 0, 0, where it always belongs. */
 function relayout() {
   const bars = [...document.querySelectorAll(BARS)]
   bars.forEach((bar) => { bar.style.display = 'none' })
   void document.body.offsetHeight
   bars.forEach((bar) => { bar.style.display = '' })
-  const { scrollX, scrollY } = window
-  window.scrollTo(scrollX, scrollY + 1)
-  window.scrollTo(scrollX, scrollY)
+  window.scrollTo(0, 0)
 }
 
 /**
  * iOS Safari/PWA sometimes leaves `position: fixed` bars (tab bar, set bar) lifted by the height of
- * the keyboard after it closes, or lets them ride along with the scrolling page. The bars' place is
+ * the keyboard after it closes, or lets them ride along with the scrolling page. The bars no longer scroll with the page (only the
+ * content area does), which prevents most of it; as a safety net their place is
  * checked whenever the keyboard may have closed (a field loses focus, the visual viewport changes),
  * when scrolling or touching has stopped, and when the app comes back to the front; if the tab bar
  * isn't at the bottom of the visible area, the bars are laid out again, a few times if need be.

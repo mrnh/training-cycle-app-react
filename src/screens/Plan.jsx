@@ -7,6 +7,7 @@ import { currentCycle } from '../store'
 import BackupReminder from '../components/BackupReminder'
 import StartCycle from '../components/StartCycle'
 import { t } from '../i18n'
+import { scrollToY } from '../scroll'
 
 export default function Plan({ state, onOpen }) {
   const cycle = currentCycle(state)
@@ -43,7 +44,7 @@ export default function Plan({ state, onOpen }) {
           state={state}
           onStart={(numbers) => {
             setStarting(numbers)
-            window.scrollTo(0, 0)
+            scrollToY(0)
           }}
         />
       )}

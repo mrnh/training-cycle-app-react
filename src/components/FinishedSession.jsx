@@ -9,6 +9,7 @@ import { todayIso, unit } from '../format'
 import { groupSets, setText, setsSummary } from '../history'
 import { update } from '../store'
 import { t } from '../i18n'
+import { scrollToY } from '../scroll'
 
 /**
  * A finished workout (of any cycle), shown from its permanent record. "Edit" turns the same
@@ -60,7 +61,7 @@ export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExer
 
   const toggleEditing = () => {
     setEditing(!editing)
-    if (editing) window.scrollTo(0, 0)
+    if (editing) scrollToY(0)
   }
 
   return (

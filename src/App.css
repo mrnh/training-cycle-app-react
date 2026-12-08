@@ -1,11 +1,15 @@
 /* Layout and components. All sizes, colours, weights and spacing come from the tokens in
    index.css; the only raw numbers left are component geometry (grid columns, bar heights). */
 
+/* The scrolling content; its screens keep the column width */
 main {
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding-bottom: calc(var(--tabbar-h) + var(--tabbar-pad) + var(--space-4));
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
 }
+main > * { max-width: var(--content-width); margin-inline: auto; }
 
 .screen {
   padding: calc(var(--space-4) + env(safe-area-inset-top)) var(--space-4) var(--space-4);
@@ -168,8 +172,9 @@ textarea.note { resize: vertical; min-height: 0; }
 /* Swipe back (useEdgeSwipeBack): the page follows the finger with a shadow on its left edge */
 main.swiping { background: var(--bg); box-shadow: -8px 0 24px rgb(0 0 0 / 0.18); }
 
-main.fit { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-pad)); }
-.screen.plan { height: calc(100dvh - var(--tabbar-h) - var(--tabbar-pad)); }
+/* The overview fills the screen exactly; its week list scrolls on its own */
+main.fit { display: flex; flex-direction: column; overflow: hidden; }
+main.fit > .screen.plan { flex: 1; min-height: 0; width: 100%; }
 .plan .weeks { flex: 1; min-height: 0; overflow-y: auto; }
 /* The rows keep a fixed spacing, however many weeks the cycle has; a long list scrolls */
 .plan .weeks { gap: calc(var(--space-3) + 2px); }
@@ -296,10 +301,7 @@ button.comment-btn {
 
 /* Tab bar */
 .tabbar {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  flex: none;
   display: flex;
   justify-content: center;
   background: var(--card);
@@ -578,9 +580,8 @@ button.sort-btn::after { content: ''; position: absolute; inset: -8px; }
 
 /* New version downloaded: bar just above the tab bar */
 .update-bar {
-  position: fixed; left: var(--space-3); right: var(--space-3);
-  bottom: calc(var(--tabbar-h) + var(--tabbar-pad) + var(--space-2));
-  max-width: calc(var(--content-width) - 2 * var(--space-3)); margin: 0 auto;
+  flex: none; width: calc(100% - 2 * var(--space-3));
+  max-width: calc(var(--content-width) - 2 * var(--space-3)); margin: var(--space-2) auto 0;
   display: flex; align-items: center; justify-content: space-between; gap: var(--space-3);
   padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
   background: var(--card); border: 1px solid var(--accent); border-radius: var(--radius-lg);
@@ -663,9 +664,8 @@ button.link.inline { display: inline; padding: 0; min-height: 0; font-size: inhe
 
 /* The set to do next: a bar above the tab bar, as wide as the cards, while an exercise is current (CurrentSetBar) */
 .current-set-bar {
-  position: fixed; left: var(--space-4); right: var(--space-4); z-index: 5;
-  max-width: calc(var(--content-width) - 2 * var(--space-4)); margin-inline: auto;
-  bottom: calc(var(--tabbar-h) + var(--tabbar-pad) + var(--space-2)); /* a small gap above the tab bar */
+  width: calc(100% - 2 * var(--space-4));
+  max-width: calc(var(--content-width) - 2 * var(--space-4)); margin: var(--space-2) auto; /* a small gap above the tab bar */
   display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--space-2);
   padding: var(--space-5) var(--space-3); /* a little taller than the cards' rows, so it stands out */
   /* Outlined in the accent color on all sides, so the tab bar below doesn't melt into it, above all in dark mode */
@@ -688,8 +688,6 @@ button.link.inline { display: inline; padding: 0; min-height: 0; font-size: inhe
 .current-set-bar .bar-check { flex: none; width: 56px; font-size: var(--text-lg); }
 /* The tick circle stands out from the bar: grey-ish fill, black (white in dark mode) border and number */
 .current-set-bar .bar-check { background: var(--border); border: 2px solid var(--text); color: var(--text); }
-/* Room below the page so the bar doesn't cover its last line */
-body.has-set-bar main { padding-bottom: calc(var(--tabbar-h) + var(--tabbar-pad) + var(--space-4) + 112px); }
 
 /* "Built in Hamburg" under the version */
 .built-in { display: flex; align-items: center; justify-content: center; gap: var(--space-1); margin-top: calc(var(--space-2) * -1); }
