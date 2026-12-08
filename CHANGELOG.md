@@ -9,6 +9,20 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.48.0 — 2026-12-08 · Bars that stay put
+
+| Session |
+|---|
+| ![An open session with the set bar and the tab bar fixed at the bottom, only the cards scrolling](docs/screenshots/v0.48.0/session.jpg) |
+
+### Fixed
+- **Tab bar and set bar on iPhone**: after editing a weight or reps, iOS could leave both bars lifted
+  into the middle of the screen, scrolling along with the cards. Only the content area scrolls now,
+  and the bars are part of the layout below it, so there is nothing for iOS to move.
+
+### Changed
+- **Update bar**: sits in the same place, between the content and the tab bar.
+
 ## 0.47.0 — 2026-12-08 · Rest timer alert and a clearer overview
 
 | Overview | Preferences |
