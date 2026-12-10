@@ -1,7 +1,7 @@
 # Training Cycle App
 
-A mobile-first React app for strength training cycles: pick a program, enter your main lifts
-and numbers, and log every session. It comes with four programs, each with its own plan:
+A mobile-first React app to help plan and log strength training cycles: pick a program, enter your main lifts
+and numbers, and the app calculates you individual plan. During sessions, a simple UI highlights repetitions, weights and rest times. Full history of logged exercises, with progress and PR tracking. As of now, four training programs are included:
 
 - **Russian Masters Program:** 9 weeks, three sessions a week, squat, bench press and deadlift
 - **Russian Squat Program:** the same idea for a single lift, 18 sessions in 6 to 9 weeks
