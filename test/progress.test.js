@@ -64,6 +64,9 @@ describe('how a set is written', () => {
   it('always as reps @ weight unit, with spaces, like the plans and summaries', () => {
     expect(setText({ w: 20, r: 8 })).toBe('8 @ 20 kg')
     expect(setText({ w: 142.5, r: 10 })).toBe('10 @ 142.5 kg')
+    expect(setText({ w: 0, r: 1 })).toBe('1 rep')
+    expect(setText({ w: 0, r: 10 })).toBe('10 reps')
+    expect(setText({ w: 0 })).toBe('– reps')
     expect(setText({ w: 46, r: '5+' })).toBe('5+ @ 46 kg')
     expect(setsSummary([{ w: 80, r: 2 }, { w: 80, r: 2 }])).toBe('2×2 @ 80 kg')
   })
@@ -72,7 +75,7 @@ describe('how a set is written', () => {
   })
   it('without a weight (bodyweight) it is just the reps', () => {
     expect(setText({ w: 0, r: 12 })).toBe('12 reps')
-    expect(setText({ w: null, r: 1 })).toBe('1 reps')
+    expect(setText({ w: null, r: 1 })).toBe('1 rep')
   })
 })
 

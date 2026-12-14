@@ -284,7 +284,7 @@ export default {
     up: '{label} up',
   },
   format: {
-    reps: '{value} reps',
+    reps: { one: '{value} rep', other: '{value} reps' },
     sessionName: 'Session {week}.{session}',
     unplannedName: 'Extra session',
   },

@@ -284,7 +284,7 @@ export default {
     up: '{label} erhöhen',
   },
   format: {
-    reps: '{value} Wdh.',
+    reps: { one: '{value} Wdh.', other: '{value} Wdh.' },
     sessionName: 'Einheit {week}.{session}',
     unplannedName: 'Zusatzeinheit',
   },

@@ -66,12 +66,15 @@ export function bestByReps(history, maxReps = 5) {
   return best
 }
 
+/** "1 rep", "10 reps": singular only for exactly one (a range like "8-10" or "3×1" is plural). */
+const repsLabel = (value) => t('format.reps', { value, count: value === '1' || value === 1 ? 1 : 2 })
+
 /**
  * One set as reps@weight: 8 reps at 15 kg -> "8@15kg" ("8@15" with `withUnit` false, for the
  * narrow spot under a set toggle). Without external weight (0 or empty) it's just the reps: "10 reps".
  */
 export const setText = (s, withUnit = true) =>
-  s.w ? `${s.r ?? '–'} @ ${fmt(s.w)}${withUnit ? ` ${unit()}` : ''}` : t('format.reps', { value: s.r ?? '–' })
+  s.w ? `${s.r ?? '–'} @ ${fmt(s.w)}${withUnit ? ` ${unit()}` : ''}` : repsLabel(s.r ?? '–')
 /**
  * Compact summary of done sets for "Last time". Consecutive sets with the same weight form a
  * group (order is kept, so 40, 45, 40 kg are three groups). A group with equal reps is "3×10",
@@ -97,7 +100,7 @@ export function setsSummary(sets) {
     return r.every((x) => x === r[0]) ? `${r.length}×${r[0]}` : r.join('-')
   }
   const bodyweightOnly = groups.length === 1 && groups[0].w === 0
-  if (bodyweightOnly) return t('format.reps', { value: repsText(groups[0].reps) })
+  if (bodyweightOnly) return repsLabel(repsText(groups[0].reps))
   return groups.map((g) => `${repsText(g.reps)} @ ${fmt(g.w)} ${unit()}`).join(', ')
 }
 
