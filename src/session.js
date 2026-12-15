@@ -71,6 +71,18 @@ export function draftSecondaries(state, cycle, plan) {
   return ids
 }
 
+/**
+ * The accessory exercises of a session in the order of its group, the ones moved away kept in
+ * their place (they stay where they were planned, greyed out): [{ id, away }], then the added ones.
+ */
+export function draftSlots(state, cycle, plan) {
+  const ids = draftSecondaries(state, cycle, plan)
+  const away = movedOut(cycle, plan).map((m) => m.id)
+  const groupIds = groupList(state, programOf(cycle), plan.group).map((e) => e.id)
+  const inGroup = groupIds.filter((id) => ids.includes(id) || away.includes(id))
+  return [...inGroup, ...ids.filter((id) => !groupIds.includes(id))].map((id) => ({ id, away: away.includes(id) }))
+}
+
 /** The permanent record of a session, built from its draft. */
 export function buildRecord(state, cycle, plan, finishedAt) {
   // Main lifts: every set is kept (ticked or not); an untouched set stands for the prescription

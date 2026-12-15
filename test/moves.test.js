@@ -4,7 +4,7 @@ import { movedIn, movedOut, moveExercise, moveTargets, undoMove } from '../src/m
 import { exerciseHistory } from '../src/history'
 import { initialState } from '../src/newData'
 import { sessionsOf, unplannedPlan } from '../src/plan'
-import { cancelSession, draftSecondaries, finishSession, secondaryKey, setKey, startSession } from '../src/session'
+import { cancelSession, draftSecondaries, draftSlots, finishSession, secondaryKey, setKey, startSession } from '../src/session'
 
 /** A fresh cycle with "dips" in group A (session 1.1) and "pullups" in group B (1.2). */
 function fresh() {
@@ -185,5 +185,20 @@ describe('moves: findings of the review', () => {
     expect(cycle.moves).toEqual([{ id: 'dips', from: s1.key, to: s2.key }, { id: 'dips', from: s4.key, to: w2s2.key }])
     undoMove(cycle, 'dips', s4.key)
     expect(cycle.moves).toEqual([{ id: 'dips', from: s1.key, to: s2.key }])
+  })
+})
+
+describe('moves: slots of a session', () => {
+  it('keep a moved-away exercise in its place in the group, flagged, then the added ones', () => {
+    const { state, cycle, s1, s2 } = fresh()
+    state.groups[cycle.program][s1.group].push({ id: 'v-ups', sets: 3, reps: 10, weight: 0, rest: 60 })
+    cycle.extras = { [s1.key]: [{ id: 'tuck-ups', sets: 3, reps: 10, weight: 0, rest: 60 }] }
+    cycle.moves = [{ id: 'dips', from: s1.key, to: s2.key }]
+    expect(draftSlots(state, cycle, s1)).toEqual([
+      { id: 'dips', away: true },
+      { id: 'v-ups', away: false },
+      { id: 'tuck-ups', away: false },
+    ])
+    expect(draftSlots(state, cycle, s2)).toEqual([{ id: 'pullups', away: false }, { id: 'dips', away: false }])
   })
 })

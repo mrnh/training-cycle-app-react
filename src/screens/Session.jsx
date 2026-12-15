@@ -8,12 +8,12 @@ import Planned from '../components/Planned'
 import RestTimer from '../components/RestTimer'
 import SetsCard from '../components/SetsCard'
 import useConfirm from '../components/useConfirm'
-import { isBodyweight, isExtra, movedFrom, restOf, sessionEntry, exerciseName } from '../exercises'
+import { groupEntry, isBodyweight, isExtra, movedFrom, restOf, sessionEntry, exerciseName } from '../exercises'
 import { finishedDate, todayIso } from '../format'
 import { exerciseHistory, setsSummary } from '../history'
 import { moveExercise, moveTargets, movedOut, undoMove } from '../moves'
 import { sessionName, liftOf, mainLifts, parseKey, sessionPlan, sessionsOf, mainPrescription, isUnplannedKey, unplannedPlan } from '../plan'
-import { activeSession, cancelSession, removeExtra, draftSecondaries, finishSession, secondaryKey, setKey, startSession, unfinishedBefore, untickedSets } from '../session'
+import { activeSession, cancelSession, removeExtra, draftSecondaries, draftSlots, finishSession, secondaryKey, setKey, startSession, unfinishedBefore, untickedSets } from '../session'
 import { currentCycle, update, updateCycle } from '../store'
 import ScreenHeader from '../components/ScreenHeader'
 import SessionTimer from '../components/SessionTimer'
@@ -122,9 +122,10 @@ export default function Session({ state, sessionKey, onBack, onStartExtra }) {
  */
 function Draft({ state, cycle, plan, open, onOpenExercise, onFinish, onCancel }) {
   const secondaries = draftSecondaries(state, cycle, plan)
+  const slots = draftSlots(state, cycle, plan)
   const [adding, setAdding] = useState(false)
   // Any catalog exercise not already among this session's accessory work
-  const choices = state.catalog.filter((e) => !secondaries.includes(e.id))
+  const choices = state.catalog.filter((e) => !slots.some((s) => s.id === e.id))
   // An extra session starts an exercise from what was done last time: its sets, and the reps and weight of the last one
   const lastTime = (id) => {
     const last = exerciseHistory(state, id).at(-1)
@@ -149,26 +150,23 @@ function Draft({ state, cycle, plan, open, onOpenExercise, onFinish, onCancel })
     }
   return (
     <>
-      {!open && <Preview state={state} cycle={cycle} plan={plan} secondaries={secondaries} onOpenExercise={onOpenExercise} />}
+      {!open && <Preview state={state} cycle={cycle} plan={plan} slots={slots} onOpenExercise={onOpenExercise} />}
       {open && <fieldset className="draft">
         {mains.map((p) => (
           <PrimaryBlock key={p.slot} state={state} cycle={cycle} plan={plan} p={p} open={open} track={track(`${plan.key}:${liftOf(cycle, p)}`)} />
         ))}
 
-        {secondaries.map((id) => (
-          <SecondaryBlock key={id} state={state} cycle={cycle} plan={plan} id={id} open={open} track={track(`${plan.key}:${secondaryKey(id)}`)} />
-        ))}
-        {secondaries.length === 0 && !plan.unplanned && (
+        {slots.map(({ id, away }) =>
+          away ? (
+            <MovedAway key={id} state={state} cycle={cycle} plan={plan} id={id} />
+          ) : (
+            <SecondaryBlock key={id} state={state} cycle={cycle} plan={plan} id={id} open={open} track={track(`${plan.key}:${secondaryKey(id)}`)} />
+          ),
+        )}
+        {slots.length === 0 && !plan.unplanned && (
           <p className="muted small center">{t('session.noAccessory', { group: plan.group })}</p>
         )}
       </fieldset>}
-
-        {movedOut(cycle, plan).map((m) => (
-          <p className="muted small moved-out" key={m.id}>
-            {t('session.movedTo', { name: exerciseName(state, m.id), session: sessionName(parseKey(m.to)) })}{' '}
-            <button className="link inline" onClick={() => updateCycle((c) => undoMove(c, m.id, m.from))}>{t('session.undoMove')}</button>
-          </p>
-        ))}
 
         {/* Outside the fieldset, so exercises can be added before the session is started too */}
         <button className="add-exercise" onClick={() => setAdding(true)}>
@@ -238,7 +236,7 @@ function lastTimeOf(state, cycle, plan, id) {
  * A session not started yet, as a compact list like a finished one in the History: one card with each
  * exercise's name (a link to the exercise) and planned work, no set toggles and no last-time line. Exercises added to this session can be removed.
  */
-function Preview({ state, cycle, plan, secondaries, onOpenExercise }) {
+function Preview({ state, cycle, plan, slots, onOpenExercise }) {
   const [confirmDialog, confirm] = useConfirm()
   const remove = async (id) => {
     const ok = await confirm({
@@ -252,7 +250,7 @@ function Preview({ state, cycle, plan, secondaries, onOpenExercise }) {
   const mains = mainLifts(cycle, plan)
   // The name leads to the exercise, like in the catalog
   const title = (id) => <h2><button className="link heading-link" onClick={() => onOpenExercise(id)}>{exerciseName(state, id)}</button></h2>
-  if (!mains.length && !secondaries.length)
+  if (!mains.length && !slots.length)
     return plan.unplanned ? null : <p className="muted small center">{t('session.noAccessory', { group: plan.group })}</p>
   return (
     <section className="card session-unit">
@@ -266,7 +264,8 @@ function Preview({ state, cycle, plan, secondaries, onOpenExercise }) {
           </div>
         )
       })}
-      {secondaries.map((id) => {
+      {slots.map(({ id, away }) => {
+        if (away) return <MovedAway key={id} state={state} cycle={cycle} plan={plan} id={id} compact />
         const pres = sessionEntry(state, cycle, plan, id)
         return (
           <div className="unit-entry" key={id}>
@@ -280,6 +279,23 @@ function Preview({ state, cycle, plan, secondaries, onOpenExercise }) {
       {confirmDialog}
     </section>
   )
+}
+
+/** An exercise moved to a later session: stays where it was planned, greyed out, with the way back. */
+function MovedAway({ state, cycle, plan, id, compact }) {
+  const move = movedOut(cycle, plan).find((m) => m.id === id)
+  const pres = groupEntry(state, cycle, plan.group, id)
+  const body = (
+    <>
+      <h2>{exerciseName(state, id)}</h2>
+      {pres && <Planned sets={pres.sets} reps={pres.reps} weight={pres.weight} bodyweight={isBodyweight(state, id)} />}
+      <p className="small">
+        {t('session.movedAway', { session: sessionName(parseKey(move.to)) })}{' '}
+        <button className="link inline" onClick={() => updateCycle((c) => undoMove(c, id, move.from))}>{t('session.undoMove')}</button>
+      </p>
+    </>
+  )
+  return compact ? <div className="unit-entry moved-away">{body}</div> : <section className="card moved-away">{body}</section>
 }
 
 /** Accessory work: prescribed by the group (or when added), with last time for reference. */

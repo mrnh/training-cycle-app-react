@@ -59,6 +59,7 @@ export default function History({ state }) {
         <ScreenHeader title={t('history.allWorkouts')} backLabel={t('history.backToHistory')} onBack={back} />
         <div className="card history-card">
           <WorkoutTable
+            state={state}
             workouts={oldestFirst ? [...newestFirst].reverse() : newestFirst}
             current={current}
             onOpen={openWorkout}
@@ -84,7 +85,7 @@ export default function History({ state }) {
         <p className="muted small center">{t('history.none')}</p>
       ) : (
         <div className="card history-card">
-          <WorkoutTable workouts={newestFirst.slice(0, RECENT)} current={current} onOpen={openWorkout} />
+          <WorkoutTable state={state} workouts={newestFirst.slice(0, RECENT)} current={current} onOpen={openWorkout} />
           <button className="link show-all" onClick={() => open({ screen: 'workouts' })}>
             {t('history.showAll')}
           </button>
@@ -185,7 +186,7 @@ function PickDialog({ state, mainIds, picked, onClose }) {
 }
 
 /** Workouts as a table, each one tappable as a whole; `sort` goes in the header's last cell. */
-function WorkoutTable({ workouts, current, onOpen, sort }) {
+function WorkoutTable({ state, workouts, current, onOpen, sort }) {
   return (
     <table className="history-table">
       <thead>
@@ -201,7 +202,7 @@ function WorkoutTable({ workouts, current, onOpen, sort }) {
       </thead>
       {workouts.map((w) => {
         const { cycle, plan, record } = w
-        const rows = workoutRows(record)
+        const rows = workoutRows(record, plan, state.cycles[cycle].finished)
         const open = () => onOpen(w)
         // Each workout is its own row group, so it can be tapped as a whole
         return (
@@ -228,7 +229,7 @@ function WorkoutTable({ workouts, current, onOpen, sort }) {
                 )}
                 <td className="check">
                   <span className={r.status} aria-label={t(`history.status.${r.status}`)}>
-                    {r.status === 'none' ? '✗' : '✓'}
+                    {r.status === 'none' ? '✗' : r.status.startsWith('moved') ? '→' : '✓'}
                   </span>
                 </td>
                 <td className="name">{r.name}</td>
@@ -251,7 +252,7 @@ function WorkoutTable({ workouts, current, onOpen, sort }) {
 // red ✗ nothing done at all
 
 /** The rows of one workout: main lifts, the accessory group, then exercises added during it. */
-function workoutRows(record) {
+function workoutRows(record, plan, finished) {
   const main = record.entries.filter((e) => e.kind === 'main')
   const group = record.entries.filter((e) => e.kind === 'secondary' && !e.added)
   const added = record.entries.filter((e) => e.kind === 'secondary' && e.added)
@@ -262,6 +263,11 @@ function workoutRows(record) {
     ...main.map((e) => row(e, 'm')),
     ...(group.length ? [{ key: 'group', name: t('history.accessoryGroup', { group: record.group }), status: status(group) }] : []),
     ...added.map((e) => row(e, 'a')),
+    // Moved to a later session: stays here with an arrow, yellow until it was done there, then green
+    ...(record.movedOut ?? []).map((m) => {
+      const entry = finished[m.to]?.entries.find((e) => e.exerciseId === m.exerciseId && e.movedFrom === plan.key)
+      return { key: `mv-${m.exerciseId}`, name: m.name, status: entry && !entryNotDone(entry) ? 'moved-done' : 'moved' }
+    }),
   ]
 }
 
