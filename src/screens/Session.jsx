@@ -166,7 +166,7 @@ function Draft({ state, cycle, plan, open, onOpenExercise, onFinish, onCancel })
         {movedOut(cycle, plan).map((m) => (
           <p className="muted small moved-out" key={m.id}>
             {t('session.movedTo', { name: exerciseName(state, m.id), session: sessionName(parseKey(m.to)) })}{' '}
-            <button className="link inline" onClick={() => updateCycle((c) => undoMove(c, m.id))}>{t('session.undoMove')}</button>
+            <button className="link inline" onClick={() => updateCycle((c) => undoMove(c, m.id, m.from))}>{t('session.undoMove')}</button>
           </p>
         ))}
 

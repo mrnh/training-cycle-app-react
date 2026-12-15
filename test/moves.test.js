@@ -102,7 +102,7 @@ describe('moves: rules and operations', () => {
     const { state, cycle, s1, s2 } = fresh()
     open(state, cycle, s1)
     moveExercise(cycle, s1, 'dips', s2.key)
-    undoMove(cycle, 'dips')
+    undoMove(cycle, 'dips', s1.key)
     expect(cycle.moves).toEqual([])
     expect(draftSecondaries(state, cycle, s1)).toEqual(['dips'])
   })
@@ -146,5 +146,44 @@ describe('moves: records', () => {
     const history = exerciseHistory(state, 'dips')
     expect(history).toHaveLength(1)
     expect(history[0].date).toBe('2026-12-04')
+  })
+})
+
+describe('moves: findings of the review', () => {
+  const open = (state, cycle, plan) => startSession(state, cycle, plan, new Date('2026-12-02T10:00:00Z'))
+
+  it('does not move an exercise with a comment, and drops a changed set count when moving', () => {
+    const { state, cycle, s1, s2 } = fresh()
+    open(state, cycle, s1)
+    cycle.notes[`${s1.key}:${secondaryKey('dips')}`] = 'shoulder hurts'
+    expect(moveTargets(state, cycle, s1, 'dips')).toEqual([])
+    delete cycle.notes[`${s1.key}:${secondaryKey('dips')}`]
+    cycle.setCounts[`${s1.key}:${secondaryKey('dips')}`] = 4 // sets dialog saved without values
+    expect(moveTargets(state, cycle, s1, 'dips')).toHaveLength(2)
+    moveExercise(cycle, s1, 'dips', s2.key)
+    expect(draftSecondaries(state, cycle, s1)).toEqual([])
+    expect(draftSecondaries(state, cycle, s2)).toEqual(['pullups', 'dips'])
+  })
+
+  it('does not move an exercise that was added to the session', () => {
+    const { state, cycle, s1 } = fresh()
+    open(state, cycle, s1)
+    cycle.extras = { [s1.key]: [{ id: 'v-ups', sets: 3, reps: 10, weight: 0, rest: 60 }] }
+    expect(moveTargets(state, cycle, s1, 'v-ups')).toEqual([])
+  })
+
+  it('can move an exercise again in a later week after an earlier move', () => {
+    const { state, cycle, s1, s2, s4 } = fresh()
+    state.groups[cycle.program][s4.group] = [{ id: 'dips', sets: 3, reps: 10, weight: 40, rest: 90 }]
+    open(state, cycle, s1)
+    moveExercise(cycle, s1, 'dips', s2.key)
+    open(state, cycle, s2) // finishes 1.1
+    open(state, cycle, s4) // finishes 1.2
+    const [, , , , w2s2] = sessionsOf(cycle)
+    expect(moveTargets(state, cycle, s4, 'dips').map((p) => p.key)).toContain(w2s2.key)
+    moveExercise(cycle, s4, 'dips', w2s2.key)
+    expect(cycle.moves).toEqual([{ id: 'dips', from: s1.key, to: s2.key }, { id: 'dips', from: s4.key, to: w2s2.key }])
+    undoMove(cycle, 'dips', s4.key)
+    expect(cycle.moves).toEqual([{ id: 'dips', from: s1.key, to: s2.key }])
   })
 })
