@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { sessionEntry } from '../src/exercises'
 import { movedIn, movedOut, moveExercise, moveTargets, undoMove } from '../src/moves'
+import { exerciseHistory } from '../src/history'
 import { initialState } from '../src/newData'
 import { sessionsOf, unplannedPlan } from '../src/plan'
 import { cancelSession, draftSecondaries, finishSession, secondaryKey, setKey, startSession } from '../src/session'
@@ -123,5 +124,27 @@ describe('moves: rules and operations', () => {
     moveExercise(cycle, s1, 'dips', s2.key)
     finishSession(state, cycle, s1, '2026-12-02')
     expect(cycle.moves).toHaveLength(1)
+  })
+})
+
+describe('moves: records', () => {
+  it('say where an exercise went and where it came from', () => {
+    const { state, cycle, s1, s2 } = fresh()
+    startSession(state, cycle, s1, new Date('2026-12-02T10:00:00Z'))
+    moveExercise(cycle, s1, 'dips', s2.key)
+    finishSession(state, cycle, s1, '2026-12-02')
+    const first = cycle.finished[s1.key]
+    expect(first.movedOut).toEqual([{ exerciseId: 'dips', name: 'Dips', to: s2.key }])
+    expect(first.entries.some((e) => e.exerciseId === 'dips')).toBe(false)
+
+    startSession(state, cycle, s2, new Date('2026-12-04T10:00:00Z'))
+    cycle.logs[setKey(s2.key, secondaryKey('dips'), 0)] = { w: 40, r: 10, done: true }
+    finishSession(state, cycle, s2, '2026-12-04')
+    const entry = cycle.finished[s2.key].entries.find((e) => e.exerciseId === 'dips')
+    expect(entry).toMatchObject({ kind: 'secondary', movedFrom: s1.key, prescription: { sets: 3, reps: 10, weight: 40 } })
+    expect(cycle.finished[s2.key].movedOut).toBeUndefined()
+    const history = exerciseHistory(state, 'dips')
+    expect(history).toHaveLength(1)
+    expect(history[0].date).toBe('2026-12-04')
   })
 })

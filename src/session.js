@@ -9,7 +9,7 @@
  *   (see buildRecord) and clears the draft. Later group or name changes don't touch it.
  */
 
-import { MAX_SETS, exerciseName, groupList, isExtra, restOf, sessionEntry, sessionExtras } from './exercises'
+import { MAX_SETS, exerciseName, groupList, isExtra, movedFrom, restOf, sessionEntry, sessionExtras } from './exercises'
 import { movedIn, movedOut } from './moves'
 import { isoDay } from './format'
 import { isFinished, isUnplannedKey, liftOf, mainLifts, mainPrescription, plannedSets, programOf, sessionsOf, unplannedPlan } from './plan'
@@ -110,12 +110,14 @@ export function buildRecord(state, cycle, plan, finishedAt) {
       exerciseId: id,
       name: exerciseName(state, id),
       ...(isExtra(cycle, plan, id) && { added: true }), // added during the workout, not from the group
+      ...(movedFrom(cycle, plan, id) && { movedFrom: movedFrom(cycle, plan, id) }), // moved here from an earlier session
       prescription: pres ? { sets: pres.sets, reps: pres.reps, weight: pres.weight } : undefined,
       sets,
       rest: restOf(cycle, `${plan.key}:${entry}`, pres?.rest),
       note: cycle.notes[`${plan.key}:${entry}`] || undefined }
   })
-  return { finishedAt, group: plan.group, note: cycle.notes[plan.key] || undefined, entries: [...main, ...secondary] }
+  const out = movedOut(cycle, plan).map((m) => ({ exerciseId: m.id, name: exerciseName(state, m.id), to: m.to }))
+  return { finishedAt, group: plan.group, note: cycle.notes[plan.key] || undefined, ...(out.length && { movedOut: out }), entries: [...main, ...secondary] }
 }
 
 /** Deletes everything kept for a session's draft and closes it (mutates the cycle). */
