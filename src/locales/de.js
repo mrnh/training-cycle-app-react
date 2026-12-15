@@ -448,7 +448,7 @@ export default {
     extraSummary: 'Nicht Teil des Programms',
     week: 'Woche {n}',
     backToOverview: 'Zurück zur Übersicht',
-    weekDetailHint: 'Wochenansicht: Woche {n} von {total}. Hier ist noch nichts.',
+    weekExercise: 'Übung',
     started: 'gestartet: {date}',
     ends: 'endet: {date}',
     sessionDone: '{session}, erledigt',

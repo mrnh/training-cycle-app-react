@@ -137,6 +137,7 @@ export default function App() {
         )}
         {tab === 'overview' && !cycleAborted(cycle) && week !== null && (
           <WeekDetail
+            state={state}
             cycle={cycle}
             week={week}
             onBack={() => {
