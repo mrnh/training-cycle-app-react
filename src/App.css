@@ -217,9 +217,6 @@ main.fit > .screen.plan { flex: 1; min-height: 0; width: 100%; }
 /* A moved exercise: yellow arrow until it was done in the session it was moved to, then green (as in the History) */
 .week-table td.moved { color: var(--caution); }
 .week-table td.moved-done { color: var(--success); }
-/* Small headings above the main lifts and the accessory work */
-.week-table tbody tr.section-label { border-top: none; }
-.week-table tr.section-label th { padding: var(--space-3) 0 var(--space-1); font-size: var(--text-xs); font-weight: var(--weight-normal); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 .week-text { position: relative; z-index: 1; padding: 0 2px; background: var(--card); color: var(--text); }
 .week-text.done { color: var(--success); }
 .week-text.partial { color: var(--caution); }
