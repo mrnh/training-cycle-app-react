@@ -44,9 +44,9 @@ describe('weekTable', () => {
     const { state, cycle } = fresh()
     cycle.moves = [{ id: 'dips', from: 'w1s1', to: 'w1s3' }]
     const dips = weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips')
-    expect(dips.cells[0]).toEqual({ text: '', arrow: { kind: 'gone' } })
-    expect(dips.cells[1]).toEqual({ text: '2×12', arrow: null })
-    expect(dips.cells[2]).toEqual({ text: '3×10', arrow: { kind: 'from', from: '1.1', span: 2, done: false } }) // the prescription of the session it belongs to
+    expect(dips.cells[0]).toEqual({ text: '', arrow: { kind: 'gone' }, done: false })
+    expect(dips.cells[1]).toEqual({ text: '2×12', arrow: null, done: false })
+    expect(dips.cells[2]).toEqual({ text: '3×10', arrow: { kind: 'from', from: '1.1', span: 2, done: false }, done: false }) // the prescription of the session it belongs to
     cycle.moves = [{ id: 'dips', from: 'w1s1', to: 'w1s2' }]
     expect(weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips').cells[1].arrow).toMatchObject({ kind: 'from', span: 1 })
   })
@@ -56,17 +56,43 @@ describe('weekTable', () => {
     state.groups[cycle.program][sessionsOf(cycle)[0].group].push({ id: 'squat', sets: 2, reps: 8, weight: 0, rest: 60 })
     cycle.moves = [{ id: 'squat', from: 'w1s1', to: 'w1s2' }]
     const squat = weekTable(state, cycle, 1).rows.find((r) => r.name === 'Squat')
-    expect(squat.cells[0]).toEqual({ text: '6×3', arrow: { kind: 'gone' } })
+    expect(squat.cells[0]).toEqual({ text: '6×3', arrow: { kind: 'gone' }, done: false })
   })
 
   it('shows a move to the next week in both weeks, faded and with an arrow out, and an arrow in', () => {
     const { state, cycle } = fresh()
     cycle.moves = [{ id: 'dips', from: 'w1s1', to: 'w2s1' }]
     const week1 = weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips')
-    expect(week1.cells[0]).toEqual({ text: '3×10', arrow: { kind: 'out', to: '2.1', done: false } })
+    expect(week1.cells[0]).toEqual({ text: '3×10', arrow: { kind: 'out', to: '2.1', done: false }, done: false })
     const week2 = weekTable(state, cycle, 2).rows.find((r) => r.name === 'Dips')
     expect(week2.cells[0]).toMatchObject({ text: '3×10', arrow: { kind: 'in', from: '1.1', done: false } })
     cycle.finished.w2s1 = { entries: [{ kind: 'secondary', exerciseId: 'dips', movedFrom: 'w1s1', sets: [{ w: 0, r: 10, done: true }] }] }
     expect(weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips').cells[0].arrow.done).toBe(true)
+  })
+
+  it('marks an entry done when its session is finished with all sets ticked, partial ones not', () => {
+    const { state, cycle } = fresh()
+    const sets = (n, done) => Array.from({ length: n }, (_, i) => ({ w: 0, r: 5, done: i < done }))
+    cycle.finished.w1s1 = {
+      entries: [
+        { kind: 'main', exerciseId: 'squat', prescription: { sets: 6, reps: 3, weight: 80 }, sets: sets(6, 6) },
+        { kind: 'main', exerciseId: 'deadlift', prescription: { sets: 6, reps: 2, weight: 96 }, sets: sets(6, 3) },
+        { kind: 'secondary', exerciseId: 'dips', prescription: { sets: 3, reps: 10, weight: 0 }, sets: sets(3, 3) },
+      ],
+    }
+    const table = weekTable(state, cycle, 1)
+    const done = (name) => table.rows.find((r) => r.name === name).cells.map((c) => c.done)
+    expect(done('Squat')).toEqual([true, false, false])
+    expect(done('Deadlift')).toEqual([false, false, false])
+    expect(done('Dips')).toEqual([true, false, false])
+    expect(done('Pullups')).toEqual([false, false, false])
+  })
+
+  it('marks a moved exercise done where it was done, not where it was planned', () => {
+    const { state, cycle } = fresh()
+    cycle.moves = [{ id: 'dips', from: 'w1s1', to: 'w1s2' }]
+    cycle.finished.w1s2 = { entries: [{ kind: 'secondary', exerciseId: 'dips', movedFrom: 'w1s1', prescription: { sets: 3, reps: 10, weight: 0 }, sets: [{ done: true }, { done: true }, { done: true }] }] }
+    const dips = weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips')
+    expect(dips.cells.map((c) => c.done)).toEqual([false, true, false])
   })
 })

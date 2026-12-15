@@ -35,7 +35,7 @@ export default function WeekDetail({ state, cycle, week, onBack }) {
                       {/* A moved exercise: the arrow reaches back to its day (one or two columns), or points out of / into the week */}
                       {a?.kind === 'from' && <span className="week-arrow" style={{ '--span': a.span }} aria-label={label} />}
                       {a?.kind === 'in' && <span className="week-glyph" aria-label={label}>→</span>}
-                      {cell.text ? <span className="week-text">{cell.text}</span> : a?.kind !== 'gone' && <span className="none">–</span>}
+                      {cell.text ? <span className={`week-text${cell.done ? ' done' : ''}`}>{cell.text}</span> : a?.kind !== 'gone' && <span className="none">–</span>}
                       {a?.kind === 'out' && <span className="week-glyph" aria-label={label}>→</span>}
                     </td>
                   )

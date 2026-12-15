@@ -218,6 +218,7 @@ main.fit > .screen.plan { flex: 1; min-height: 0; width: 100%; }
 .week-table td.moved { color: var(--caution); }
 .week-table td.moved-done { color: var(--success); }
 .week-text { position: relative; z-index: 1; padding: 0 2px; background: var(--card); color: var(--text); }
+.week-text.done { color: var(--success); }
 .week-table td.faded .week-text { opacity: 0.5; }
 .week-glyph { font-weight: var(--weight-bold); padding: 0 2px; }
 /* Reaches back from the day the exercise was moved to, to the middle of the day it was planned in (--span columns back) */

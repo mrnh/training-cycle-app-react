@@ -5,6 +5,7 @@
  * in the day they were moved to, with where they came from.
  */
 import { exerciseName, groupList, movesOf } from './exercises'
+import { entryCompleted } from './history'
 import { moveDone } from './moves'
 import { liftOf, mainLifts, mainPrescription, parseKey, programOf, sessionsOf } from './plan'
 
@@ -25,6 +26,7 @@ const dayLabel = (key) => {
  * - { kind: 'out', to, done }: moved to a later week, the sets still shown (faded);
  * - { kind: 'in', from, done }: moved here from an earlier week.
  * `done`: it was done in the session it was moved to.
+ * Each cell also has `done`: the exercise was completed in that day's finished session (all of its sets).
  */
 export function weekTable(state, cycle, week) {
   const program = programOf(cycle)
@@ -55,5 +57,12 @@ export function weekTable(state, cycle, week) {
     }
   }
   const text = ({ main, acc }) => [...main, ...(acc ? [acc] : [])].join(', ')
-  return { days, rows: [...rows.values()].map((r) => ({ ...r, cells: r.cells.map((c) => ({ text: text(c), arrow: c.arrow })) })) }
+  // Completed: what the day has of the exercise is in its finished session with every set ticked (a faded, moved-away cell is not)
+  const completed = (day, id, { main, acc, arrow }) => {
+    if (arrow?.kind === 'out' || (!main.length && !acc)) return false
+    const entries = (kind) => cycle.finished[days[day].key]?.entries.filter((e) => e.kind === kind && e.exerciseId === id) ?? []
+    const ok = (list) => list.length > 0 && list.every(entryCompleted)
+    return (!main.length || ok(entries('main'))) && (!acc || ok(entries('secondary')))
+  }
+  return { days, rows: [...rows.values()].map((r) => ({ ...r, cells: r.cells.map((c, d) => ({ text: text(c), arrow: c.arrow, done: completed(d, r.id, c) })) })) }
 }

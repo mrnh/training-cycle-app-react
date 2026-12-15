@@ -147,5 +147,8 @@ export function entryAsPrescribed(e) {
   return e.sets.every((s, i) => meetsPlan(s, p.perSet ? { w: (p.perSet[i] ?? p.perSet.at(-1)).w, r: (p.perSet[i] ?? p.perSet.at(-1)).r } : { w: p.weight, r: p.reps }))
 }
 
+/** Whether a finished exercise entry was completed: every logged set ticked and at least the planned number of sets (weights aside). */
+export const entryCompleted = (e) => e.sets.length > 0 && e.sets.every((s) => s.done) && e.sets.length >= (e.prescription?.sets ?? 0)
+
 /** No set of a finished exercise entry was ticked at all: no work done. */
 export const entryNotDone = (e) => !e.sets.some((s) => s.done)
