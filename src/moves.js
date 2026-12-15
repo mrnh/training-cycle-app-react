@@ -4,7 +4,8 @@
  * entry per exercise however often it is moved on. A session's exercise list is computed from
  * these (see draftSecondaries in session.js); nothing is copied.
  */
-import { groupList, movedFrom, movesOf, sessionExtras } from './exercises'
+import { DEFAULT_REST, groupList, movedFrom, movesOf, sessionExtras } from './exercises'
+import { entryNotDone } from './history'
 import { isFinished, programOf, sessionsOf } from './plan'
 
 /** The moves out of a session (the exercises it gave away). */
@@ -28,6 +29,14 @@ const hasLogged = (cycle, plan, id) => {
   return logged || !!cycle.notes[prefix]
 }
 
+/** The later unfinished sessions an exercise can go to: at most two after `originKey`, the session it belongs to in the plan, and none that has it already. */
+function targetsAfter(state, cycle, plan, id, originKey) {
+  const plans = sessionsOf(cycle)
+  const index = plans.findIndex((p) => p.key === plan.key)
+  const origin = plans.findIndex((p) => p.key === originKey)
+  return plans.filter((p, i) => i > index && i <= origin + 2 && !isFinished(cycle, p) && !hasExercise(state, cycle, p, id))
+}
+
 /**
  * The sessions an accessory exercise of the open session can be moved to: later, unfinished ones
  * at most two sessions after the one it belongs to in the plan, and not one that has it already.
@@ -35,18 +44,19 @@ const hasLogged = (cycle, plan, id) => {
 export function moveTargets(state, cycle, plan, id) {
   if (plan.unplanned || cycle.active?.key !== plan.key) return []
   if (!isMovable(state, cycle, plan, id) || hasLogged(cycle, plan, id)) return []
-  const plans = sessionsOf(cycle)
-  const index = plans.findIndex((p) => p.key === plan.key)
-  const origin = plans.findIndex((p) => p.key === (movedFrom(cycle, plan, id) ?? plan.key))
-  return plans.filter((p, i) => i > index && i <= origin + 2 && !isFinished(cycle, p) && !hasExercise(state, cycle, p, id))
+  return targetsAfter(state, cycle, plan, id, movedFrom(cycle, plan, id) ?? plan.key)
 }
 
 /** Move an exercise of a session to a later one, or on from where it was moved to (mutates the cycle). */
 export function moveExercise(cycle, plan, id, toKey) {
   const moves = (cycle.moves ??= [])
   const own = moves.find((m) => m.id === id && m.to === plan.key)
-  if (own) own.to = toKey
-  else moves.push({ id, from: plan.key, to: toKey })
+  if (own) {
+    own.to = toKey
+    // The session it belongs to, if finished, points at where it is now
+    const away = cycle.finished[own.from]?.movedOut?.find((m) => m.exerciseId === id)
+    if (away) away.to = toKey
+  } else moves.push({ id, from: plan.key, to: toKey })
   // A set count changed without a value is no work done: the exercise starts afresh where it goes
   delete cycle.setCounts[`${plan.key}:+${id}`]
 }
@@ -54,4 +64,44 @@ export function moveExercise(cycle, plan, id, toKey) {
 /** Put an exercise back in the session it belongs to (`from`), undoing its move (mutates the cycle). */
 export function undoMove(cycle, id, from) {
   cycle.moves = movesOf(cycle).filter((m) => !(m.id === id && m.from === from))
+}
+
+/**
+ * The sessions an exercise of a finished session's record can be moved to when it was not done:
+ * an accessory from the plan (not an added one), with no set ticked and no comment.
+ */
+export function recordMoveTargets(state, cycle, plan, entry) {
+  if (plan.unplanned || entry.kind !== 'secondary' || entry.added || entry.note || !entryNotDone(entry)) return []
+  return targetsAfter(state, cycle, plan, entry.exerciseId, entry.movedFrom ?? plan.key)
+}
+
+/** Take an exercise not done out of a finished session's record and move it to a later session (mutates the cycle). */
+export function moveFromRecord(cycle, plan, exerciseId, toKey) {
+  const record = cycle.finished[plan.key]
+  const entry = record.entries.find((e) => e.kind === 'secondary' && e.exerciseId === exerciseId)
+  record.entries = record.entries.filter((e) => e !== entry)
+  const movedOn = movesOf(cycle).some((m) => m.id === exerciseId && m.to === plan.key)
+  moveExercise(cycle, plan, exerciseId, toKey)
+  if (!movedOn) {
+    const away = { exerciseId, name: entry.name, to: toKey, ...(entry.prescription && { prescription: entry.prescription }) }
+    record.movedOut = [...(record.movedOut ?? []), away]
+  }
+}
+
+/** Whether a move out of a finished session can be undone: the later session has not been finished or touched. */
+export function canUndoRecordMove(cycle, plan, id) {
+  const move = movesOf(cycle).find((m) => m.id === id && m.from === plan.key)
+  const away = cycle.finished[plan.key]?.movedOut?.find((m) => m.exerciseId === id)
+  const target = move && sessionsOf(cycle).find((p) => p.key === move.to)
+  return !!away?.prescription && !!target && !isFinished(cycle, target) && !hasLogged(cycle, target, id)
+}
+
+/** Put an exercise moved out of a finished session back into its record, not done (mutates the cycle). */
+export function undoRecordMove(cycle, plan, id) {
+  const record = cycle.finished[plan.key]
+  const away = record.movedOut.find((m) => m.exerciseId === id)
+  record.movedOut = record.movedOut.filter((m) => m !== away)
+  if (!record.movedOut.length) delete record.movedOut
+  record.entries.push({ kind: 'secondary', exerciseId: id, name: away.name, prescription: away.prescription, sets: [], rest: DEFAULT_REST })
+  undoMove(cycle, id, plan.key)
 }

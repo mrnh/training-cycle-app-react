@@ -7,7 +7,8 @@ import useConfirm from './useConfirm'
 import { MAX_SETS, exerciseName, isBodyweight } from '../exercises'
 import { todayIso, unit } from '../format'
 import { entryNotDone, groupSets, setText, setsSummary } from '../history'
-import { parseKey, sessionName } from '../plan'
+import { canUndoRecordMove, moveFromRecord, recordMoveTargets, undoRecordMove } from '../moves'
+import { parseKey, sessionName, sessionsOf } from '../plan'
 import { update } from '../store'
 import { t } from '../i18n'
 import { scrollToY } from '../scroll'
@@ -33,6 +34,18 @@ export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExer
       for (const e of rec.entries) if (e.retest && !('result' in e)) e.result = e.sets[0]?.done ? e.sets[0].w : null
       fn(rec)
     })
+  // An exercise not done can be moved to a later session, in the current cycle only
+  const cycle = state.cycles[cycleIndex]
+  const plan = sessionsOf(cycle).find((p) => p.key === planKey)
+  const movable = !!plan && cycleIndex === state.cycles.length - 1 && !cycle.abortedAt
+  const moveOptions = (e) =>
+    movable
+      ? recordMoveTargets(state, cycle, plan, e).map((target) => ({
+          label: t('session.moveTo', { session: sessionName(target) }),
+          onMove: () => update((d) => moveFromRecord(d.cycles[cycleIndex], plan, e.exerciseId, target.key)),
+        }))
+      : []
+  const undoMoveOf = (m) => (movable && canUndoRecordMove(cycle, plan, m.exerciseId) ? () => update((d) => undoRecordMove(d.cycles[cycleIndex], plan, m.exerciseId)) : undefined)
   const same = (a) => (b) => a.kind === b.kind && a.exerciseId === b.exerciseId
   const changeEntry = (e, fn) => change((rec) => fn(rec.entries.find(same(e))))
 
@@ -91,11 +104,11 @@ export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExer
       {editing ? (
         <>
           {record.entries.map((e) => (
-            <EditEntry key={`${e.kind}-${e.exerciseId}`} e={e} bodyweight={isBodyweight(state, e.exerciseId)} onChange={(fn) => changeEntry(e, fn)} onRemove={() => removeEntry(e)} />
+            <EditEntry key={`${e.kind}-${e.exerciseId}`} e={e} bodyweight={isBodyweight(state, e.exerciseId)} moves={moveOptions(e)} onChange={(fn) => changeEntry(e, fn)} onRemove={() => removeEntry(e)} />
           ))}
           {record.movedOut?.length > 0 && (
             <section className="card session-unit">
-              {record.movedOut.map((m) => <MovedEntry key={m.exerciseId} m={m} state={state} cycleIndex={cycleIndex} planKey={planKey} />)}
+              {record.movedOut.map((m) => <MovedEntry key={m.exerciseId} m={m} state={state} cycleIndex={cycleIndex} planKey={planKey} onUndo={undoMoveOf(m)} />)}
             </section>
           )}
         </>
@@ -147,7 +160,7 @@ export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExer
  * An exercise planned for this session but moved to a later one: greyed out, with an arrow that is
  * yellow until it was done there and green after.
  */
-function MovedEntry({ m, state, cycleIndex, planKey }) {
+function MovedEntry({ m, state, cycleIndex, planKey, onUndo }) {
   const target = state.cycles[cycleIndex].finished[m.to]
   const entry = target?.entries.find((e) => e.exerciseId === m.exerciseId && e.movedFrom === planKey)
   const done = !!entry && !entryNotDone(entry)
@@ -159,6 +172,7 @@ function MovedEntry({ m, state, cycleIndex, planKey }) {
       </div>
       <p className={`small moved-state ${done ? 'moved-done' : 'moved'}`}>
         <span aria-label={t(`history.status.${done ? 'moved-done' : 'moved'}`)}>→</span> {t('session.movedAway', { session: sessionName(parseKey(m.to)) })}
+        {onUndo && <> <button className="link inline" onClick={onUndo}>{t('session.undoMove')}</button></>}
       </p>
     </div>
   )
@@ -202,7 +216,7 @@ function Entry({ e, bodyweight, onOpen }) {
 }
 
 /** The same card while editing: weight, reps and done per set, add/remove set, comment, remove. */
-function EditEntry({ e, bodyweight, onChange, onRemove }) {
+function EditEntry({ e, bodyweight, moves, onChange, onRemove }) {
   const p = e.prescription
   const setSet = (i, patch) => onChange((x) => (x.sets[i] = { ...x.sets[i], ...patch }))
   // A new set copies the last one (or the plan), not yet done
@@ -248,6 +262,15 @@ function EditEntry({ e, bodyweight, onChange, onRemove }) {
         </button>
       </div>
       <Note label={t('common.addComment')} value={e.note} onChange={(text) => onChange((x) => (x.note = text))} />
+      {moves.length > 0 && (
+        <div className="row">
+          {moves.map((m) => (
+            <button className="small-btn" key={m.label} onClick={m.onMove}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+      )}
       <button className="link danger" onClick={onRemove}>
         {t('common.removeExercise')}
       </button>

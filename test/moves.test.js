@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { sessionEntry } from '../src/exercises'
-import { movedIn, movedOut, moveExercise, moveTargets, undoMove } from '../src/moves'
+import { canUndoRecordMove, movedIn, movedOut, moveExercise, moveFromRecord, moveTargets, recordMoveTargets, undoMove, undoRecordMove } from '../src/moves'
 import { exerciseHistory } from '../src/history'
 import { initialState } from '../src/newData'
 import { sessionsOf, unplannedPlan } from '../src/plan'
@@ -200,5 +200,64 @@ describe('moves: slots of a session', () => {
       { id: 'tuck-ups', away: false },
     ])
     expect(draftSlots(state, cycle, s2)).toEqual([{ id: 'pullups', away: false }, { id: 'dips', away: false }])
+  })
+})
+
+describe('moves: from a finished session', () => {
+  /** Session 1.1 finished with dips not done (and one set of nothing else). */
+  function finishedFirst() {
+    const f = fresh()
+    startSession(f.state, f.cycle, f.s1, new Date('2026-12-02T10:00:00Z'))
+    finishSession(f.state, f.cycle, f.s1, '2026-12-02')
+    return { ...f, entry: f.cycle.finished[f.s1.key].entries.find((e) => e.exerciseId === 'dips') }
+  }
+
+  it('offers the next two unfinished sessions for an exercise not done, nothing for others', () => {
+    const { state, cycle, s1, s2, s3, entry } = finishedFirst()
+    expect(recordMoveTargets(state, cycle, s1, entry).map((p) => p.key)).toEqual([s2.key, s3.key])
+    expect(recordMoveTargets(state, cycle, s1, { ...entry, sets: [{ w: 0, r: 10, done: true }] })).toEqual([])
+    expect(recordMoveTargets(state, cycle, s1, { ...entry, added: true })).toEqual([])
+    expect(recordMoveTargets(state, cycle, s1, { ...entry, note: 'hurts' })).toEqual([])
+    expect(recordMoveTargets(state, cycle, s1, { ...entry, kind: 'main' })).toEqual([])
+  })
+
+  it('moves the exercise out of the record into the later session', () => {
+    const { state, cycle, s1, s2, entry } = finishedFirst()
+    moveFromRecord(cycle, s1, 'dips', s2.key)
+    const rec = cycle.finished[s1.key]
+    expect(rec.entries.some((e) => e.exerciseId === 'dips')).toBe(false)
+    expect(rec.movedOut).toEqual([{ exerciseId: 'dips', name: 'Dips', to: s2.key, prescription: entry.prescription }])
+    expect(draftSecondaries(state, cycle, s2)).toEqual(['pullups', 'dips'])
+  })
+
+  it('keeps the origin record pointing at where the exercise is, when it is moved on', () => {
+    const { state, cycle, s1, s2, s3 } = finishedFirst()
+    moveFromRecord(cycle, s1, 'dips', s2.key)
+    startSession(state, cycle, s2, new Date('2026-12-04T10:00:00Z'))
+    finishSession(state, cycle, s2, '2026-12-04')
+    const moved = cycle.finished[s2.key].entries.find((e) => e.exerciseId === 'dips')
+    expect(recordMoveTargets(state, cycle, s2, moved).map((p) => p.key)).toEqual([s3.key])
+    moveFromRecord(cycle, s2, 'dips', s3.key)
+    expect(cycle.finished[s2.key].entries.some((e) => e.exerciseId === 'dips')).toBe(false)
+    expect(cycle.finished[s2.key].movedOut).toBeUndefined()
+    expect(cycle.finished[s1.key].movedOut[0].to).toBe(s3.key)
+    expect(cycle.moves).toEqual([{ id: 'dips', from: s1.key, to: s3.key }])
+  })
+
+  it('can be undone while the later session has nothing logged for it', () => {
+    const { state, cycle, s1, s2, entry } = finishedFirst()
+    moveFromRecord(cycle, s1, 'dips', s2.key)
+    expect(canUndoRecordMove(cycle, s1, 'dips')).toBe(true)
+    undoRecordMove(cycle, s1, 'dips')
+    const rec = cycle.finished[s1.key]
+    expect(rec.movedOut).toBeUndefined()
+    expect(rec.entries.find((e) => e.exerciseId === 'dips')).toMatchObject({ kind: 'secondary', name: 'Dips', prescription: entry.prescription, sets: [] })
+    expect(cycle.moves).toEqual([])
+    moveFromRecord(cycle, s1, 'dips', s2.key)
+    startSession(state, cycle, s2, new Date('2026-12-04T10:00:00Z'))
+    cycle.logs[setKey(s2.key, secondaryKey('dips'), 0)] = { w: 40, r: 10, done: true }
+    expect(canUndoRecordMove(cycle, s1, 'dips')).toBe(false)
+    finishSession(state, cycle, s2, '2026-12-04')
+    expect(canUndoRecordMove(cycle, s1, 'dips')).toBe(false)
   })
 })
