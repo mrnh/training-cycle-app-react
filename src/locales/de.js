@@ -447,6 +447,8 @@ export default {
     accessoryOnly: 'Zusatzübungen, Gruppe {group}',
     extraSummary: 'Nicht Teil des Programms',
     week: 'Woche {n}',
+    backToOverview: 'Zurück zur Übersicht',
+    weekDetailHint: 'Wochenansicht: Woche {n} von {total}. Hier ist noch nichts.',
     started: 'gestartet: {date}',
     ends: 'endet: {date}',
     sessionDone: '{session}, erledigt',

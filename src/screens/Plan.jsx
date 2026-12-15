@@ -9,7 +9,7 @@ import StartCycle from '../components/StartCycle'
 import { t } from '../i18n'
 import { scrollToY } from '../scroll'
 
-export default function Plan({ state, onOpen }) {
+export default function Plan({ state, onOpen, onOpenWeek }) {
   const cycle = currentCycle(state)
   const [starting, setStarting] = useState(null) // the numbers to start the next cycle from, while its setup is open
   const active = activeSession(cycle)
@@ -55,7 +55,7 @@ export default function Plan({ state, onOpen }) {
           return (
             <div className={`week${week === nowWeek ? ' current' : ''}`} key={week}>
               <span className="week-label">
-                {t('plan.week', { n: week })}
+                <button className="week-name" onClick={() => onOpenWeek(week)}>{t('plan.week', { n: week })}</button>
                 <span className="muted small">{weekNote(week)}</span>
               </span>
               <span className="dots">

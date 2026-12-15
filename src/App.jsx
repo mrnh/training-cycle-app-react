@@ -9,6 +9,7 @@ import { cycleAborted, isUnplannedKey, nextUnplannedKey, sessionsOf, unplannedPl
 import { activeSession, nextSession, startSession } from './session'
 import History from './screens/History'
 import Plan from './screens/Plan'
+import WeekDetail from './screens/WeekDetail'
 import Session from './screens/Session'
 import Settings from './screens/Settings'
 import Setup from './screens/Setup'
@@ -63,6 +64,7 @@ export default function App() {
   useKeyboardSettle()
   const [tab, setTab] = useState('overview')
   const [selected, setSelected] = useState(null)
+  const [week, setWeek] = useState(null) // the week detail view open on the Overview, if any
   // Bumped on every tab tap, so tapping the open tab returns it to its first screen (Settings sub-screens)
   const [tabTaps, setTabTaps] = useState(0)
   // Where a session was opened from ({ tab, selected, scrollY }), for its back button. Tapping a
@@ -88,7 +90,7 @@ export default function App() {
   const selectedOk = selected && (!isUnplannedKey(selected) || cycle.active?.key === selected || !!cycle.finished[selected])
   const sessionKey = (selectedOk && selected) || upcoming()
   const openSession = (key) => {
-    setBackStack((s) => [...s, { tab, selected: tab === 'session' ? sessionKey : selected, scrollY: scrollPosition() }])
+    setBackStack((s) => [...s, { tab, week, selected: tab === 'session' ? sessionKey : selected, scrollY: scrollPosition() }])
     setSelected(key)
     setTab('session')
     scrollToY(0)
@@ -105,11 +107,13 @@ export default function App() {
     const last = backStack.at(-1)
     setBackStack((s) => s.slice(0, -1))
     setSelected(last.selected)
+    setWeek(last.week)
     setTab(last.tab)
     requestAnimationFrame(() => scrollToY(last.scrollY))
   }
   const switchTab = (id) => {
     setBackStack([])
+    setWeek(null)
     // Tapping the Session tab opens the session in progress, or the next one to start.
     if (id === 'session') setSelected(upcoming())
     setTab(id)
@@ -119,9 +123,28 @@ export default function App() {
 
   return (
     <>
-      <main className={tab === 'overview' ? 'fit' : undefined}>
+      <main className={tab === 'overview' && week === null ? 'fit' : undefined}>
         {(tab === 'overview' || tab === 'session') && cycleAborted(cycle) && <AbortedCycle state={state} />}
-        {tab === 'overview' && !cycleAborted(cycle) && <Plan state={state} onOpen={openSession} />}
+        {tab === 'overview' && !cycleAborted(cycle) && week === null && (
+          <Plan
+            state={state}
+            onOpen={openSession}
+            onOpenWeek={(n) => {
+              setWeek(n)
+              scrollToY(0)
+            }}
+          />
+        )}
+        {tab === 'overview' && !cycleAborted(cycle) && week !== null && (
+          <WeekDetail
+            cycle={cycle}
+            week={week}
+            onBack={() => {
+              setWeek(null)
+              scrollToY(0)
+            }}
+          />
+        )}
         {tab === 'session' && !cycleAborted(cycle) && <Session
             key={sessionKey}
             state={state}

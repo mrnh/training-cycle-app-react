@@ -447,6 +447,8 @@ export default {
     accessoryOnly: 'Accessory work, group {group}',
     extraSummary: 'Outside the program',
     week: 'Week {n}',
+    backToOverview: 'Back to the overview',
+    weekDetailHint: 'Week detail view: week {n} of {total}. Nothing here yet.',
     started: 'started: {date}',
     ends: 'ends: {date}',
     sessionDone: '{session}, done',
