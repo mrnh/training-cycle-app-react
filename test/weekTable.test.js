@@ -46,7 +46,7 @@ describe('weekTable', () => {
     const dips = weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips')
     expect(dips.cells[0]).toEqual({ text: '', arrow: { kind: 'gone' }, status: null })
     expect(dips.cells[1]).toEqual({ text: '2×12', arrow: null, status: null })
-    expect(dips.cells[2]).toEqual({ text: '3×10', arrow: { kind: 'from', from: '1.1', span: 2, done: false }, status: null }) // the prescription of the session it belongs to
+    expect(dips.cells[2]).toEqual({ text: '3×10', arrow: { kind: 'from', from: '1.1', span: 2, status: null }, status: null }) // the prescription of the session it belongs to
     cycle.moves = [{ id: 'dips', from: 'w1s1', to: 'w1s2' }]
     expect(weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips').cells[1].arrow).toMatchObject({ kind: 'from', span: 1 })
   })
@@ -63,11 +63,11 @@ describe('weekTable', () => {
     const { state, cycle } = fresh()
     cycle.moves = [{ id: 'dips', from: 'w1s1', to: 'w2s1' }]
     const week1 = weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips')
-    expect(week1.cells[0]).toEqual({ text: '3×10', arrow: { kind: 'out', to: '2.1', done: false }, status: null })
+    expect(week1.cells[0]).toEqual({ text: '3×10', arrow: { kind: 'out', to: '2.1', status: null }, status: null })
     const week2 = weekTable(state, cycle, 2).rows.find((r) => r.name === 'Dips')
-    expect(week2.cells[0]).toMatchObject({ text: '3×10', arrow: { kind: 'in', from: '1.1', done: false } })
+    expect(week2.cells[0]).toMatchObject({ text: '3×10', arrow: { kind: 'in', from: '1.1', status: null } })
     cycle.finished.w2s1 = { entries: [{ kind: 'secondary', exerciseId: 'dips', movedFrom: 'w1s1', sets: [{ w: 0, r: 10, done: true }] }] }
-    expect(weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips').cells[0].arrow.done).toBe(true)
+    expect(weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips').cells[0].arrow.status).toBe('done')
   })
 
   it('marks an entry done when its session is finished with all sets ticked, partial when only some are', () => {
@@ -96,16 +96,18 @@ describe('weekTable', () => {
     expect(dips.cells.map((c) => c.status)).toEqual([null, 'done', null])
   })
 
-  it('calls the arrow of a moved exercise done as soon as a set was ticked where it went, like the History', () => {
+  it('gives the arrow of a moved exercise the state of the exercise where it went: nothing, partly done, done', () => {
     const { state, cycle } = fresh()
     cycle.moves = [{ id: 'dips', from: 'w1s1', to: 'w1s2' }]
-    const entry = (done) => ({ kind: 'secondary', exerciseId: 'dips', movedFrom: 'w1s1', prescription: { sets: 3, reps: 10, weight: 0 }, sets: [{ done }, { done: false }, { done: false }] })
-    const cell = () => weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips').cells[1]
-    expect(cell().arrow.done).toBe(false)
-    cycle.finished.w1s2 = { entries: [entry(false)] }
-    expect(cell().arrow.done).toBe(false)
-    cycle.finished.w1s2 = { entries: [entry(true)] }
-    expect(cell()).toMatchObject({ status: 'partial', arrow: { kind: 'from', done: true } }) // the cell itself is only partly done
+    const entry = (ticked) => ({ kind: 'secondary', exerciseId: 'dips', movedFrom: 'w1s1', prescription: { sets: 3, reps: 10, weight: 0 }, sets: [0, 1, 2].map((i) => ({ done: i < ticked })) })
+    const arrow = () => weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips').cells[1].arrow
+    expect(arrow().status).toBe(null) // not started
+    cycle.finished.w1s2 = { entries: [entry(0)] }
+    expect(arrow().status).toBe(null)
+    cycle.finished.w1s2 = { entries: [entry(1)] }
+    expect(arrow().status).toBe('partial')
+    cycle.finished.w1s2 = { entries: [entry(3)] }
+    expect(arrow().status).toBe('done')
   })
 
   it('tells the main lifts from the accessory work, main lifts first', () => {
@@ -115,5 +117,15 @@ describe('weekTable', () => {
     expect(kinds).toContain('main')
     expect(kinds).toContain('accessory')
     expect(weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips').kind).toBe('accessory')
+  })
+
+  it('keeps the day an arrow passes over free of a dash', () => {
+    const { state, cycle } = fresh()
+    const [s1] = sessionsOf(cycle)
+    state.groups[cycle.program][s1.group].push({ id: 'v-ups', sets: 3, reps: 10, weight: 0, rest: 60 })
+    cycle.moves = [{ id: 'v-ups', from: 'w1s1', to: 'w1s3' }]
+    const row = weekTable(state, cycle, 1).rows.find((r) => r.name === 'V-Ups')
+    expect(row.cells[1]).toEqual({ text: '', arrow: { kind: 'pass' }, status: null })
+    expect(row.cells[2].arrow).toMatchObject({ kind: 'from', span: 2 })
   })
 })

@@ -6,7 +6,6 @@
  */
 import { exerciseName, groupList, movesOf } from './exercises'
 import { entryCompleted, entryNotDone } from './history'
-import { moveDone } from './moves'
 import { liftOf, mainLifts, mainPrescription, parseKey, programOf, sessionsOf } from './plan'
 
 /** Planned sets without weights: "6×3", or the reps one by one when they differ: "5 / 5 / 5+". */
@@ -22,10 +21,11 @@ const dayLabel = (key) => {
  * { days: the week's sessions, rows: [{ id, name, cells }] } with one cell per day: { text ('' when
  * not planned), arrow } where arrow says what a move did to the cell, or is null:
  * - { kind: 'gone' }: the accessory was moved to another day of this week (its sets show there);
- * - { kind: 'from', from, span, done }: moved here from another day of this week, `span` days back;
- * - { kind: 'out', to, done }: moved to a later week, the sets still shown (faded);
- * - { kind: 'in', from, done }: moved here from an earlier week.
- * `done`: a set of it was ticked in the session it was moved to (like the History arrows).
+ * - { kind: 'from', from, span, status }: moved here from another day of this week, `span` days back;
+ * - { kind: 'out', to, status }: moved to a later week, the sets still shown (faded);
+ * - { kind: 'in', from, status }: moved here from an earlier week;
+ * - { kind: 'pass' }: an empty day a 'from' arrow passes over.
+ * `status` of an arrow: how far the exercise is in the session it was moved to ('done', 'partial', or null).
  * Each cell also has `status`: 'done' when the exercise was completed in that day's finished session
  * (all of its sets ticked), 'partial' when only some sets were, else null. Rows have a `kind`:
  * 'main' for a main lift, 'accessory' for accessory work.
@@ -44,10 +44,12 @@ export function weekTable(state, cycle, week) {
   for (const m of movesOf(cycle)) {
     const from = days.findIndex((p) => p.key === m.from)
     const to = days.findIndex((p) => p.key === m.to)
-    const done = moveDone(cycle, m) // as in the History: a set was ticked where it went
+    // How far the exercise is where it went: all sets ticked, some, or none (or not started)
+    const entry = cycle.finished[m.to]?.entries.find((e) => e.exerciseId === m.id && e.movedFrom === m.from)
+    const status = !entry || entryNotDone(entry) ? null : entryCompleted(entry) ? 'done' : 'partial'
     if (from >= 0) {
       const cell = row(m.id).cells[from]
-      cell.arrow = to >= 0 ? { kind: 'gone' } : { kind: 'out', to: dayLabel(m.to), done }
+      cell.arrow = to >= 0 ? { kind: 'gone' } : { kind: 'out', to: dayLabel(m.to), status }
       if (to >= 0) cell.acc = null // it is shown in the day it moved to
     }
     if (to >= 0) {
@@ -55,7 +57,9 @@ export function weekTable(state, cycle, week) {
       const origin = sessionsOf(cycle).find((p) => p.key === m.from)
       const planned = origin && groupList(state, program, origin.group).find((e) => e.id === m.id) // as the session it belongs to prescribes
       if (planned) cell.acc = setsText(planned)
-      cell.arrow = from >= 0 ? { kind: 'from', from: dayLabel(m.from), span: to - from, done } : { kind: 'in', from: dayLabel(m.from), done }
+      cell.arrow = from >= 0 ? { kind: 'from', from: dayLabel(m.from), span: to - from, status } : { kind: 'in', from: dayLabel(m.from), status }
+      // A day an arrow passes over has no dash of its own
+      for (let d = from + 1; d < to; d++) if (from >= 0 && !row(m.id).cells[d].main.length && !row(m.id).cells[d].acc) row(m.id).cells[d].arrow ??= { kind: 'pass' }
     }
   }
   const text = ({ main, acc }) => [...main, ...(acc ? [acc] : [])].join(', ')

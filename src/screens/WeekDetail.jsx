@@ -42,15 +42,16 @@ function WeekTableCard({ title, week, days, rows }) {
               <th scope="row">{row.name}</th>
               {row.cells.map((cell, i) => {
                 const a = cell.arrow
-                const status = a?.done ? 'moved-done' : 'moved' // arrow: yellow until done in the session it was moved to, then green
-                const label = a?.kind === 'out' ? t(`history.status.${status}`) : a ? t('plan.weekMovedFrom', { session: a.from }) : undefined
+                // The arrow is plain until the exercise was started where it went, then takes its colour (green done, yellow partly) more quietly
+                const tone = a?.status ? ` ${a.status}` : ''
+                const label = a?.kind === 'out' ? t(`history.status.${a.status ? 'moved-done' : 'moved'}`) : a ? t('plan.weekMovedFrom', { session: a.from }) : undefined
                 return (
-                  <td key={i} className={`${a ? status : ''} ${a?.kind === 'out' ? 'faded' : ''}`}>
+                  <td key={i} className={a?.kind === 'out' ? 'faded' : undefined}>
                     {/* A moved exercise: the arrow reaches back to its day (one or two columns), or points out of / into the week */}
-                    {a?.kind === 'from' && <span className="week-arrow" style={{ '--span': a.span }} aria-label={label} />}
-                    {a?.kind === 'in' && <span className="week-glyph" aria-label={label}>→</span>}
-                    {cell.text ? <span className={`week-text${cell.status ? ` ${cell.status}` : ''}`}>{cell.text}</span> : a?.kind !== 'gone' && <span className="none">–</span>}
-                    {a?.kind === 'out' && <span className="week-glyph" aria-label={label}>→</span>}
+                    {a?.kind === 'from' && <span className={`week-arrow${tone}`} style={{ '--span': a.span }} aria-label={label} />}
+                    {a?.kind === 'in' && <span className={`week-glyph${tone}`} aria-label={label}>→</span>}
+                    {cell.text ? <span className={`week-text${cell.status ? ` ${cell.status}` : ''}`}>{cell.text}</span> : a?.kind !== 'gone' && a?.kind !== 'pass' && <span className="none">–</span>}
+                    {a?.kind === 'out' && <span className={`week-glyph${tone}`} aria-label={label}>→</span>}
                   </td>
                 )
               })}
