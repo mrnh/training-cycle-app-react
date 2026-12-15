@@ -449,6 +449,8 @@ export default {
     week: 'Woche {n}',
     backToOverview: 'Zurück zur Übersicht',
     weekExercise: 'Übung',
+    weekMain: 'Hauptübungen',
+    weekAccessory: 'Zusatzübungen',
     weekMovedFrom: 'von Einheit {session} hierher verschoben',
     started: 'gestartet: {date}',
     ends: 'endet: {date}',

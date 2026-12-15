@@ -23,16 +23,21 @@ export default function WeekDetail({ state, cycle, week, onBack }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row, r) => (
-              // The first accessory exercise starts a new section under the main lifts
-              <tr key={row.id} className={row.kind === 'accessory' && rows[r - 1]?.kind === 'main' ? 'section-start' : undefined}>
+            {rows.map((row, r) => [
+              // Main lifts and accessory work each start under a small heading
+              row.kind !== rows[r - 1]?.kind && (
+                <tr key={`${row.kind}-heading`} className="section-label">
+                  <th colSpan={days.length + 1}>{t(row.kind === 'main' ? 'plan.weekMain' : 'plan.weekAccessory')}</th>
+                </tr>
+              ),
+              <tr key={row.id}>
                 <th scope="row">{row.name}</th>
                 {row.cells.map((cell, i) => {
                   const a = cell.arrow
-                  const status = a?.done ? 'moved-done' : 'moved' // arrow: yellow until completed in the session it was moved to, then quiet
+                  const status = a?.done ? 'moved-done' : 'moved' // arrow: yellow until done in the session it was moved to, then green
                   const label = a?.kind === 'out' ? t(`history.status.${status}`) : a ? t('plan.weekMovedFrom', { session: a.from }) : undefined
                   return (
-                    <td key={i} className={`${a ? (a.done ? 'moved-complete' : 'moved') : ''} ${a?.kind === 'out' ? 'faded' : ''}`}>
+                    <td key={i} className={`${a ? status : ''} ${a?.kind === 'out' ? 'faded' : ''}`}>
                       {/* A moved exercise: the arrow reaches back to its day (one or two columns), or points out of / into the week */}
                       {a?.kind === 'from' && <span className="week-arrow" style={{ '--span': a.span }} aria-label={label} />}
                       {a?.kind === 'in' && <span className="week-glyph" aria-label={label}>→</span>}
@@ -41,8 +46,8 @@ export default function WeekDetail({ state, cycle, week, onBack }) {
                     </td>
                   )
                 })}
-              </tr>
-            ))}
+              </tr>,
+            ])}
           </tbody>
         </table>
       </div>

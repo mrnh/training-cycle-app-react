@@ -96,15 +96,16 @@ describe('weekTable', () => {
     expect(dips.cells.map((c) => c.status)).toEqual([null, 'done', null])
   })
 
-  it('calls the arrow of a moved exercise done once it was completed where it went, not when only some sets were', () => {
+  it('calls the arrow of a moved exercise done as soon as a set was ticked where it went, like the History', () => {
     const { state, cycle } = fresh()
     cycle.moves = [{ id: 'dips', from: 'w1s1', to: 'w1s2' }]
-    const entry = (done) => ({ kind: 'secondary', exerciseId: 'dips', movedFrom: 'w1s1', prescription: { sets: 3, reps: 10, weight: 0 }, sets: [{ done: true }, { done }, { done }] })
+    const entry = (done) => ({ kind: 'secondary', exerciseId: 'dips', movedFrom: 'w1s1', prescription: { sets: 3, reps: 10, weight: 0 }, sets: [{ done }, { done: false }, { done: false }] })
+    const cell = () => weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips').cells[1]
+    expect(cell().arrow.done).toBe(false)
     cycle.finished.w1s2 = { entries: [entry(false)] }
-    const arrow = () => weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips').cells[1]
-    expect(arrow()).toMatchObject({ status: 'partial', arrow: { kind: 'from', done: false } })
+    expect(cell().arrow.done).toBe(false)
     cycle.finished.w1s2 = { entries: [entry(true)] }
-    expect(arrow()).toMatchObject({ status: 'done', arrow: { kind: 'from', done: true } })
+    expect(cell()).toMatchObject({ status: 'partial', arrow: { kind: 'from', done: true } }) // the cell itself is only partly done
   })
 
   it('tells the main lifts from the accessory work, main lifts first', () => {

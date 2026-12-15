@@ -449,6 +449,8 @@ export default {
     week: 'Week {n}',
     backToOverview: 'Back to the overview',
     weekExercise: 'Exercise',
+    weekMain: 'Main lifts',
+    weekAccessory: 'Accessory work',
     weekMovedFrom: 'moved here from session {session}',
     started: 'started: {date}',
     ends: 'ends: {date}',
