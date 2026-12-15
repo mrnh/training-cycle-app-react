@@ -9,9 +9,9 @@ import { t } from '../i18n'
  * Edit weight and reps of all sets of a secondary exercise at once, and add or remove sets.
  * `rows` are the logged values ({ w, r }, null = not entered); `hints` are what an empty field
  * stands for (the prescription). Nothing is saved until "Save". With `onRemove` (exercises added
- * for this session only) it also offers removing the exercise. A `bodyweight` exercise has no weight column.
+ * for this session only) it also offers removing the exercise; `moves` ([{ label, onMove }]) offer moving it to a later session. A `bodyweight` exercise has no weight column.
  */
-export default function SetsDialog({ title, planned, rows, hints, bodyweight = false, onSave, onRemove, onClose }) {
+export default function SetsDialog({ title, planned, rows, hints, bodyweight = false, onSave, onRemove, moves = [], onClose }) {
   const [draft, setDraft] = useState(rows)
 
   const setRow = (i, patch) => setDraft(draft.map((x, j) => (j === i ? { ...x, ...patch } : x)))
@@ -46,6 +46,15 @@ export default function SetsDialog({ title, planned, rows, hints, bodyweight = f
           {t('sets.addSet')}
         </button>
       </div>
+      {moves.length > 0 && (
+        <div className="button-row end">
+          {moves.map((m) => (
+            <button type="button" className="small-btn" key={m.label} onClick={m.onMove}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="button-row end">
         {onRemove && (
           <button type="button" className="remove-exercise" onClick={onRemove}>

@@ -21,7 +21,7 @@ import { t } from '../i18n'
  */
 export default function SetsCard({
   name, pres, lastLine, highlight, hint, focus, onFocus, sets: loggedSets, hints: plannedHints, bodyweight = false, editable, locked,
-  comment, onComment, rest, onRest, onToggle, onSaveSets, onRemove, children,
+  comment, onComment, rest, onRest, onToggle, onSaveSets, onRemove, moves, children,
 }) {
   // A bodyweight exercise has no weight: whatever is stored, it counts as 0 here
   const sets = bodyweight ? loggedSets.map((s) => ({ ...s, w: 0 })) : loggedSets
@@ -119,6 +119,13 @@ export default function SetsCard({
           rows={sets.map((s) => ({ w: s.w ?? null, r: s.r ?? null }))}
           hints={hints}
           onSave={onSaveSets}
+          moves={moves?.map((m) => ({
+            ...m,
+            onMove: () => {
+              setEditing(false)
+              m.onMove()
+            },
+          }))}
           onRemove={
             onRemove &&
             (() => {

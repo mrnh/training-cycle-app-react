@@ -8,9 +8,10 @@ import Planned from '../components/Planned'
 import RestTimer from '../components/RestTimer'
 import SetsCard from '../components/SetsCard'
 import useConfirm from '../components/useConfirm'
-import { isBodyweight, isExtra, restOf, sessionEntry, exerciseName } from '../exercises'
+import { isBodyweight, isExtra, movedFrom, restOf, sessionEntry, exerciseName } from '../exercises'
 import { finishedDate, todayIso } from '../format'
 import { exerciseHistory, setsSummary } from '../history'
+import { moveExercise, moveTargets, movedOut, undoMove } from '../moves'
 import { sessionName, liftOf, mainLifts, parseKey, sessionPlan, sessionsOf, mainPrescription, isUnplannedKey, unplannedPlan } from '../plan'
 import { activeSession, cancelSession, removeExtra, draftSecondaries, finishSession, secondaryKey, setKey, startSession, unfinishedBefore, untickedSets } from '../session'
 import { currentCycle, update, updateCycle } from '../store'
@@ -162,6 +163,13 @@ function Draft({ state, cycle, plan, open, onOpenExercise, onFinish, onCancel })
         )}
       </fieldset>}
 
+        {movedOut(cycle, plan).map((m) => (
+          <p className="muted small moved-out" key={m.id}>
+            {t('session.movedTo', { name: exerciseName(state, m.id), session: sessionName(parseKey(m.to)) })}{' '}
+            <button className="link inline" onClick={() => updateCycle((c) => undoMove(c, m.id))}>{t('session.undoMove')}</button>
+          </p>
+        ))}
+
         {/* Outside the fieldset, so exercises can be added before the session is started too */}
         <button className="add-exercise" onClick={() => setAdding(true)}>
           {t('session.addExercise')}
@@ -264,6 +272,7 @@ function Preview({ state, cycle, plan, secondaries, onOpenExercise }) {
           <div className="unit-entry" key={id}>
             {title(id)}
             {pres && <Planned sets={pres.sets} reps={pres.reps} weight={pres.weight} bodyweight={isBodyweight(state, id)} />}
+            {movedFrom(cycle, plan, id) && <p className="muted small">{t('session.movedFrom', { session: sessionName(parseKey(movedFrom(cycle, plan, id))) })}</p>}
             {isExtra(cycle, plan, id) && <button className="link danger" onClick={() => remove(id)}>{t('common.removeExercise')}</button>}
           </div>
         )
@@ -278,6 +287,7 @@ function SecondaryBlock({ state, cycle, plan, id, open, track }) {
   const last = lastTimeOf(state, cycle, plan, id)
   const pres = sessionEntry(state, cycle, plan, id)
   const name = exerciseName(state, id)
+  const from = movedFrom(cycle, plan, id)
   // Added to this session (not part of the group): the sets dialog can remove it, also before the session is started
   const [confirmDialog, confirm] = useConfirm()
   const remove = async () => {
@@ -303,6 +313,11 @@ function SecondaryBlock({ state, cycle, plan, id, open, track }) {
         open={open}
         track={track}
         onRemove={isExtra(cycle, plan, id) ? remove : undefined}
+        hint={from && t('session.movedFrom', { session: sessionName(parseKey(from)) })}
+        moves={moveTargets(state, cycle, plan, id).map((target) => ({
+          label: t('session.moveTo', { session: sessionName(target) }),
+          onMove: () => updateCycle((c) => moveExercise(c, plan, id, target.key)),
+        }))}
       />
       {confirmDialog}
     </>
@@ -313,7 +328,7 @@ function SecondaryBlock({ state, cycle, plan, id, open, track }) {
  * One exercise card of the session (see SetsCard), backed by the draft: every change is saved
  * to the device straight away. `entry` is the exercise's part of the log keys (liftId or +id).
  */
-function ExerciseCard({ cycle, plan, entry, name, pres, bodyweight, last, lastLine, open, track, highlight, hint, onRemove }) {
+function ExerciseCard({ cycle, plan, entry, name, pres, bodyweight, last, lastLine, open, track, highlight, hint, onRemove, moves }) {
   const countKey = `${plan.key}:${entry}`
   const count = cycle.setCounts[countKey] ?? pres?.sets ?? Math.max(last?.sets.length ?? 3, 1)
   const keys = Array.from({ length: count }, (_, i) => setKey(plan.key, entry, i))
@@ -360,6 +375,7 @@ function ExerciseCard({ cycle, plan, entry, name, pres, bodyweight, last, lastLi
       onToggle={(i, shown) => setLog(keys[i], { ...shown, done: !sets[i].done })}
       onSaveSets={saveSets}
       onRemove={onRemove}
+      moves={moves}
     >
       {open && <RestTimer cycle={cycle} card={countKey} sets={count} defaultRest={pres?.rest} allDone={sets.every((s) => s.done)} onNext={track?.onNext} />}
     </SetsCard>
