@@ -449,6 +449,7 @@ export default {
     week: 'Woche {n}',
     backToOverview: 'Zurück zur Übersicht',
     weekExercise: 'Übung',
+    weekMovedFrom: 'von Einheit {session} hierher verschoben',
     started: 'gestartet: {date}',
     ends: 'endet: {date}',
     sessionDone: '{session}, erledigt',

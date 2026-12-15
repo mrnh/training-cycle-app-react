@@ -212,6 +212,9 @@ main.fit > .screen.plan { flex: 1; min-height: 0; width: 100%; }
 .week-table tbody th { font-weight: var(--weight-bold); padding: var(--space-2) var(--space-2) var(--space-2) 0; }
 .week-table td { padding: var(--space-2) var(--space-1); font-variant-numeric: tabular-nums; }
 .week-table td.none { color: var(--muted); }
+.week-move { display: block; font-size: var(--text-xs); color: var(--muted); }
+.week-move.moved { color: var(--caution); }
+.week-move.moved-done { color: var(--success); }
 .week-table tbody tr { border-top: 1px solid var(--border); }
 
 /* Session */

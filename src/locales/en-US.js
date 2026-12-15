@@ -449,6 +449,7 @@ export default {
     week: 'Week {n}',
     backToOverview: 'Back to the overview',
     weekExercise: 'Exercise',
+    weekMovedFrom: 'moved here from session {session}',
     started: 'started: {date}',
     ends: 'ends: {date}',
     sessionDone: '{session}, done',

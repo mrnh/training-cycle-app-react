@@ -105,3 +105,9 @@ export function undoRecordMove(cycle, plan, id) {
   record.entries.push({ kind: 'secondary', exerciseId: id, name: away.name, prescription: away.prescription, sets: [], rest: DEFAULT_REST })
   undoMove(cycle, id, plan.key)
 }
+
+/** Whether a moved exercise was done in the session it was moved to: finished there with a set ticked. */
+export function moveDone(cycle, move) {
+  const entry = cycle.finished[move.to]?.entries.find((e) => e.exerciseId === move.id && e.movedFrom === move.from)
+  return !!entry && !entryNotDone(entry)
+}

@@ -26,8 +26,20 @@ export default function WeekDetail({ state, cycle, week, onBack }) {
             {rows.map((row) => (
               <tr key={row.id}>
                 <th scope="row">{row.name}</th>
-                {row.cells.map((text, i) => (
-                  <td key={i} className={text ? undefined : 'none'}>{text || '–'}</td>
+                {row.cells.map((cell, i) => (
+                  <td key={i} className={cell.text ? undefined : 'none'}>
+                    <span className={cell.out ? 'moved-away' : undefined}>{cell.text || '–'}</span>
+                    {cell.out && (
+                      <span className={`week-move ${cell.out.done ? 'moved-done' : 'moved'}`} aria-label={t(`history.status.${cell.out.done ? 'moved-done' : 'moved'}`)}>
+                        → {cell.out.to}
+                      </span>
+                    )}
+                    {cell.in && (
+                      <span className="week-move" aria-label={t('plan.weekMovedFrom', { session: cell.in.from })}>
+                        ← {cell.in.from}
+                      </span>
+                    )}
+                  </td>
                 ))}
               </tr>
             ))}
