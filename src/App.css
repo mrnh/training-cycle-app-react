@@ -214,11 +214,14 @@ main.fit > .screen.plan { flex: 1; min-height: 0; width: 100%; }
 .week-table td { position: relative; padding: var(--space-2) var(--space-1); font-variant-numeric: tabular-nums; }
 .week-table td .none { color: var(--muted); }
 .week-table tbody tr { border-top: 1px solid var(--border); }
-/* A moved exercise: yellow arrow until it was done in the session it was moved to, then green */
+/* A moved exercise: yellow arrow until it was completed in the session it was moved to, then a quiet one */
 .week-table td.moved { color: var(--caution); }
-.week-table td.moved-done { color: var(--success); }
+.week-table td.moved-complete .week-arrow, .week-table td.moved-complete .week-glyph { opacity: 0.5; }
+/* Main lifts and accessory work are set apart by a double line */
+.week-table tbody tr.section-start { border-top: 4px double var(--muted); }
 .week-text { position: relative; z-index: 1; padding: 0 2px; background: var(--card); color: var(--text); }
 .week-text.done { color: var(--success); }
+.week-text.partial { color: var(--caution); }
 .week-table td.faded .week-text { opacity: 0.5; }
 .week-glyph { font-weight: var(--weight-bold); padding: 0 2px; }
 /* Reaches back from the day the exercise was moved to, to the middle of the day it was planned in (--span columns back) */

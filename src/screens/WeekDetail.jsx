@@ -23,19 +23,20 @@ export default function WeekDetail({ state, cycle, week, onBack }) {
             </tr>
           </thead>
           <tbody>
-            {rows.map((row) => (
-              <tr key={row.id}>
+            {rows.map((row, r) => (
+              // The first accessory exercise starts a new section under the main lifts
+              <tr key={row.id} className={row.kind === 'accessory' && rows[r - 1]?.kind === 'main' ? 'section-start' : undefined}>
                 <th scope="row">{row.name}</th>
                 {row.cells.map((cell, i) => {
                   const a = cell.arrow
-                  const status = a?.done ? 'moved-done' : 'moved' // yellow until done in the session it was moved to, then green
+                  const status = a?.done ? 'moved-done' : 'moved' // arrow: yellow until completed in the session it was moved to, then quiet
                   const label = a?.kind === 'out' ? t(`history.status.${status}`) : a ? t('plan.weekMovedFrom', { session: a.from }) : undefined
                   return (
-                    <td key={i} className={`${a ? status : ''} ${a?.kind === 'out' ? 'faded' : ''}`}>
+                    <td key={i} className={`${a ? (a.done ? 'moved-complete' : 'moved') : ''} ${a?.kind === 'out' ? 'faded' : ''}`}>
                       {/* A moved exercise: the arrow reaches back to its day (one or two columns), or points out of / into the week */}
                       {a?.kind === 'from' && <span className="week-arrow" style={{ '--span': a.span }} aria-label={label} />}
                       {a?.kind === 'in' && <span className="week-glyph" aria-label={label}>→</span>}
-                      {cell.text ? <span className={`week-text${cell.done ? ' done' : ''}`}>{cell.text}</span> : a?.kind !== 'gone' && <span className="none">–</span>}
+                      {cell.text ? <span className={`week-text${cell.status ? ` ${cell.status}` : ''}`}>{cell.text}</span> : a?.kind !== 'gone' && <span className="none">–</span>}
                       {a?.kind === 'out' && <span className="week-glyph" aria-label={label}>→</span>}
                     </td>
                   )

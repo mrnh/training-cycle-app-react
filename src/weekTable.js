@@ -5,8 +5,7 @@
  * in the day they were moved to, with where they came from.
  */
 import { exerciseName, groupList, movesOf } from './exercises'
-import { entryCompleted } from './history'
-import { moveDone } from './moves'
+import { entryCompleted, entryNotDone } from './history'
 import { liftOf, mainLifts, mainPrescription, parseKey, programOf, sessionsOf } from './plan'
 
 /** Planned sets without weights: "6×3", or the reps one by one when they differ: "5 / 5 / 5+". */
@@ -25,8 +24,10 @@ const dayLabel = (key) => {
  * - { kind: 'from', from, span, done }: moved here from another day of this week, `span` days back;
  * - { kind: 'out', to, done }: moved to a later week, the sets still shown (faded);
  * - { kind: 'in', from, done }: moved here from an earlier week.
- * `done`: it was done in the session it was moved to.
- * Each cell also has `done`: the exercise was completed in that day's finished session (all of its sets).
+ * `done`: it was completed in the session it was moved to.
+ * Each cell also has `status`: 'done' when the exercise was completed in that day's finished session
+ * (all of its sets ticked), 'partial' when only some sets were, else null. Rows have a `kind`:
+ * 'main' for a main lift, 'accessory' for accessory work.
  */
 export function weekTable(state, cycle, week) {
   const program = programOf(cycle)
@@ -42,7 +43,8 @@ export function weekTable(state, cycle, week) {
   for (const m of movesOf(cycle)) {
     const from = days.findIndex((p) => p.key === m.from)
     const to = days.findIndex((p) => p.key === m.to)
-    const done = moveDone(cycle, m)
+    const entry = cycle.finished[m.to]?.entries.find((e) => e.exerciseId === m.id && e.movedFrom === m.from)
+    const done = !!entry && entryCompleted(entry)
     if (from >= 0) {
       const cell = row(m.id).cells[from]
       cell.arrow = to >= 0 ? { kind: 'gone' } : { kind: 'out', to: dayLabel(m.to), done }
@@ -51,18 +53,27 @@ export function weekTable(state, cycle, week) {
     if (to >= 0) {
       const cell = row(m.id).cells[to]
       const origin = sessionsOf(cycle).find((p) => p.key === m.from)
-      const entry = origin && groupList(state, program, origin.group).find((e) => e.id === m.id) // as the session it belongs to prescribes
-      if (entry) cell.acc = setsText(entry)
+      const planned = origin && groupList(state, program, origin.group).find((e) => e.id === m.id) // as the session it belongs to prescribes
+      if (planned) cell.acc = setsText(planned)
       cell.arrow = from >= 0 ? { kind: 'from', from: dayLabel(m.from), span: to - from, done } : { kind: 'in', from: dayLabel(m.from), done }
     }
   }
   const text = ({ main, acc }) => [...main, ...(acc ? [acc] : [])].join(', ')
-  // Completed: what the day has of the exercise is in its finished session with every set ticked (a faded, moved-away cell is not)
-  const completed = (day, id, { main, acc, arrow }) => {
-    if (arrow?.kind === 'out' || (!main.length && !acc)) return false
+  // The state of a day's cell in its finished session; a faded, moved-away cell has none
+  const statusOf = (day, id, { main, acc, arrow }) => {
+    if (arrow?.kind === 'out' || (!main.length && !acc)) return null
     const entries = (kind) => cycle.finished[days[day].key]?.entries.filter((e) => e.kind === kind && e.exerciseId === id) ?? []
-    const ok = (list) => list.length > 0 && list.every(entryCompleted)
-    return (!main.length || ok(entries('main'))) && (!acc || ok(entries('secondary')))
+    const needed = [...(main.length ? [entries('main')] : []), ...(acc ? [entries('secondary')] : [])]
+    if (needed.every((list) => list.length > 0 && list.every(entryCompleted))) return 'done'
+    return needed.some((list) => list.some((e) => !entryNotDone(e))) ? 'partial' : null
   }
-  return { days, rows: [...rows.values()].map((r) => ({ ...r, cells: r.cells.map((c, d) => ({ text: text(c), arrow: c.arrow, done: completed(d, r.id, c) })) })) }
+  return {
+    days,
+    rows: [...rows.values()].map((r) => ({
+      id: r.id,
+      name: r.name,
+      kind: r.cells.some((c) => c.main.length) ? 'main' : 'accessory',
+      cells: r.cells.map((c, d) => ({ text: text(c), arrow: c.arrow, status: statusOf(d, r.id, c) })),
+    })),
+  }
 }
