@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { exerciseName, isBodyweight, prescriptionText } from '../exercises'
 import { fmt, unit } from '../format'
 import { sessionName, cycleComplete, isFinished, liftOf, mainLifts, nextCycleNumbers, programOf, mainPrescription, weekRange, currentWeek, weekStart, weekEnd, dayMonth } from '../plan'
+import { movedIn, movedOut } from '../moves'
 import { activeSession, nextSession } from '../session'
 import { currentCycle } from '../store'
 import BackupReminder from '../components/BackupReminder'
@@ -63,11 +64,17 @@ export default function Plan({ state, onOpen }) {
                   const s = plan.session
                   const complete = isFinished(cycle, plan)
                   const cls = complete ? 'done' : active?.key === plan.key ? 'partial' : next?.key === plan.key ? 'next' : ''
+                  // Exercises moved out of or into this session: marked "−" / "+" on the dot
+                  const out = movedOut(cycle, plan).length
+                  const into = movedIn(cycle, plan).length
+                  const moved = out && into ? 'both' : out ? 'out' : into ? 'in' : undefined
+                  const label = complete ? t('plan.sessionDone', { session: sessionName(plan) }) : cls === 'partial' ? t('plan.sessionInProgress', { session: sessionName(plan) }) : sessionName(plan)
                   return (
                     <button
                       key={s}
                       className={`dot ${cls}`}
-                      aria-label={complete ? t('plan.sessionDone', { session: sessionName(plan) }) : cls === 'partial' ? t('plan.sessionInProgress', { session: sessionName(plan) }) : sessionName(plan)}
+                      data-moved={moved}
+                      aria-label={moved ? `${label}, ${t('plan.movedCount', { count: out + into })}` : label}
                       onClick={() => onOpen(plan.key)}
                     >
                       {s}

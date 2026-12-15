@@ -7,6 +7,7 @@ import useConfirm from './useConfirm'
 import { MAX_SETS, exerciseName, isBodyweight } from '../exercises'
 import { todayIso, unit } from '../format'
 import { groupSets, setText, setsSummary } from '../history'
+import { parseKey, sessionName } from '../plan'
 import { update } from '../store'
 import { t } from '../i18n'
 import { scrollToY } from '../scroll'
@@ -93,6 +94,9 @@ export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExer
         ))
       ) : (
         <section className="card session-unit">
+          {record.movedOut?.map((m) => (
+            <p className="muted small" key={m.exerciseId}>{t('session.movedTo', { name: m.name, session: sessionName(parseKey(m.to)) })}</p>
+          ))}
           {record.entries.map((e) => (
             <Entry key={`${e.kind}-${e.exerciseId}`} e={e} bodyweight={isBodyweight(state, e.exerciseId)} onOpen={onOpenExercise && state.catalog.some((x) => x.id === e.exerciseId) ? () => onOpenExercise(e.exerciseId) : undefined} />
           ))}
@@ -141,6 +145,7 @@ function Entry({ e, bodyweight, onOpen }) {
     <div className="unit-entry">
       {/* The name leads to the exercise's history, when it is still in the catalog */}
       <h2>{onOpen ? <button className="link heading-link" onClick={onOpen}>{e.name}</button> : e.name}</h2>
+      {e.movedFrom && <p className="muted small">{t('session.movedFrom', { session: sessionName(parseKey(e.movedFrom)) })}</p>}
       {e.prescription && <Planned sets={e.prescription.sets} reps={e.prescription.reps} weight={e.prescription.weight} perSet={e.prescription.perSet} bodyweight={bodyweight} label={t('sets.plannedLabel')} />}
       {e.sets.length === 0 ? (
         // Same row layout as the sets, with a red cross like the History tab

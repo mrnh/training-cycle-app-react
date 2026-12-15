@@ -450,6 +450,7 @@ export default {
     ends: 'endet: {date}',
     sessionDone: '{session}, erledigt',
     sessionInProgress: '{session}, läuft',
+    movedCount: { one: '{count} Übung verschoben', other: '{count} Übungen verschoben' },
     sessionsDone: '{done} von {total} Einheiten erledigt',
   },
   nextCycle: {

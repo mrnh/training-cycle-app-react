@@ -450,6 +450,7 @@ export default {
     ends: 'ends: {date}',
     sessionDone: '{session}, done',
     sessionInProgress: '{session}, in progress',
+    movedCount: { one: '{count} exercise moved', other: '{count} exercises moved' },
     sessionsDone: '{done} of {total} sessions done',
   },
   nextCycle: {
