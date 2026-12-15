@@ -26,21 +26,20 @@ export default function WeekDetail({ state, cycle, week, onBack }) {
             {rows.map((row) => (
               <tr key={row.id}>
                 <th scope="row">{row.name}</th>
-                {row.cells.map((cell, i) => (
-                  <td key={i} className={cell.text ? undefined : 'none'}>
-                    <span className={cell.out ? 'moved-away' : undefined}>{cell.text || '–'}</span>
-                    {cell.out && (
-                      <span className={`week-move ${cell.out.done ? 'moved-done' : 'moved'}`} aria-label={t(`history.status.${cell.out.done ? 'moved-done' : 'moved'}`)}>
-                        → {cell.out.to}
-                      </span>
-                    )}
-                    {cell.in && (
-                      <span className="week-move" aria-label={t('plan.weekMovedFrom', { session: cell.in.from })}>
-                        ← {cell.in.from}
-                      </span>
-                    )}
-                  </td>
-                ))}
+                {row.cells.map((cell, i) => {
+                  const a = cell.arrow
+                  const status = a?.done ? 'moved-done' : 'moved' // yellow until done in the session it was moved to, then green
+                  const label = a?.kind === 'out' ? t(`history.status.${status}`) : a ? t('plan.weekMovedFrom', { session: a.from }) : undefined
+                  return (
+                    <td key={i} className={`${a ? status : ''} ${a?.kind === 'out' ? 'faded' : ''}`}>
+                      {/* A moved exercise: the arrow reaches back to its day (one or two columns), or points out of / into the week */}
+                      {a?.kind === 'from' && <span className="week-arrow" style={{ '--span': a.span }} aria-label={label} />}
+                      {a?.kind === 'in' && <span className="week-glyph" aria-label={label}>→</span>}
+                      {cell.text ? <span className="week-text">{cell.text}</span> : a?.kind !== 'gone' && <span className="none">–</span>}
+                      {a?.kind === 'out' && <span className="week-glyph" aria-label={label}>→</span>}
+                    </td>
+                  )
+                })}
               </tr>
             ))}
           </tbody>

@@ -40,23 +40,33 @@ describe('weekTable', () => {
     expect(setsText({ sets: 3, perSet: [{ w: 82, r: 5 }, { w: 95, r: 5 }, { w: 107, r: 5, plus: true }] })).toBe('5 / 5 / 5+')
   })
 
-  it('shows a move out of a day with where it went, and into a day with where it came from', () => {
+  it('moves an exercise within the week: nothing where it was planned, the sets where it goes, with how far the arrow reaches', () => {
     const { state, cycle } = fresh()
     cycle.moves = [{ id: 'dips', from: 'w1s1', to: 'w1s3' }]
     const dips = weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips')
-    expect(dips.cells[0]).toMatchObject({ text: '3×10', out: { to: '1.3', done: false } })
-    expect(dips.cells[1]).toMatchObject({ text: '2×12' })
-    expect(dips.cells[2]).toMatchObject({ text: '3×10', in: { from: '1.1' } }) // the prescription of the session it belongs to
+    expect(dips.cells[0]).toEqual({ text: '', arrow: { kind: 'gone' } })
+    expect(dips.cells[1]).toEqual({ text: '2×12', arrow: null })
+    expect(dips.cells[2]).toEqual({ text: '3×10', arrow: { kind: 'from', from: '1.1', span: 2, done: false } }) // the prescription of the session it belongs to
+    cycle.moves = [{ id: 'dips', from: 'w1s1', to: 'w1s2' }]
+    expect(weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips').cells[1].arrow).toMatchObject({ kind: 'from', span: 1 })
   })
 
-  it('shows a move across weeks in both weeks, and a done move as done', () => {
+  it('keeps a main lift in a day when an accessory of the same exercise moves out of it', () => {
+    const { state, cycle } = fresh()
+    state.groups[cycle.program][sessionsOf(cycle)[0].group].push({ id: 'squat', sets: 2, reps: 8, weight: 0, rest: 60 })
+    cycle.moves = [{ id: 'squat', from: 'w1s1', to: 'w1s2' }]
+    const squat = weekTable(state, cycle, 1).rows.find((r) => r.name === 'Squat')
+    expect(squat.cells[0]).toEqual({ text: '6×3', arrow: { kind: 'gone' } })
+  })
+
+  it('shows a move to the next week in both weeks, faded and with an arrow out, and an arrow in', () => {
     const { state, cycle } = fresh()
     cycle.moves = [{ id: 'dips', from: 'w1s1', to: 'w2s1' }]
     const week1 = weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips')
-    expect(week1.cells[0].out).toEqual({ to: '2.1', done: false })
+    expect(week1.cells[0]).toEqual({ text: '3×10', arrow: { kind: 'out', to: '2.1', done: false } })
     const week2 = weekTable(state, cycle, 2).rows.find((r) => r.name === 'Dips')
-    expect(week2.cells[0]).toMatchObject({ text: '3×10', in: { from: '1.1' } })
+    expect(week2.cells[0]).toMatchObject({ text: '3×10', arrow: { kind: 'in', from: '1.1', done: false } })
     cycle.finished.w2s1 = { entries: [{ kind: 'secondary', exerciseId: 'dips', movedFrom: 'w1s1', sets: [{ w: 0, r: 10, done: true }] }] }
-    expect(weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips').cells[0].out.done).toBe(true)
+    expect(weekTable(state, cycle, 1).rows.find((r) => r.name === 'Dips').cells[0].arrow.done).toBe(true)
   })
 })

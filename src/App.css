@@ -205,17 +205,24 @@ main.fit > .screen.plan { flex: 1; min-height: 0; width: 100%; }
 
 /* Week detail view: exercises down the left, a column per session, planned sets in the cells */
 .card.week-table-card { padding: var(--space-2) var(--space-3); }
-.week-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.week-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--text-sm); }
 .week-table th { text-align: left; font-weight: var(--weight-normal); }
 .week-table thead th { font-size: var(--text-xs); color: var(--muted); padding: var(--space-1) var(--space-2) var(--space-2) 0; }
+.week-table thead th:first-child { width: 36%; }
 .week-table thead th:not(:first-child), .week-table td { text-align: center; }
-.week-table tbody th { font-weight: var(--weight-bold); padding: var(--space-2) var(--space-2) var(--space-2) 0; }
-.week-table td { padding: var(--space-2) var(--space-1); font-variant-numeric: tabular-nums; }
-.week-table td.none { color: var(--muted); }
-.week-move { display: block; font-size: var(--text-xs); color: var(--muted); }
-.week-move.moved { color: var(--caution); }
-.week-move.moved-done { color: var(--success); }
+.week-table tbody th { font-weight: var(--weight-bold); padding: var(--space-2) var(--space-2) var(--space-2) 0; overflow-wrap: anywhere; }
+.week-table td { position: relative; padding: var(--space-2) var(--space-1); font-variant-numeric: tabular-nums; }
+.week-table td .none { color: var(--muted); }
 .week-table tbody tr { border-top: 1px solid var(--border); }
+/* A moved exercise: yellow arrow until it was done in the session it was moved to, then green */
+.week-table td.moved { color: var(--caution); }
+.week-table td.moved-done { color: var(--success); }
+.week-text { position: relative; z-index: 1; padding: 0 2px; background: var(--card); color: var(--text); }
+.week-table td.faded .week-text { opacity: 0.5; }
+.week-glyph { font-weight: var(--weight-bold); padding: 0 2px; }
+/* Reaches back from the day the exercise was moved to, to the middle of the day it was planned in (--span columns back) */
+.week-arrow { position: absolute; top: 50%; left: calc(-1 * (var(--span) - 0.5) * 100%); width: calc((var(--span) - 0.5) * 100%); border-top: 2px solid currentColor; }
+.week-arrow::after { content: ''; position: absolute; right: 0; top: -5px; width: 7px; height: 7px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); transform-origin: center; }
 
 /* Session */
 .set-head { font-size: var(--text-xs); color: var(--muted); text-align: center; }
