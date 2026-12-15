@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { sessionEntry } from '../src/exercises'
-import { movedIn, movedOut } from '../src/moves'
+import { movedIn, movedOut, moveExercise, moveTargets, undoMove } from '../src/moves'
 import { initialState } from '../src/newData'
-import { sessionsOf } from '../src/plan'
-import { draftSecondaries } from '../src/session'
+import { sessionsOf, unplannedPlan } from '../src/plan'
+import { cancelSession, draftSecondaries, finishSession, secondaryKey, setKey, startSession } from '../src/session'
 
 /** A fresh cycle with "dips" in group A (session 1.1) and "pullups" in group B (1.2). */
 function fresh() {
@@ -40,5 +40,88 @@ describe('moves: the exercise list of a session', () => {
     expect(draftSecondaries(state, cycle, s2)).toEqual(['pullups'])
     expect(movedOut(cycle, s1)).toEqual([])
     expect(sessionEntry(state, cycle, s2, 'dips')).toBe(null)
+  })
+})
+
+describe('moves: rules and operations', () => {
+  const open = (state, cycle, plan) => startSession(state, cycle, plan, new Date('2026-12-02T10:00:00Z'))
+  const keys = (plans) => plans.map((p) => p.key)
+
+  it('offers the next two unfinished sessions of the open session', () => {
+    const { state, cycle, s1, s2, s3 } = fresh()
+    expect(moveTargets(state, cycle, s1, 'dips')).toEqual([]) // not open yet
+    open(state, cycle, s1)
+    expect(keys(moveTargets(state, cycle, s1, 'dips'))).toEqual([s2.key, s3.key])
+  })
+
+  it('offers nothing for a logged exercise, a main lift, an unknown exercise or an extra session', () => {
+    const { state, cycle, s1 } = fresh()
+    open(state, cycle, s1)
+    cycle.logs[setKey(s1.key, secondaryKey('dips'), 0)] = { w: 40, r: null, done: false }
+    expect(moveTargets(state, cycle, s1, 'dips')).toEqual([])
+    cycle.logs = {}
+    expect(moveTargets(state, cycle, s1, 'squat')).toEqual([])
+    expect(moveTargets(state, cycle, s1, 'nordic-curls')).toEqual([])
+    const extra = unplannedPlan('u1')
+    startSession(state, cycle, extra)
+    expect(moveTargets(state, cycle, extra, 'dips')).toEqual([])
+  })
+
+  it('skips a target that already has the exercise', () => {
+    const { state, cycle, s1, s2, s3 } = fresh()
+    state.groups[cycle.program][s2.group].push({ id: 'dips', sets: 2, reps: 5, weight: 0, rest: 60 })
+    open(state, cycle, s1)
+    expect(keys(moveTargets(state, cycle, s1, 'dips'))).toEqual([s3.key])
+    cycle.extras = { [s3.key]: [{ id: 'dips', sets: 2, reps: 5, weight: 0, rest: 60 }] }
+    expect(moveTargets(state, cycle, s1, 'dips')).toEqual([])
+  })
+
+  it('skips finished sessions', () => {
+    const { state, cycle, s1, s2, s3 } = fresh()
+    cycle.finished[s2.key] = { finishedAt: '2026-12-02', entries: [] }
+    open(state, cycle, s1)
+    expect(keys(moveTargets(state, cycle, s1, 'dips'))).toEqual([s3.key])
+  })
+
+  it('keeps one entry when moved on, and never goes further than two from the original', () => {
+    const { state, cycle, s1, s2, s3, s4 } = fresh()
+    open(state, cycle, s1)
+    moveExercise(cycle, s1, 'dips', s2.key)
+    expect(cycle.moves).toEqual([{ id: 'dips', from: s1.key, to: s2.key }])
+    open(state, cycle, s2)
+    expect(keys(moveTargets(state, cycle, s2, 'dips'))).toEqual([s3.key])
+    moveExercise(cycle, s2, 'dips', s3.key)
+    expect(cycle.moves).toEqual([{ id: 'dips', from: s1.key, to: s3.key }])
+    open(state, cycle, s3)
+    expect(moveTargets(state, cycle, s3, 'dips')).toEqual([])
+    expect(s4).toBeTruthy()
+  })
+
+  it('undoes a move', () => {
+    const { state, cycle, s1, s2 } = fresh()
+    open(state, cycle, s1)
+    moveExercise(cycle, s1, 'dips', s2.key)
+    undoMove(cycle, 'dips')
+    expect(cycle.moves).toEqual([])
+    expect(draftSecondaries(state, cycle, s1)).toEqual(['dips'])
+  })
+
+  it('drops the moves out of a cancelled session, not the moves into it', () => {
+    const { state, cycle, s1, s2, s3 } = fresh()
+    cycle.moves = [{ id: 'dips', from: s1.key, to: s2.key }, { id: 'curl', from: s1.key, to: s3.key }, { id: 'rows', from: s1.key, to: s2.key }]
+    open(state, cycle, s2)
+    cancelSession(cycle, s2)
+    expect(cycle.moves).toHaveLength(3)
+    open(state, cycle, s1)
+    cancelSession(cycle, s1)
+    expect(cycle.moves).toEqual([])
+  })
+
+  it('keeps the moves when the session is finished', () => {
+    const { state, cycle, s1, s2 } = fresh()
+    open(state, cycle, s1)
+    moveExercise(cycle, s1, 'dips', s2.key)
+    finishSession(state, cycle, s1, '2026-12-02')
+    expect(cycle.moves).toHaveLength(1)
   })
 })

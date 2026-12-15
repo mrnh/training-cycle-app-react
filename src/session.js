@@ -143,8 +143,14 @@ export function abortCycle(state, cycle, now = new Date()) {
   cycle.abortedAt = isoDay(now)
 }
 
-/** Cancel the open session: its draft is thrown away and no record is made (mutates the cycle). */
-export const cancelSession = clearDraft
+/**
+ * Cancel the open session: its draft is thrown away and no record is made, and so are the moves
+ * out of it (mutates the cycle). Exercises moved into it stay.
+ */
+export function cancelSession(cycle, plan) {
+  clearDraft(cycle, plan)
+  if (cycle.moves) cycle.moves = cycle.moves.filter((m) => m.from !== plan.key)
+}
 
 /** Remove an exercise added during the open session, with everything logged for it (mutates). */
 export function removeExtra(cycle, plan, id) {
