@@ -20,6 +20,7 @@ export function newCycle(startDate, oneRM, primaries = DEFAULT_PROGRAM.defaultLi
     rest: {}, // card key (as in notes) -> rest interval in seconds
     timer: null, // the one running rest timer: { card, startedAt }
     extras: {}, // sessionKey -> exercises added during that workout (see sessionExtras)
+    moves: [], // accessories moved to a later session: { id, from, to } (see moves.js)
   }
 }
 

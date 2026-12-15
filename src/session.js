@@ -10,6 +10,7 @@
  */
 
 import { MAX_SETS, exerciseName, groupList, isExtra, restOf, sessionEntry, sessionExtras } from './exercises'
+import { movedIn, movedOut } from './moves'
 import { isoDay } from './format'
 import { isFinished, isUnplannedKey, liftOf, mainLifts, mainPrescription, plannedSets, programOf, sessionsOf, unplannedPlan } from './plan'
 
@@ -57,7 +58,9 @@ export function startSession(state, cycle, plan, now = new Date()) {
 
 /** Catalog ids of the secondary exercises in a draft: its group, the ones added, plus any already logged. */
 export function draftSecondaries(state, cycle, plan) {
-  const ids = groupList(state, programOf(cycle), plan.group).map((e) => e.id)
+  const away = movedOut(cycle, plan).map((m) => m.id)
+  const ids = groupList(state, programOf(cycle), plan.group).map((e) => e.id).filter((id) => !away.includes(id))
+  for (const m of movedIn(cycle, plan)) if (!ids.includes(m.id)) ids.push(m.id)
   for (const e of sessionExtras(cycle, plan)) if (!ids.includes(e.id)) ids.push(e.id)
   for (const obj of [cycle.logs, cycle.setCounts, cycle.notes]) {
     for (const k of Object.keys(obj)) {

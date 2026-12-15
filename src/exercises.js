@@ -5,7 +5,7 @@
 
 import { t } from './i18n'
 import { fmt, unit } from './format'
-import { programOf } from './plan'
+import { programOf, sessionsOf } from './plan'
 
 // Every exercise lives in the catalog; the main lifts of a cycle are ordinary entries.
 export const DEFAULT_CATALOG = [
@@ -56,8 +56,19 @@ export const groupEntry = (state, cycle, group, id) => groupList(state, programO
 export const sessionExtras = (cycle, plan) => cycle.extras?.[plan.key] ?? []
 export const isExtra = (cycle, plan, id) => sessionExtras(cycle, plan).some((e) => e.id === id)
 /** The prescription of an accessory exercise in a session: its group entry, else the one added there. */
-export const sessionEntry = (state, cycle, plan, id) =>
-  groupEntry(state, cycle, plan.group, id) ?? sessionExtras(cycle, plan).find((e) => e.id === id) ?? null
+export const sessionEntry = (state, cycle, plan, id) => {
+  const own = groupEntry(state, cycle, plan.group, id) ?? sessionExtras(cycle, plan).find((e) => e.id === id)
+  if (own) return own
+  // Moved here from an earlier session: the prescription of the group it came from
+  const from = movedFrom(cycle, plan, id)
+  const origin = from && sessionsOf(cycle).find((p) => p.key === from)
+  return (origin && groupEntry(state, cycle, origin.group, id)) ?? null
+}
+// Accessories moved to a later session: cycle.moves = [{ id, from, to }], `from` the session
+// they belong to in the plan, `to` where they are done now (see moves.js). Older cycles have none.
+export const movesOf = (cycle) => cycle.moves ?? []
+/** The session key an exercise was moved here from, else null. */
+export const movedFrom = (cycle, plan, id) => movesOf(cycle).find((m) => m.id === id && m.to === plan.key)?.from ?? null
 /** "3×10 @ 30 kg"; "3×10" for a bodyweight exercise */
 export function prescriptionText(p, bodyweight = false) {
   if (bodyweight) return p.perSet ? p.perSet.map((s) => `${s.r}${s.plus ? '+' : ''}`).join(' / ') : `${p.sets}×${p.reps}`
