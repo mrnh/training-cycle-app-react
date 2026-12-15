@@ -16,7 +16,7 @@
 - Total distance from the original session is 1 or 2 sessions in plan order (`sessionsOf(cycle)`), target unfinished.
 - No data migration: a cycle without `moves` reads as `[]`; `DATA_VERSION` stays 10. New cycles start with `moves: []`.
 - Texts in both languages; counts as `{ one, other }` plural objects (`npm run check-texts` enforces parity). Apostrophes in en-US strings are escaped.
-- Module dependencies: `moves.js` imports from `plan.js`, `exercises.js`, `session.js` is NOT imported by `exercises.js`/`moves.js` cycles: `exercises.js` and `session.js` may import `moves.js` only if `moves.js` imports neither of them in return beyond `plan.js`/`exercises.js` (see Task 1 interfaces).
+- No import cycles: `exercises.js` reads `cycle.moves` itself (`movesOf`, `movedFrom`) and imports nothing from `moves.js` or `session.js`; `moves.js` may import `plan.js`, `exercises.js` and `session.js`; `session.js` imports `movesOf` from `exercises.js` and `movedOut`/`movedIn` from `moves.js` only if that creates no cycle, otherwise inline the filter.
 - Commit messages end with `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. An ordinary push bumps the patch version (`npm version patch --no-git-tag-version`); no changelog entry.
 
 ## Review Focus
