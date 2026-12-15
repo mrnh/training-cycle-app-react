@@ -9,7 +9,7 @@
  *   (see buildRecord) and clears the draft. Later group or name changes don't touch it.
  */
 
-import { MAX_SETS, exerciseName, groupList, isExtra, movedFrom, restOf, sessionEntry, sessionExtras } from './exercises'
+import { MAX_SETS, exerciseName, groupEntry, groupList, isExtra, movedFrom, restOf, sessionEntry, sessionExtras } from './exercises'
 import { movedIn, movedOut } from './moves'
 import { isoDay } from './format'
 import { isFinished, isUnplannedKey, liftOf, mainLifts, mainPrescription, plannedSets, programOf, sessionsOf, unplannedPlan } from './plan'
@@ -128,7 +128,10 @@ export function buildRecord(state, cycle, plan, finishedAt) {
       rest: restOf(cycle, `${plan.key}:${entry}`, pres?.rest),
       note: cycle.notes[`${plan.key}:${entry}`] || undefined }
   })
-  const out = movedOut(cycle, plan).map((m) => ({ exerciseId: m.id, name: exerciseName(state, m.id), to: m.to }))
+  const out = movedOut(cycle, plan).map((m) => {
+    const pres = groupEntry(state, cycle, plan.group, m.id) // what was planned here, for the finished session to show
+    return { exerciseId: m.id, name: exerciseName(state, m.id), to: m.to, ...(pres && { prescription: { sets: pres.sets, reps: pres.reps, weight: pres.weight } }) }
+  })
   return { finishedAt, group: plan.group, note: cycle.notes[plan.key] || undefined, ...(out.length && { movedOut: out }), entries: [...main, ...secondary] }
 }
 

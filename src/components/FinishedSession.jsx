@@ -6,7 +6,7 @@ import Planned from './Planned'
 import useConfirm from './useConfirm'
 import { MAX_SETS, exerciseName, isBodyweight } from '../exercises'
 import { todayIso, unit } from '../format'
-import { groupSets, setText, setsSummary } from '../history'
+import { entryNotDone, groupSets, setText, setsSummary } from '../history'
 import { parseKey, sessionName } from '../plan'
 import { update } from '../store'
 import { t } from '../i18n'
@@ -89,17 +89,22 @@ export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExer
 
       {/* Reading: the whole session is one card; editing: one card per exercise */}
       {editing ? (
-        record.entries.map((e) => (
-          <EditEntry key={`${e.kind}-${e.exerciseId}`} e={e} bodyweight={isBodyweight(state, e.exerciseId)} onChange={(fn) => changeEntry(e, fn)} onRemove={() => removeEntry(e)} />
-        ))
+        <>
+          {record.entries.map((e) => (
+            <EditEntry key={`${e.kind}-${e.exerciseId}`} e={e} bodyweight={isBodyweight(state, e.exerciseId)} onChange={(fn) => changeEntry(e, fn)} onRemove={() => removeEntry(e)} />
+          ))}
+          {record.movedOut?.length > 0 && (
+            <section className="card session-unit">
+              {record.movedOut.map((m) => <MovedEntry key={m.exerciseId} m={m} state={state} cycleIndex={cycleIndex} planKey={planKey} />)}
+            </section>
+          )}
+        </>
       ) : (
         <section className="card session-unit">
-          {record.movedOut?.map((m) => (
-            <p className="muted small" key={m.exerciseId}>{t('session.movedTo', { name: m.name, session: sessionName(parseKey(m.to)) })}</p>
-          ))}
           {record.entries.map((e) => (
             <Entry key={`${e.kind}-${e.exerciseId}`} e={e} bodyweight={isBodyweight(state, e.exerciseId)} onOpen={onOpenExercise && state.catalog.some((x) => x.id === e.exerciseId) ? () => onOpenExercise(e.exerciseId) : undefined} />
           ))}
+          {record.movedOut?.map((m) => <MovedEntry key={m.exerciseId} m={m} state={state} cycleIndex={cycleIndex} planKey={planKey} />)}
         </section>
       )}
 
@@ -135,6 +140,27 @@ export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExer
       )}
       {confirmDialog}
     </>
+  )
+}
+
+/**
+ * An exercise planned for this session but moved to a later one: greyed out, with an arrow that is
+ * yellow until it was done there and green after.
+ */
+function MovedEntry({ m, state, cycleIndex, planKey }) {
+  const target = state.cycles[cycleIndex].finished[m.to]
+  const entry = target?.entries.find((e) => e.exerciseId === m.exerciseId && e.movedFrom === planKey)
+  const done = !!entry && !entryNotDone(entry)
+  return (
+    <div className="unit-entry">
+      <div className="moved-away">
+        <h2>{m.name}</h2>
+        {m.prescription && <Planned sets={m.prescription.sets} reps={m.prescription.reps} weight={m.prescription.weight} bodyweight={isBodyweight(state, m.exerciseId)} label={t('sets.plannedLabel')} />}
+      </div>
+      <p className={`small moved-state ${done ? 'moved-done' : 'moved'}`}>
+        <span aria-label={t(`history.status.${done ? 'moved-done' : 'moved'}`)}>→</span> {t('session.movedAway', { session: sessionName(parseKey(m.to)) })}
+      </p>
+    </div>
   )
 }
 

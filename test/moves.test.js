@@ -134,7 +134,7 @@ describe('moves: records', () => {
     moveExercise(cycle, s1, 'dips', s2.key)
     finishSession(state, cycle, s1, '2026-12-02')
     const first = cycle.finished[s1.key]
-    expect(first.movedOut).toEqual([{ exerciseId: 'dips', name: 'Dips', to: s2.key }])
+    expect(first.movedOut).toEqual([{ exerciseId: 'dips', name: 'Dips', to: s2.key, prescription: { sets: 3, reps: 10, weight: 40 } }])
     expect(first.entries.some((e) => e.exerciseId === 'dips')).toBe(false)
 
     startSession(state, cycle, s2, new Date('2026-12-04T10:00:00Z'))
