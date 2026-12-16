@@ -215,15 +215,15 @@ main.fit > .screen.plan { flex: 1; min-height: 0; width: 100%; }
 .week-table td .none { color: var(--muted); }
 .week-table tbody tr { border-top: 1px solid var(--border); }
 /* A moved exercise's arrow keeps its colour; it only gets quieter once the exercise was started where it went (the text takes the colour) */
-.week-arrow.done, .week-glyph.done, .week-arrow.partial, .week-glyph.partial { opacity: 0.5; }
+.week-arrow.done, .week-glyph.done, .week-arrow.partial, .week-glyph.partial { opacity: 0.3; }
 .week-text { position: relative; z-index: 1; padding: 0 2px; background: var(--card); color: var(--text); }
 .week-text.done { color: var(--success); }
 .week-text.partial { color: var(--caution); }
 .week-table td.faded .week-text { opacity: 0.5; }
-.week-glyph { font-weight: var(--weight-bold); padding: 0 2px; }
+.week-glyph { padding: 0 2px; }
 /* Reaches back from the day the exercise was moved to, to the middle of the day it was planned in (--span columns back) */
-.week-arrow { position: absolute; top: 50%; left: calc(-1 * (var(--span) - 0.5) * 100%); width: calc((var(--span) - 0.5) * 100%); border-top: 2px solid currentColor; }
-.week-arrow::after { content: ''; position: absolute; right: 0; top: -5px; width: 7px; height: 7px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); transform-origin: center; }
+.week-arrow { position: absolute; top: 50%; left: calc(-1 * (var(--span) - 0.5) * 100%); width: calc((var(--span) - 0.5) * 100%); border-top: 1.5px solid currentColor; }
+.week-arrow::after { content: ''; position: absolute; right: 0; top: -4.5px; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transform-origin: center; }
 
 /* Session */
 .set-head { font-size: var(--text-xs); color: var(--muted); text-align: center; }
