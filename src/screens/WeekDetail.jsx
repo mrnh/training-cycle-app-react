@@ -42,7 +42,7 @@ function WeekTableCard({ title, week, days, rows }) {
               <th scope="row">{row.name}</th>
               {row.cells.map((cell, i) => {
                 const a = cell.arrow
-                // The arrow is plain until the exercise was started where it went, then takes its colour (green done, yellow partly) more quietly
+                // The arrow keeps its colour; it only gets quieter once the exercise was started where it went (done or partly)
                 const tone = a?.status ? ` ${a.status}` : ''
                 const label = a?.kind === 'out' ? t(`history.status.${a.status ? 'moved-done' : 'moved'}`) : a ? t('plan.weekMovedFrom', { session: a.from }) : undefined
                 return (
