@@ -222,7 +222,7 @@ main.fit > .screen.plan { flex: 1; min-height: 0; width: 100%; }
 .week-table td.faded .week-text { opacity: 0.5; }
 .week-glyph { padding: 0 2px; }
 /* Reaches back from the day the exercise was moved to, to the middle of the day it was planned in (--span columns back) */
-.week-arrow { position: absolute; top: 50%; left: calc(-1 * (var(--span) - 0.5) * 100%); width: calc((var(--span) - 0.5) * 100%); border-top: 1.5px solid currentColor; }
+.week-arrow { position: absolute; top: 50%; left: calc(-1 * (var(--span) - 0.5) * 100%); width: calc((var(--span) - 0.5) * 100% + 8px); border-top: 1.5px solid currentColor; }
 .week-arrow::after { content: ''; position: absolute; right: 0; top: -4.5px; width: 7px; height: 7px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); transform-origin: center; }
 
 /* Session */
