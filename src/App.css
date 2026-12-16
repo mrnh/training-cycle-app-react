@@ -530,6 +530,8 @@ button.icon-action {
 .sec-value { font-size: var(--text-xs); text-align: center; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .sec-sets { align-items: start; }
 .sec-sets .set-toggle { align-self: center; }
+.sheet-title { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-2); }
+.sheet-title h2 { margin: 0; }
 .sets-edit { display: grid; grid-template-columns: 32px 1fr 1fr; gap: var(--space-2); align-items: center; }
 .sets-edit-row { display: contents; }
 .sets-edit input.num { text-align: center; padding: var(--space-2) var(--space-1); }

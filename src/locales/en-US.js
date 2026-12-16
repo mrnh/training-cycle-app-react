@@ -216,6 +216,7 @@ export default {
     weightOf: 'Set {n} weight',
     repsOf: 'Set {n} reps',
     doneOf: 'Set {n} done',
+    applyToAll: 'Apply {text} to all sets',
     removeSet: '− Remove set',
     addSet: '+ Add set',
     planned: 'Planned: {text}',

@@ -117,6 +117,7 @@ export default function SetsCard({
           planned={pres && prescriptionText(pres, bodyweight)}
           bodyweight={bodyweight}
           rows={sets.map((s) => ({ w: s.w ?? null, r: s.r ?? null }))}
+          done={sets.map((s) => !!s.done)}
           hints={hints}
           onSave={onSaveSets}
           moves={moves?.map((m) => ({

@@ -216,6 +216,7 @@ export default {
     weightOf: 'Gewicht Satz {n}',
     repsOf: 'Wiederholungen Satz {n}',
     doneOf: 'Satz {n} erledigt',
+    applyToAll: '{text} für alle Sätze übernehmen',
     removeSet: '− Satz entfernen',
     addSet: '+ Satz hinzufügen',
     planned: 'Geplant: {text}',
