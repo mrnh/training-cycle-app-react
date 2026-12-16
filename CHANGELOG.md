@@ -9,6 +9,33 @@ The current version is shown at the bottom of **Settings**.
 
 ---
 
+## 0.49.0 — 2026-12-16 · Moving accessories and the week view
+
+| Week |
+|---|
+| ![The week detail view with a card for the main lifts and one for the accessory work, a column per session, moved exercises as arrows](docs/screenshots/v0.49.0/week.jpg) |
+
+### Added
+- **Move accessories**: an accessory exercise you can't do in the open session can be moved to the
+  next session or the one after (counted from where it was planned). It stays in its planned
+  session, greyed out with "Moved to X" and an Undo. A moved exercise can also be moved from a
+  finished session's Edit mode, and moves can be chained.
+- **Moves in the History**: the planned session shows an arrow "→", yellow until the exercise was
+  done in the later session, green after. The finished-session view shows the greyed entry too.
+- **Week detail view**: tap a week name on the Overview to see the whole week as tables, one card
+  for the main lifts and one for the accessory work, with a column per session and the planned
+  sets and reps (no weights). Completed exercises are green, partly done ones yellow.
+- **Moves in the week view**: an arrow reaches from the planned session to where the exercise went
+  (short for the next session, long for the one after); across weeks the exercise is faded with an
+  arrow out, and an arrow in the following week. The arrow fades once the exercise was started.
+
+### Changed
+- **Overview**: the +/- markers for moved exercises are gone, the History and week view show them.
+
+### Fixed
+- A comment or changed set count no longer leaves an exercise in both sessions after a move.
+- Extra (added) exercises can't be moved, and an exercise can be moved again in later weeks.
+
 ## 0.48.0 — 2026-12-08 · Bars that stay put
 
 | Session |
