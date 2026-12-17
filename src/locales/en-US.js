@@ -156,6 +156,7 @@ export default {
     iconHintLink: 'visit this page',
     iconHintAfter: ', add it to your home screen (don\'t forget to migrate your data!) and delete the old version.',
     backupDownloaded: 'Backup downloaded',
+    backupShared: 'Backup shared',
     restoreTitle: 'Restore this backup?',
     restoreMessage: 'All current data on this device is replaced by the backup.',
     restore: 'Restore',

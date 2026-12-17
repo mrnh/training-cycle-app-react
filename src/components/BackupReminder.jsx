@@ -22,8 +22,8 @@ export default function BackupReminder({ state }) {
       <div className="button-row">
         <button
           className="primary"
-          onClick={() => {
-            exportBackup(state)
+          onClick={async () => {
+            await exportBackup(state) // through the share sheet where there is one
             refresh()
           }}
         >

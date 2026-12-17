@@ -7,13 +7,40 @@ const two = (n) => String(n).padStart(2, '0')
 export const backupFileName = (now = new Date()) =>
   `${isoDay(now).replaceAll('-', '')}_${two(now.getHours())}${two(now.getMinutes())}_training-data.json`
 
-/** Download all data as a JSON file, and note the export for the reminder. */
-export function exportBackup(state) {
-  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' })
+/**
+ * Hand a backup file to the share sheet (Save to Files, iCloud, AirDrop, Mail...). Resolves with
+ * 'shared', 'cancelled' (the sheet was dismissed) or 'download' (not possible here: download it instead).
+ */
+export async function shareBackup(file, nav = navigator) {
+  if (!nav.canShare?.({ files: [file] })) return 'download'
+  try {
+    await nav.share({ files: [file] })
+    return 'shared'
+  } catch (e) {
+    return e?.name === 'AbortError' ? 'cancelled' : 'download'
+  }
+}
+
+function downloadFile(file) {
   const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = backupFileName()
+  a.href = URL.createObjectURL(file)
+  a.download = file.name
   a.click()
   URL.revokeObjectURL(a.href)
-  markExported(state)
+}
+
+/**
+ * Export all data as a JSON file: through the share sheet where there is one, else as a download.
+ * Notes the export for the reminder unless the share sheet was dismissed. Resolves with
+ * 'shared', 'downloaded' or 'cancelled'.
+ */
+export async function exportBackup(state) {
+  const file = new File([JSON.stringify(state, null, 2)], backupFileName(), { type: 'application/json' })
+  let result = await shareBackup(file)
+  if (result === 'download') {
+    downloadFile(file)
+    result = 'downloaded'
+  }
+  if (result !== 'cancelled') markExported(state)
+  return result
 }

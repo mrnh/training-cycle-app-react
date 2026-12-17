@@ -20,9 +20,9 @@ export default function DataBackup({ state, onBack }) {
   const fileRef = useRef(null)
   const [confirmDialog, confirm] = useConfirm()
 
-  function exportData() {
-    exportBackup(state)
-    setNotice({ text: t('settings.backupDownloaded') })
+  async function exportData() {
+    const result = await exportBackup(state)
+    if (result !== 'cancelled') setNotice({ text: t(result === 'shared' ? 'settings.backupShared' : 'settings.backupDownloaded') })
   }
 
   async function importData(e) {

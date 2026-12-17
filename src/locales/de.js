@@ -156,6 +156,7 @@ export default {
     iconHintLink: 'öffne diese Seite',
     iconHintAfter: ', füge sie zum Home-Bildschirm hinzu (denk daran, deine Daten zu übertragen!) und lösche die alte Version.',
     backupDownloaded: 'Backup heruntergeladen',
+    backupShared: 'Backup geteilt',
     restoreTitle: 'Dieses Backup wiederherstellen?',
     restoreMessage: 'Alle aktuellen Daten auf diesem Gerät werden durch das Backup ersetzt.',
     restore: 'Wiederherstellen',
