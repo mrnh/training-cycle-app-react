@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { ExportIcon, ImportIcon } from '../../components/BackupIcons'
 import ScreenHeader from '../../components/ScreenHeader'
 import useConfirm from '../../components/useConfirm'
 import { migrate, replaceState } from '../../store'
@@ -92,9 +93,15 @@ export default function DataBackup({ state, onBack }) {
         {/* In the browser (not the installed app): on iPhone the home-screen app has its own,
             empty storage, so the data has to be carried over once */}
         {!installed && <p className="muted small">{t('settings.iphoneHint')}</p>}
-        <div className="button-row">
-          <button onClick={exportData}>{t('settings.export')}</button>
-          <button onClick={() => fileRef.current.click()}>{t('settings.import')}</button>
+        <div className="backup-buttons">
+          <button onClick={exportData}>
+            <ExportIcon />
+            {t('settings.export')}
+          </button>
+          <button onClick={() => fileRef.current.click()}>
+            <ImportIcon />
+            {t('settings.import')}
+          </button>
           {/* No file type filter: only the content counts, whatever the file is called */}
           <input ref={fileRef} type="file" hidden onChange={importData} />
         </div>
