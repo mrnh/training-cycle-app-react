@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react'
-import { ExportIcon, ImportIcon } from '../../components/BackupIcons'
+import { ExportIcon, ImportIcon, TableIcon } from '../../components/BackupIcons'
 import ScreenHeader from '../../components/ScreenHeader'
 import useConfirm from '../../components/useConfirm'
 import { migrate, replaceState } from '../../store'
 import { sampleState } from '../../sampleData'
-import { exportBackup } from '../../backup'
+import { exportBackup, exportWorkoutsCsv } from '../../backup'
 import Segmented from '../../components/Segmented'
 import { PUSH_AVAILABLE, REMINDER_EVERY, REMINDER_MODES, getReminderEvery, getReminderMode, setReminderEvery, setReminderMode } from '../../backupReminder'
 import { useStored } from '../../useStored'
@@ -24,6 +24,15 @@ export default function DataBackup({ state, onBack }) {
   async function exportData() {
     const result = await exportBackup(state)
     if (result !== 'cancelled') setNotice({ text: t(result === 'shared' ? 'settings.backupShared' : 'settings.backupDownloaded') })
+  }
+
+  async function exportCsv() {
+    if (!state.cycles.some((c) => Object.keys(c.finished).length)) {
+      setNotice({ text: t('settings.csvNothing'), error: true })
+      return
+    }
+    const result = await exportWorkoutsCsv(state)
+    if (result !== 'cancelled') setNotice({ text: t(result === 'shared' ? 'settings.csvShared' : 'settings.csvDownloaded') })
   }
 
   async function importData(e) {
@@ -105,6 +114,11 @@ export default function DataBackup({ state, onBack }) {
           {/* No file type filter: only the content counts, whatever the file is called */}
           <input ref={fileRef} type="file" hidden onChange={importData} />
         </div>
+        <button className="with-icon" onClick={exportCsv}>
+          <TableIcon />
+          {t('settings.exportCsv')}
+        </button>
+        <p className="muted small">{t('settings.csvHint')}</p>
         <button onClick={loadSample}>{t('settings.useSample')}</button>
       </section>
       <section className="card reminder">
