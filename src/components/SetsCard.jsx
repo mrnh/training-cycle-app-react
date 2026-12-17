@@ -9,6 +9,7 @@ import SetsDialog from './SetsDialog'
 import { prescriptionText } from '../exercises'
 import { meetsPlan, setText } from '../history'
 import { t } from '../i18n'
+import { useLongPress } from '../useLongPress'
 
 /**
  * One exercise card, the same for main lifts and accessory work, in an open session and when
@@ -88,17 +89,18 @@ export default function SetsCard({
           const line = Math.floor(i / 6)
           const col = (i % 6) + 1
           return [
-            <button
+            <SetToggle
               key={`t${i}`}
               className={`set-toggle ${done ? 'is-done' : ''} ${done && !meetsPlan(shown(i), hints[i]) ? 'off-target' : ''}`}
               style={{ gridRow: line * 2 + 1, gridColumn: col }}
-              aria-pressed={done}
+              done={done}
               disabled={locked}
-              aria-label={t(done ? (meetsPlan(shown(i), hints[i]) ? 'sets.toggleDone' : 'sets.toggleBelow') : 'sets.toggle', { n: i + 1, text: setText(shown(i)) })}
+              label={t(done ? (meetsPlan(shown(i), hints[i]) ? 'sets.toggleDone' : 'sets.toggleBelow') : 'sets.toggle', { n: i + 1, text: setText(shown(i)) })}
               onClick={() => onToggle(i, shown(i))}
+              onLong={editable && !dimmed ? () => setEditing(true) : null}
             >
               {i + 1}
-            </button>,
+            </SetToggle>,
             deviates(i) && (
               <span key={`v${i}`} className="sec-value" style={{ gridRow: line * 2 + 2, gridColumn: col }}>
                 {/* May break at the spaces when the column is narrow (5–6 sets) */}
@@ -143,5 +145,15 @@ export default function SetsCard({
       ) : null}
       <TimerSlot.Provider value={nextReps ? barTimer : null}>{!dimmed && children}</TimerSlot.Provider>
     </section>
+  )
+}
+
+/** A set's round toggle: a tap ticks it, holding it opens the sets dialog (`onLong`, when there is one). */
+function SetToggle({ done, label, onClick, onLong, children, ...rest }) {
+  const press = useLongPress(onLong, onClick)
+  return (
+    <button aria-pressed={done} aria-label={label} {...rest} {...press}>
+      {children}
+    </button>
   )
 }
