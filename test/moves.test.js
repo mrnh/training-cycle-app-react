@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { sessionEntry } from '../src/exercises'
-import { canUndoRecordMove, movedIn, movedOut, moveExercise, moveFromRecord, moveTargets, recordMoveTargets, undoMove, undoRecordMove } from '../src/moves'
+import { canUndoRecordMove, deleteImpact, deleteRecord, movedIn, movedOut, moveExercise, moveFromRecord, moveTargets, recordMoveTargets, undoMove, undoRecordMove } from '../src/moves'
 import { exerciseHistory } from '../src/history'
 import { initialState } from '../src/newData'
 import { sessionsOf, unplannedPlan } from '../src/plan'
@@ -259,5 +259,81 @@ describe('moves: from a finished session', () => {
     expect(canUndoRecordMove(cycle, s1, 'dips')).toBe(false)
     finishSession(state, cycle, s2, '2026-12-04')
     expect(canUndoRecordMove(cycle, s1, 'dips')).toBe(false)
+  })
+})
+
+describe('moves: deleting a finished session', () => {
+  const finish = (state, cycle, plan, tick = []) => {
+    startSession(state, cycle, plan, new Date('2026-12-02T10:00:00Z'))
+    for (const id of tick) cycle.logs[setKey(plan.key, secondaryKey(id), 0)] = { w: 40, r: 10, done: true }
+    finishSession(state, cycle, plan, '2026-12-02')
+  }
+
+  it('removes the record, so the session is open for doing again', () => {
+    const { state, cycle, s1 } = fresh()
+    finish(state, cycle, s1, ['dips'])
+    deleteRecord(cycle, s1)
+    expect(cycle.finished[s1.key]).toBeUndefined()
+    expect(draftSecondaries(state, cycle, s1)).toEqual(['dips'])
+  })
+
+  it('deletes an extra session too', () => {
+    const { state, cycle } = fresh()
+    const u1 = unplannedPlan('u1')
+    startSession(state, cycle, u1)
+    finishSession(state, cycle, u1, '2026-12-02')
+    deleteRecord(cycle, u1)
+    expect(cycle.finished.u1).toBeUndefined()
+  })
+
+  it('undoes the moves out of it while the later session has nothing logged for them', () => {
+    const { state, cycle, s1, s2 } = fresh()
+    finish(state, cycle, s1)
+    moveFromRecord(cycle, s1, 'dips', s2.key)
+    expect(deleteImpact(cycle, s1)).toBe(0)
+    deleteRecord(cycle, s1)
+    expect(cycle.moves).toEqual([])
+    expect(draftSecondaries(state, cycle, s1)).toEqual(['dips'])
+    expect(draftSecondaries(state, cycle, s2)).toEqual(['pullups'])
+  })
+
+  it('drops the not-done entry of a moved exercise from a later finished session, and keeps one that was done', () => {
+    const { state, cycle, s1, s2 } = fresh()
+    finish(state, cycle, s1)
+    moveFromRecord(cycle, s1, 'dips', s2.key)
+    finish(state, cycle, s2) // dips moved in, nothing ticked
+    expect(deleteImpact(cycle, s1)).toBe(0)
+    deleteRecord(cycle, s1)
+    expect(cycle.finished[s2.key].entries.some((e) => e.exerciseId === 'dips')).toBe(false)
+    expect(cycle.moves).toEqual([])
+
+    const b = fresh()
+    finish(b.state, b.cycle, b.s1)
+    moveFromRecord(b.cycle, b.s1, 'dips', b.s2.key)
+    finish(b.state, b.cycle, b.s2, ['dips']) // done there
+    expect(deleteImpact(b.cycle, b.s1)).toBe(1)
+    deleteRecord(b.cycle, b.s1)
+    expect(b.cycle.finished[b.s2.key].entries.some((e) => e.exerciseId === 'dips')).toBe(true)
+    expect(b.cycle.moves).toEqual([{ id: 'dips', from: b.s1.key, to: b.s2.key }]) // the work stays where it was done
+  })
+
+  it('puts an exercise moved into it back into the finished session it came from, not done', () => {
+    const { state, cycle, s1, s2 } = fresh()
+    finish(state, cycle, s1)
+    moveFromRecord(cycle, s1, 'dips', s2.key)
+    finish(state, cycle, s2, ['dips'])
+    deleteRecord(cycle, s2)
+    expect(cycle.moves).toEqual([])
+    expect(cycle.finished[s1.key].movedOut).toBeUndefined()
+    expect(cycle.finished[s1.key].entries.find((e) => e.exerciseId === 'dips')).toMatchObject({ sets: [] })
+  })
+
+  it('puts an exercise moved into it back into the session it came from when that is not finished', () => {
+    const { state, cycle, s1, s2 } = fresh()
+    cycle.moves = [{ id: 'dips', from: s1.key, to: s2.key }]
+    finish(state, cycle, s2, ['dips'])
+    deleteRecord(cycle, s2)
+    expect(cycle.moves).toEqual([])
+    expect(draftSecondaries(state, cycle, s1)).toEqual(['dips'])
   })
 })

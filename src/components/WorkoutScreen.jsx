@@ -27,6 +27,7 @@ export default function WorkoutScreen({ state, workout, backLabel, onBack }) {
         cycleIndex={workout.cycle}
         planKey={workout.plan.key}
         onOpenExercise={(exerciseId) => open({ screen: 'exercise', exerciseId })}
+        onDeleted={onBack}
       />
     </div>
   )

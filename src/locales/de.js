@@ -203,6 +203,10 @@ export default {
   finished: {
     removeTitle: '{name} entfernen?',
     removeMessage: 'Die Übung wird mit allen Sätzen aus diesem Training entfernt.',
+    deleteSession: 'Einheit löschen',
+    deleteTitle: '{session} löschen?',
+    deleteMessage: 'Alles, was darin erfasst wurde, wird gelöscht, und die Einheit kann erneut absolviert werden. Verschobene Übungen kommen zurück. Das lässt sich nicht rückgängig machen.',
+    deleteKept: { one: '{count} Übung, die schon in einer späteren Einheit gemacht wurde, bleibt dort.', other: '{count} Übungen, die schon in einer späteren Einheit gemacht wurden, bleiben dort.' },
     date: 'Datum',
     dateFinished: 'Datum des Trainings',
     addExerciseButton: '+ Übung hinzufügen',

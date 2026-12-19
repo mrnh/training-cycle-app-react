@@ -7,8 +7,8 @@ import useConfirm from './useConfirm'
 import { MAX_SETS, exerciseName, isBodyweight } from '../exercises'
 import { todayIso, unit } from '../format'
 import { entryNotDone, groupSets, setText, setsSummary } from '../history'
-import { canUndoRecordMove, moveFromRecord, recordMoveTargets, undoRecordMove } from '../moves'
-import { parseKey, sessionName, sessionsOf } from '../plan'
+import { canUndoRecordMove, deleteImpact, deleteRecord, moveFromRecord, recordMoveTargets, undoRecordMove } from '../moves'
+import { parseKey, sessionName, sessionsOf, unplannedPlan } from '../plan'
 import { update } from '../store'
 import { t } from '../i18n'
 import { scrollToY } from '../scroll'
@@ -20,7 +20,7 @@ import { scrollToY } from '../scroll'
  * is saved straight away; "Done" ends editing. The prescription and names stay as they were, and
  * the workout doesn't become open again.
  */
-export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExercise }) {
+export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExercise, onDeleted }) {
   const record = state.cycles[cycleIndex].finished[planKey]
   const [editing, setEditing] = useState(false)
   const [adding, setAdding] = useState(false)
@@ -72,6 +72,21 @@ export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExer
         rest,
       }),
     )
+
+  // Delete the whole record: the session can be done again; moves out of it are undone
+  const deleteSession = async () => {
+    const target = plan ?? unplannedPlan(planKey)
+    const kept = deleteImpact(cycle, target)
+    const ok = await confirm({
+      title: t('finished.deleteTitle', { session: sessionName(target) }),
+      message: `${t('finished.deleteMessage')}${kept ? ` ${t('finished.deleteKept', { count: kept })}` : ''}`,
+      confirmLabel: t('finished.deleteSession'),
+      danger: true,
+    })
+    if (!ok) return
+    update((d) => deleteRecord(d.cycles[cycleIndex], target))
+    onDeleted?.()
+  }
 
   const toggleEditing = () => {
     setEditing(!editing)
@@ -133,6 +148,7 @@ export default function FinishedWorkout({ state, cycleIndex, planKey, onOpenExer
           <button className="primary finish" onClick={toggleEditing}>
             {t('common.done')}
           </button>
+          <button className="danger" onClick={deleteSession}>{t('finished.deleteSession')}</button>
         </>
       )}
       {!editing && record.note && (

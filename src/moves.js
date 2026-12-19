@@ -111,3 +111,36 @@ export function moveDone(cycle, move) {
   const entry = cycle.finished[move.to]?.entries.find((e) => e.exerciseId === move.id && e.movedFrom === move.from)
   return !!entry && !entryNotDone(entry)
 }
+
+/** The moves of an exercise out of a session whose work in the later session would stay: done there, or logged in its open draft. */
+const keptMoves = (cycle, plan) =>
+  movedOut(cycle, plan).filter((m) => {
+    const entry = cycle.finished[m.to]?.entries.find((e) => e.exerciseId === m.id && e.movedFrom === plan.key)
+    const target = sessionsOf(cycle).find((p) => p.key === m.to)
+    return (!!entry && !entryNotDone(entry)) || (!!target && hasLogged(cycle, target, m.id))
+  })
+
+/** How many exercises moved out of a finished session were already done in a later one: those stay there when it is deleted. */
+export const deleteImpact = (cycle, plan) => keptMoves(cycle, plan).length
+
+/**
+ * Delete the record of a finished session (mutates the cycle), so it is not done again. Moves out of it
+ * are undone, unless the exercise was done in the later session. Exercises moved into it go back to the
+ * session they came from (into its record, not done, when that is finished).
+ */
+export function deleteRecord(cycle, plan) {
+  const kept = keptMoves(cycle, plan)
+  for (const m of movedOut(cycle, plan).filter((x) => !kept.includes(x))) {
+    const target = cycle.finished[m.to]
+    if (target) target.entries = target.entries.filter((e) => !(e.exerciseId === m.id && e.movedFrom === plan.key))
+    undoMove(cycle, m.id, plan.key)
+  }
+  const into = movedIn(cycle, plan)
+  delete cycle.finished[plan.key]
+  for (const m of into) {
+    const origin = sessionsOf(cycle).find((p) => p.key === m.from)
+    if (!origin || !isFinished(cycle, origin)) undoMove(cycle, m.id, m.from)
+    else if (canUndoRecordMove(cycle, origin, m.id)) undoRecordMove(cycle, origin, m.id)
+    // else (an old record without its prescription): the exercise is planned in this session again, as moved in
+  }
+}

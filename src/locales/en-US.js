@@ -203,6 +203,10 @@ export default {
   finished: {
     removeTitle: 'Remove {name}?',
     removeMessage: 'It is removed from this workout with all its sets.',
+    deleteSession: 'Delete session',
+    deleteTitle: 'Delete {session}?',
+    deleteMessage: 'Everything logged in it is deleted, and it can be done again. Exercises moved out of it are put back. This cannot be undone.',
+    deleteKept: { one: '{count} exercise already done in a later session stays there.', other: '{count} exercises already done in a later session stay there.' },
     date: 'Date',
     dateFinished: 'Date finished',
     addExerciseButton: '+ Add exercise',
